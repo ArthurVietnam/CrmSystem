@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -9,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { ClientReadDto, ClientCreateDto, ClientUpdateDto } from "@/lib/types/dtos"
 import { Loader2 } from "lucide-react"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 interface ClientDialogProps {
   open: boolean
@@ -19,6 +19,7 @@ interface ClientDialogProps {
 
 export function ClientDialog({ open, onOpenChange, client, onSubmit }: ClientDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const { app } = useLanguage()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -43,40 +44,46 @@ export function ClientDialog({ open, onOpenChange, client, onSubmit }: ClientDia
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{client ? "Edit Client" : "Add New Client"}</DialogTitle>
-          <DialogDescription>{client ? "Update client information" : "Create a new client record"}</DialogDescription>
+          <DialogTitle>{client ? app.clients.dialogEditTitle : app.clients.dialogAddTitle}</DialogTitle>
+          <DialogDescription>{client ? app.clients.dialogEditDesc : app.clients.dialogAddDesc}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">{app.common.fields.name}</Label>
             <Input id="name" name="name" defaultValue={client?.Name} required disabled={isLoading} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email (Optional)</Label>
+            <Label htmlFor="email">
+              {app.common.fields.email} {app.common.optional}
+            </Label>
             <Input id="email" name="email" type="email" defaultValue={client?.Email} disabled={isLoading} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone (Optional)</Label>
+            <Label htmlFor="phone">
+              {app.common.fields.phone} {app.common.optional}
+            </Label>
             <Input id="phone" name="phone" type="tel" defaultValue={client?.Phone} disabled={isLoading} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="comment">Comment (Optional)</Label>
+            <Label htmlFor="comment">
+              {app.common.fields.comment} {app.common.optional}
+            </Label>
             <Input id="comment" name="comment" defaultValue={client?.Comment} disabled={isLoading} />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-              Cancel
+              {app.common.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {app.common.saving}
                 </>
               ) : client ? (
-                "Update"
+                app.common.update
               ) : (
-                "Create"
+                app.common.create
               )}
             </Button>
           </div>

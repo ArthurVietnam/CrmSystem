@@ -6,10 +6,12 @@ import { companyApi } from "@/lib/api/company"
 import type { StatisticsReadDto } from "@/lib/types/dtos"
 import { Users, ShoppingCart, DollarSign, Calendar } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 export default function CompanyDashboard() {
   const [stats, setStats] = useState<StatisticsReadDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const { app } = useLanguage()
 
   useEffect(() => {
     loadStats()
@@ -28,25 +30,25 @@ export default function CompanyDashboard() {
 
   const statCards = [
     {
-      title: "Total Clients",
+      title: app.companyDashboard.totalClients,
       value: stats?.TotalClients ?? 0,
       icon: Users,
       color: "text-blue-500",
     },
     {
-      title: "Total Orders",
+      title: app.companyDashboard.totalOrders,
       value: stats?.TotalOrders ?? 0,
       icon: ShoppingCart,
-      color: "text-green-500",
+      color: "text-emerald-500",
     },
     {
-      title: "Total Revenue",
-      value: `$${stats?.TotalRevenue?.toFixed(2) ?? "0.00"}`,
+      title: app.companyDashboard.totalRevenue,
+      value: stats?.TotalRevenue?.toFixed(2) ?? "0.00",
       icon: DollarSign,
       color: "text-yellow-500",
     },
     {
-      title: "Total Appointments",
+      title: app.companyDashboard.totalAppointments,
       value: stats?.TotalAppointments ?? 0,
       icon: Calendar,
       color: "text-purple-500",
@@ -56,8 +58,8 @@ export default function CompanyDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-balance">Dashboard</h1>
-        <p className="text-muted-foreground text-pretty">Welcome to your company dashboard</p>
+        <h1 className="text-3xl font-bold text-balance">{app.companyDashboard.title}</h1>
+        <p className="text-pretty text-muted-foreground">{app.companyDashboard.subtitle}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -77,19 +79,19 @@ export default function CompanyDashboard() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle>{app.companyDashboard.recentActivityTitle}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">No recent activity to display</p>
+            <p className="text-sm text-muted-foreground">{app.companyDashboard.recentActivityEmpty}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
+            <CardTitle>{app.companyDashboard.quickActionsTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-sm text-muted-foreground">Navigate using the sidebar to manage your CRM</p>
+            <p className="text-sm text-muted-foreground">{app.companyDashboard.quickActionsDesc}</p>
           </CardContent>
         </Card>
       </div>

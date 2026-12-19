@@ -5,12 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { clientsApi } from "@/lib/api/clients"
-import type { ClientReadDto, ClientCreateDto } from "@/lib/types/dtos"
+import type { ClientReadDto, ClientCreateDto, ClientUpdateDto } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Search, Plus, Pencil, Trash2 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ClientDialog } from "@/components/dialogs/client-dialog"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function UserClientsPage() {
   const [clients, setClients] = useState<ClientReadDto[]>([])
@@ -20,6 +22,7 @@ export default function UserClientsPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<ClientReadDto | undefined>(undefined)
   const { toast } = useToast()
+  const { app } = useLanguage()
 
   useEffect(() => {
     loadClients()
@@ -40,107 +43,73 @@ export default function UserClientsPage() {
       const data = await clientsApi.getByCompany()
       setClients(data)
       setFilteredClients(data)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to load clients",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.loadError, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: ClientCreateDto) => {
     try {
       await clientsApi.create(data)
-      toast({
-        title: "Success",
-        description: "Client created successfully",
-      })
+      trackEvent("client_created", { portal: "user" })
+      toast({ title: app.common.success, description: app.clients.createSuccess })
       loadClients()
       setDialogOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create client",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.createError, variant: "destructive" })
     }
   }
 
-  const handleUpdate = async (data: any) => {
+  const handleUpdate = async (data: ClientUpdateDto) => {
     if (!editingClient) return
     try {
       await clientsApi.update(Number(editingClient.Id), data)
-      toast({
-        title: "Success",
-        description: "Client updated successfully",
-      })
+      toast({ title: app.common.success, description: app.clients.updateSuccess })
       loadClients()
       setDialogOpen(false)
       setEditingClient(undefined)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update client",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.updateError, variant: "destructive" })
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this client?")) return
+  const handleDelete = async (client: ClientReadDto) => {
+    if (!confirm(app.clients.deleteConfirm(client.Name))) return
     try {
-      await clientsApi.delete(Number(id))
-      toast({
-        title: "Success",
-        description: "Client deleted successfully",
-      })
+      await clientsApi.delete(Number(client.Id))
+      toast({ title: app.common.success, description: app.clients.deleteSuccess })
       loadClients()
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete client",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.deleteError, variant: "destructive" })
     }
-  }
-
-  const openCreateDialog = () => {
-    setEditingClient(undefined)
-    setDialogOpen(true)
-  }
-
-  const openEditDialog = (client: ClientReadDto) => {
-    setEditingClient(client)
-    setDialogOpen(true)
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">Clients</h1>
-          <p className="text-muted-foreground text-pretty">Manage your clients</p>
+          <h1 className="text-3xl font-bold text-balance">{app.clients.title}</h1>
+          <p className="text-pretty text-muted-foreground">{app.clients.userSubtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => { setEditingClient(undefined); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Client
+          {app.clients.addButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Client List</CardTitle>
-          <CardDescription>View and manage all your clients</CardDescription>
+          <CardTitle>{app.clients.listTitle}</CardTitle>
+          <CardDescription>{app.clients.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="mb-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search clients..."
+                placeholder={app.clients.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -155,19 +124,19 @@ export default function UserClientsPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredClients.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery ? "No clients found matching your search" : "No clients yet"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery ? app.clients.emptySearch : app.clients.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Comment</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.common.fields.name}</TableHead>
+                    <TableHead>{app.common.fields.email}</TableHead>
+                    <TableHead>{app.common.fields.phone}</TableHead>
+                    <TableHead>{app.common.fields.comment}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -179,10 +148,10 @@ export default function UserClientsPage() {
                       <TableCell>{client.Comment || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(client)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setEditingClient(client); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(client.Id)}>
+                          <Button variant="ghost" size="icon" onClick={() => handleDelete(client)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
@@ -200,7 +169,9 @@ export default function UserClientsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         client={editingClient ?? null}
-        onSubmit={(data) => editingClient ? handleUpdate(data) : handleCreate(data as ClientCreateDto)}
+        onSubmit={(data) =>
+          editingClient ? handleUpdate(data as ClientUpdateDto) : handleCreate(data as ClientCreateDto)
+        }
       />
     </div>
   )

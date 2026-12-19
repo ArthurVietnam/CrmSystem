@@ -21,6 +21,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function ClientsPage() {
   const [clients, setClients] = useState<ClientReadDto[]>([])
@@ -32,6 +34,7 @@ export default function ClientsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [clientToDelete, setClientToDelete] = useState<ClientReadDto | null>(null)
   const { toast } = useToast()
+  const { app } = useLanguage()
 
   useEffect(() => {
     loadClients()
@@ -52,10 +55,10 @@ export default function ClientsPage() {
       const data = await clientsApi.getAll()
       setClients(data)
       setFilteredClients(data)
-    } catch (error) {
+    } catch {
       toast({
-        title: "Error",
-        description: "Failed to load clients",
+        title: app.common.error,
+        description: app.clients.loadError,
         variant: "destructive",
       })
     } finally {
@@ -66,18 +69,12 @@ export default function ClientsPage() {
   const handleCreate = async (data: ClientCreateDto) => {
     try {
       await clientsApi.create(data)
-      toast({
-        title: "Success",
-        description: "Client created successfully",
-      })
+      trackEvent("client_created", { portal: "company" })
+      toast({ title: app.common.success, description: app.clients.createSuccess })
       loadClients()
       setDialogOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create client",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.createError, variant: "destructive" })
     }
   }
 
@@ -85,19 +82,12 @@ export default function ClientsPage() {
     if (!editingClient) return
     try {
       await clientsApi.update(Number(editingClient.Id), data)
-      toast({
-        title: "Success",
-        description: "Client updated successfully",
-      })
+      toast({ title: app.common.success, description: app.clients.updateSuccess })
       loadClients()
       setDialogOpen(false)
       setEditingClient(null)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update client",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.updateError, variant: "destructive" })
     }
   }
 
@@ -105,61 +95,39 @@ export default function ClientsPage() {
     if (!clientToDelete) return
     try {
       await clientsApi.delete(Number(clientToDelete.Id))
-      toast({
-        title: "Success",
-        description: "Client deleted successfully",
-      })
+      toast({ title: app.common.success, description: app.clients.deleteSuccess })
       loadClients()
       setDeleteDialogOpen(false)
       setClientToDelete(null)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete client",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.clients.deleteError, variant: "destructive" })
     }
-  }
-
-  const openEditDialog = (client: ClientReadDto) => {
-    setEditingClient(client)
-    setDialogOpen(true)
-  }
-
-  const openCreateDialog = () => {
-    setEditingClient(null)
-    setDialogOpen(true)
-  }
-
-  const openDeleteDialog = (client: ClientReadDto) => {
-    setClientToDelete(client)
-    setDeleteDialogOpen(true)
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">Clients</h1>
-          <p className="text-muted-foreground text-pretty">Manage your client database</p>
+          <h1 className="text-3xl font-bold text-balance">{app.clients.title}</h1>
+          <p className="text-pretty text-muted-foreground">{app.clients.companySubtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => { setEditingClient(null); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Client
+          {app.clients.addButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Client List</CardTitle>
-          <CardDescription>View and manage all your clients</CardDescription>
+          <CardTitle>{app.clients.listTitle}</CardTitle>
+          <CardDescription>{app.clients.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="mb-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search clients by name, email, or phone..."
+                placeholder={app.clients.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -174,19 +142,19 @@ export default function ClientsPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredClients.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery ? "No clients found matching your search" : "No clients yet. Add your first client!"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery ? app.clients.emptySearch : app.clients.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Comment</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.common.fields.name}</TableHead>
+                    <TableHead>{app.common.fields.email}</TableHead>
+                    <TableHead>{app.common.fields.phone}</TableHead>
+                    <TableHead>{app.common.fields.comment}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -198,10 +166,10 @@ export default function ClientsPage() {
                       <TableCell>{client.Comment || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(client)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setEditingClient(client); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(client)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setClientToDelete(client); setDeleteDialogOpen(true) }}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
@@ -227,15 +195,15 @@ export default function ClientsPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the client "{clientToDelete?.Name}". This action cannot be undone.
+              {app.clients.deleteConfirm(clientToDelete?.Name ?? "")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
-              Delete
+              {app.common.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

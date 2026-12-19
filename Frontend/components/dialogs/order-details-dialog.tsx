@@ -8,6 +8,7 @@ import type { OrderReadDto, OrderServiceReadDto, ServiceReadDto } from "@/lib/ty
 import { Calendar, DollarSign, FileText, Loader2 } from "lucide-react"
 import { orderServicesApi } from "@/lib/api/order-services"
 import { StatusOfWork } from "@/lib/types/dtos"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 interface OrderDetailsDialogProps {
   open: boolean
@@ -19,6 +20,7 @@ interface OrderDetailsDialogProps {
 export function OrderDetailsDialog({ open, onOpenChange, order, services }: OrderDetailsDialogProps) {
   const [orderServices, setOrderServices] = useState<OrderServiceReadDto[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const { app, intlLocale } = useLanguage()
 
   useEffect(() => {
     if (order && open) {
@@ -42,65 +44,65 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
 
   const getStatusBadge = (status: StatusOfWork) => {
     const config = {
-      [StatusOfWork.Sheduled]: { label: "Scheduled", variant: "outline" as const },
-      [StatusOfWork.InProgress]: { label: "In Progress", variant: "secondary" as const },
-      [StatusOfWork.Done]: { label: "Done", variant: "default" as const },
-      [StatusOfWork.Canceled]: { label: "Canceled", variant: "destructive" as const },
+      [StatusOfWork.Sheduled]: { label: app.common.statuses.scheduled, variant: "outline" as const },
+      [StatusOfWork.InProgress]: { label: app.common.statuses.inProgress, variant: "secondary" as const },
+      [StatusOfWork.Done]: { label: app.common.statuses.done, variant: "default" as const },
+      [StatusOfWork.Canceled]: { label: app.common.statuses.canceled, variant: "destructive" as const },
     }
-    const { label, variant } = config[status] || { label: "Unknown", variant: "outline" as const }
+    const { label, variant } = config[status] || { label: app.common.unknown, variant: "outline" as const }
     return <Badge variant={variant}>{label}</Badge>
   }
 
   const getServiceNameByPrice = (price: number): string => {
     const service = services.find((s) => Math.abs(s.Price - price) < 0.01)
-    return service?.ServiceName || "Unknown Service"
+    return service?.ServiceName || app.common.unknownService
   }
 
   if (!order) return null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Order Details</DialogTitle>
-          <DialogDescription>Complete information about this order</DialogDescription>
+          <DialogTitle>{app.orders.detailsTitle}</DialogTitle>
+          <DialogDescription>{app.orders.detailsDesc}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="flex items-center gap-3 rounded-lg border p-3">
               <Calendar className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium">Order Date</p>
-                <p className="text-sm text-muted-foreground">{new Date(order.Date).toLocaleDateString()}</p>
+                <p className="text-sm font-medium">{app.orders.orderDate}</p>
+                <p className="text-sm text-muted-foreground">{new Date(order.Date).toLocaleDateString(intlLocale)}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 rounded-lg border p-3">
               <DollarSign className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium">Total Amount</p>
-                <p className="text-sm text-muted-foreground">${order.Sum.toFixed(2)}</p>
+                <p className="text-sm font-medium">{app.orders.totalAmount}</p>
+                <p className="text-sm text-muted-foreground">{order.Sum.toFixed(2)}</p>
               </div>
             </div>
           </div>
 
           {order.Description && (
             <div className="flex items-start gap-3 rounded-lg border p-3">
-              <FileText className="h-5 w-5 text-muted-foreground mt-0.5" />
+              <FileText className="mt-0.5 h-5 w-5 text-muted-foreground" />
               <div className="flex-1">
-                <p className="text-sm font-medium">Description</p>
+                <p className="text-sm font-medium">{app.common.fields.description}</p>
                 <p className="text-sm text-muted-foreground">{order.Description}</p>
               </div>
             </div>
           )}
 
           <div className="flex items-center justify-between rounded-lg border p-3">
-            <p className="text-sm font-medium">Status</p>
+            <p className="text-sm font-medium">{app.common.fields.status}</p>
             {getStatusBadge(order.Status)}
           </div>
 
           <div className="space-y-2">
-            <h3 className="font-medium">Services</h3>
+            <h3 className="font-medium">{app.common.fields.services}</h3>
             {isLoading ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -110,26 +112,26 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Service</TableHead>
-                      <TableHead className="text-right">Price</TableHead>
-                      <TableHead className="text-right">Quantity</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead>{app.common.fields.service}</TableHead>
+                      <TableHead className="text-right">{app.common.fields.price}</TableHead>
+                      <TableHead className="text-right">{app.common.fields.quantity}</TableHead>
+                      <TableHead className="text-right">{app.common.fields.total}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {orderServices.map((service) => (
                       <TableRow key={service.Id}>
                         <TableCell>{getServiceNameByPrice(service.Price)}</TableCell>
-                        <TableCell className="text-right">${service.Price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">{service.Price.toFixed(2)}</TableCell>
                         <TableCell className="text-right">{service.Count}</TableCell>
-                        <TableCell className="text-right">${service.TotalPrice.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">{service.TotalPrice.toFixed(2)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">No services added to this order</p>
+              <p className="py-4 text-center text-sm text-muted-foreground">{app.orders.noServicesInOrder}</p>
             )}
           </div>
         </div>

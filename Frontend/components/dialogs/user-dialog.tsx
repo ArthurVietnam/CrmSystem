@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { UserReadDto, UserCreateDto, UserUpdateDto } from "@/lib/types/dtos"
 import { UserRole } from "@/lib/types/dtos"
 import { Loader2 } from "lucide-react"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 interface UserDialogProps {
   open: boolean
@@ -21,6 +22,11 @@ interface UserDialogProps {
 export function UserDialog({ open, onOpenChange, user, onSubmit }: UserDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [selectedRole, setSelectedRole] = useState<string>(user ? String(user.Role) : String(UserRole.Employee))
+  const { app } = useLanguage()
+
+  useEffect(() => {
+    setSelectedRole(user ? String(user.Role) : String(UserRole.Employee))
+  }, [user, open])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -29,12 +35,14 @@ export function UserDialog({ open, onOpenChange, user, onSubmit }: UserDialogPro
     const formData = new FormData(e.currentTarget)
     const password = formData.get("password") as string
 
-    const data: any = user
+    const data: UserCreateDto | UserUpdateDto = user
       ? {
+          Id: user.Id,
           Name: (formData.get("name") as string) || undefined,
           Email: (formData.get("email") as string) || undefined,
           Phone: (formData.get("phone") as string) || undefined,
           Role: selectedRole ? Number(selectedRole) : undefined,
+          ...(password ? { Password: password } : {}),
         }
       : {
           Name: formData.get("name") as string,
@@ -43,10 +51,6 @@ export function UserDialog({ open, onOpenChange, user, onSubmit }: UserDialogPro
           Phone: (formData.get("phone") as string) || undefined,
           Role: Number(selectedRole),
         }
-
-    if (user && password) {
-      data.Password = password
-    }
 
     try {
       await onSubmit(data)
@@ -59,16 +63,22 @@ export function UserDialog({ open, onOpenChange, user, onSubmit }: UserDialogPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{user ? "Edit User" : "Add New User"}</DialogTitle>
-          <DialogDescription>{user ? "Update user information" : "Create a new user account"}</DialogDescription>
+          <DialogTitle>{user ? app.users.dialogEditTitle : app.users.dialogAddTitle}</DialogTitle>
+          <DialogDescription>{user ? app.users.dialogEditDesc : app.users.dialogAddDesc}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name{user && " (Optional)"}</Label>
+            <Label htmlFor="name">
+              {app.common.fields.name}
+              {user && ` ${app.common.optional}`}
+            </Label>
             <Input id="name" name="name" defaultValue={user?.Name} required={!user} disabled={isLoading} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email{user && " (Optional)"}</Label>
+            <Label htmlFor="email">
+              {app.common.fields.email}
+              {user && ` ${app.common.optional}`}
+            </Label>
             <Input
               id="email"
               name="email"
@@ -79,39 +89,46 @@ export function UserDialog({ open, onOpenChange, user, onSubmit }: UserDialogPro
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone (Optional)</Label>
+            <Label htmlFor="phone">
+              {app.common.fields.phone} {app.common.optional}
+            </Label>
             <Input id="phone" name="phone" type="tel" defaultValue={user?.Phone} disabled={isLoading} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="role">Role{user && " (Optional)"}</Label>
+            <Label htmlFor="role">
+              {app.common.fields.role}
+              {user && ` ${app.common.optional}`}
+            </Label>
             <Select value={selectedRole} onValueChange={setSelectedRole} disabled={isLoading}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={String(UserRole.Employee)}>Employee</SelectItem>
-                <SelectItem value={String(UserRole.Admin)}>Admin</SelectItem>
+                <SelectItem value={String(UserRole.Employee)}>{app.common.roles.employee}</SelectItem>
+                <SelectItem value={String(UserRole.Admin)}>{app.common.roles.admin}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password {user && "(leave blank to keep current)"}</Label>
+            <Label htmlFor="password">
+              {app.common.fields.password} {user && app.users.passwordKeepHint}
+            </Label>
             <Input id="password" name="password" type="password" required={!user} disabled={isLoading} />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-              Cancel
+              {app.common.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {app.common.saving}
                 </>
               ) : user ? (
-                "Update"
+                app.common.update
               ) : (
-                "Create"
+                app.common.create
               )}
             </Button>
           </div>

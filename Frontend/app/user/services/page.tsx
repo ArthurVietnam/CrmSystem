@@ -5,12 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { servicesApi } from "@/lib/api/services"
-import type { ServiceReadDto, ServiceCreateDto } from "@/lib/types/dtos"
+import type { ServiceReadDto, ServiceCreateDto, ServiceUpdateDto } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Search, Plus, Pencil, Trash2 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ServiceDialog } from "@/components/dialogs/service-dialog"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function UserServicesPage() {
   const [services, setServices] = useState<ServiceReadDto[]>([])
@@ -20,13 +22,16 @@ export default function UserServicesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingService, setEditingService] = useState<ServiceReadDto | undefined>(undefined)
   const { toast } = useToast()
+  const { app } = useLanguage()
 
   useEffect(() => {
     loadServices()
   }, [])
 
   useEffect(() => {
-    const filtered = services.filter((service) => service.ServiceName.toLowerCase().includes(searchQuery.toLowerCase()))
+    const filtered = services.filter((service) =>
+      service.ServiceName.toLowerCase().includes(searchQuery.toLowerCase()),
+    )
     setFilteredServices(filtered)
   }, [searchQuery, services])
 
@@ -35,107 +40,73 @@ export default function UserServicesPage() {
       const data = await servicesApi.getByCompany()
       setServices(data)
       setFilteredServices(data)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to load services",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.services.loadError, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: ServiceCreateDto) => {
     try {
       await servicesApi.create(data)
-      toast({
-        title: "Success",
-        description: "Service created successfully",
-      })
+      trackEvent("service_created", { portal: "user" })
+      toast({ title: app.common.success, description: app.services.createSuccess })
       loadServices()
       setDialogOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create service",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.services.createError, variant: "destructive" })
     }
   }
 
-  const handleUpdate = async (data: any) => {
+  const handleUpdate = async (data: ServiceUpdateDto) => {
     if (!editingService) return
     try {
       await servicesApi.update(Number(editingService.Id), data)
-      toast({
-        title: "Success",
-        description: "Service updated successfully",
-      })
+      toast({ title: app.common.success, description: app.services.updateSuccess })
       loadServices()
       setDialogOpen(false)
       setEditingService(undefined)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update service",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.services.updateError, variant: "destructive" })
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this service?")) return
+  const handleDelete = async (service: ServiceReadDto) => {
+    if (!confirm(app.services.deleteConfirm(service.ServiceName))) return
     try {
-      await servicesApi.delete(Number(id))
-      toast({
-        title: "Success",
-        description: "Service deleted successfully",
-      })
+      await servicesApi.delete(Number(service.Id))
+      toast({ title: app.common.success, description: app.services.deleteSuccess })
       loadServices()
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete service",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.services.deleteError, variant: "destructive" })
     }
-  }
-
-  const openCreateDialog = () => {
-    setEditingService(undefined)
-    setDialogOpen(true)
-  }
-
-  const openEditDialog = (service: ServiceReadDto) => {
-    setEditingService(service)
-    setDialogOpen(true)
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">Services</h1>
-          <p className="text-muted-foreground text-pretty">Manage your services</p>
+          <h1 className="text-3xl font-bold text-balance">{app.services.title}</h1>
+          <p className="text-pretty text-muted-foreground">{app.services.userSubtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => { setEditingService(undefined); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Service
+          {app.services.addButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Service List</CardTitle>
-          <CardDescription>View and manage all your services</CardDescription>
+          <CardTitle>{app.services.listTitle}</CardTitle>
+          <CardDescription>{app.services.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="mb-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search services..."
+                placeholder={app.services.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -150,30 +121,30 @@ export default function UserServicesPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredServices.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery ? "No services found matching your search" : "No services yet"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery ? app.services.emptySearch : app.services.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Service Name</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.common.fields.service}</TableHead>
+                    <TableHead>{app.common.fields.price}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredServices.map((service) => (
                     <TableRow key={service.Id}>
                       <TableCell className="font-medium">{service.ServiceName}</TableCell>
-                      <TableCell>${service.Price.toFixed(2)}</TableCell>
+                      <TableCell>{service.Price.toFixed(2)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(service)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setEditingService(service); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(service.Id)}>
+                          <Button variant="ghost" size="icon" onClick={() => handleDelete(service)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
@@ -191,7 +162,9 @@ export default function UserServicesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         service={editingService ?? null}
-        onSubmit={editingService ? (data) => handleUpdate(data) : (data) => handleCreate(data as ServiceCreateDto)}
+        onSubmit={(data) =>
+          editingService ? handleUpdate(data as ServiceUpdateDto) : handleCreate(data as ServiceCreateDto)
+        }
       />
     </div>
   )

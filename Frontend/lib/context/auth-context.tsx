@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { authApi } from "../api/auth"
+import { apiClient } from "../api/client"
+import { identifyFromToken, resetIdentity } from "../analytics/posthog"
 
 type UserType = "company" | "user" | null
 
@@ -36,9 +38,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUserType(type)
     localStorage.setItem("userType", type)
+    identifyFromToken(apiClient.getAccessToken(), type)
   }
 
   const logout = () => {
+    resetIdentity()
     authApi.logout()
     setUserType(null)
     localStorage.removeItem("userType")

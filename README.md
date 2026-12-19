@@ -125,7 +125,7 @@ The project uses `DistributedCache` for cache management.
 The project is containerized with Docker and runs on a self-hosted Ubuntu Server virtual machine.
 
 * A base `docker-compose.yml` defines the services (API, PostgreSQL, Redis, client) with sensible defaults for local development.
-* A `docker-compose.demo.yml` override enforces required secrets and configuration for the hosted environment, sourced from a `.env` file kept only on the server.
+* A `docker-compose.prod.yml` override enforces required secrets and configuration for the hosted environment, sourced from a `.env` file kept only on the server.
 * Public access is provided through a **Cloudflare Tunnel**, which routes a custom domain to the containers without exposing any inbound ports on the host.
 * Continuous deployment runs through **GitHub Actions**: on every push to `main`, the workflow temporarily joins the private network via **Tailscale**, connects to the server over SSH with a dedicated deploy key, pulls the latest code, and rebuilds the containers.
 
@@ -161,9 +161,24 @@ Frontend/
 
 The separation of layers keeps business logic independent from infrastructure concerns and improves maintainability and testability.
 
-## Demo
+## Live Site & Trial
 
-A live demo is available at [muntyandev.ru](https://muntyandev.ru).
+Available at [muntyandev.ru](https://muntyandev.ru) with full Russian (`ru`), Romanian (`ro`), and English (`en`) localization.
+
+New companies receive a **14-day (2-week) free trial** on registration. To extend access after the trial period, contact [gera.gde.dom@list.ru](mailto:gera.gde.dom@list.ru).
+
+## Analytics (PostHog)
+
+Product analytics, funnels, retention cohorts, and session replays are integrated via **PostHog Cloud** (proxied through `/ingest` on the app's own domain to avoid ad blockers).
+
+Set these variables in `.env` on the server before rebuilding:
+
+```env
+NEXT_PUBLIC_POSTHOG_KEY=phc_your_project_key
+NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
+```
+
+If `NEXT_PUBLIC_POSTHOG_KEY` is empty, analytics stays safely disabled without runtime errors.
 
 ## Author
 

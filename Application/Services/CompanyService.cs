@@ -15,7 +15,6 @@ public class CompanyService
     private readonly ICompanyRepository _repository;
     private readonly IMapper _mapper;
     private readonly VerificationService _verificationService;
-    private readonly CompanySeedService _seedService;
     private readonly IClientRepository _clientRepository;
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly IOrderRepository _orderRepository;
@@ -24,7 +23,6 @@ public class CompanyService
         ICompanyRepository repository,
         IMapper mapper,
         VerificationService verificationService,
-        CompanySeedService seedService,
         IClientRepository clientRepository,
         IAppointmentRepository appointmentRepository,
         IOrderRepository orderRepository)
@@ -32,7 +30,6 @@ public class CompanyService
         _repository = repository;
         _mapper = mapper;
         _verificationService = verificationService;
-        _seedService = seedService;
         _clientRepository = clientRepository;
         _appointmentRepository = appointmentRepository;
         _orderRepository = orderRepository;
@@ -41,9 +38,8 @@ public class CompanyService
     public async Task<CompanyReadDto> CreateAsync(CompanyCreateDto dto)
     {
         var entity = _mapper.Map<Company>(dto);
-        entity.ExtendSubscriptionByDays(1);
+        entity.ExtendSubscriptionByDays(14);
         await _repository.AddAsync(entity);
-        await _seedService.SeedForCompanyAsync(entity.Id);
         return _mapper.Map<CompanyReadDto>(entity);
     }
 

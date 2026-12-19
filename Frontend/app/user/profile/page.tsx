@@ -6,11 +6,13 @@ import { useToast } from "@/hooks/use-toast"
 import { User, Mail, Phone, Loader2 } from "lucide-react"
 import { usersApi } from "@/lib/api/users"
 import type { UserReadDto } from "@/lib/types/dtos"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 export default function UserProfilePage() {
   const [isLoading, setIsLoading] = useState(true)
   const [profile, setProfile] = useState<UserReadDto | null>(null)
   const { toast } = useToast()
+  const { app } = useLanguage()
 
   useEffect(() => {
     loadProfile()
@@ -20,10 +22,10 @@ export default function UserProfilePage() {
     try {
       const profileData = await usersApi.getMyProfile()
       setProfile(profileData)
-    } catch (error) {
+    } catch {
       toast({
-        title: "Error",
-        description: "Failed to load profile",
+        title: app.common.error,
+        description: app.userProfile.loadError,
         variant: "destructive",
       })
     } finally {
@@ -35,8 +37,8 @@ export default function UserProfilePage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-balance">Profile</h1>
-          <p className="text-muted-foreground text-pretty">View your personal information</p>
+          <h1 className="text-3xl font-bold text-balance">{app.userProfile.title}</h1>
+          <p className="text-pretty text-muted-foreground">{app.userProfile.subtitle}</p>
         </div>
         <Card>
           <CardContent className="pt-6">
@@ -52,19 +54,19 @@ export default function UserProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-balance">Profile</h1>
-        <p className="text-muted-foreground text-pretty">View your personal information</p>
+        <h1 className="text-3xl font-bold text-balance">{app.userProfile.title}</h1>
+        <p className="text-pretty text-muted-foreground">{app.userProfile.subtitle}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Personal Information</CardTitle>
-          <CardDescription>Your profile details</CardDescription>
+          <CardTitle>{app.userProfile.infoTitle}</CardTitle>
+          <CardDescription>{app.userProfile.infoDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="space-y-6">
             <div className="space-y-1">
-              <dt className="text-sm font-medium text-muted-foreground">Full Name</dt>
+              <dt className="text-sm font-medium text-muted-foreground">{app.common.fields.fullName}</dt>
               <dd className="flex items-center gap-2 text-base">
                 <User className="h-4 w-4 text-muted-foreground" />
                 <span>{profile?.Name || "—"}</span>
@@ -72,7 +74,7 @@ export default function UserProfilePage() {
             </div>
 
             <div className="space-y-1">
-              <dt className="text-sm font-medium text-muted-foreground">Email</dt>
+              <dt className="text-sm font-medium text-muted-foreground">{app.common.fields.email}</dt>
               <dd className="flex items-center gap-2 text-base">
                 <Mail className="h-4 w-4 text-muted-foreground" />
                 <span>{profile?.Email || "—"}</span>
@@ -80,7 +82,7 @@ export default function UserProfilePage() {
             </div>
 
             <div className="space-y-1">
-              <dt className="text-sm font-medium text-muted-foreground">Phone Number</dt>
+              <dt className="text-sm font-medium text-muted-foreground">{app.common.fields.phone}</dt>
               <dd className="flex items-center gap-2 text-base">
                 <Phone className="h-4 w-4 text-muted-foreground" />
                 <span>{profile?.Phone || "—"}</span>

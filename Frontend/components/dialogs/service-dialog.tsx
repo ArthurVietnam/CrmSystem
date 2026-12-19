@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -9,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { ServiceReadDto, ServiceCreateDto, ServiceUpdateDto } from "@/lib/types/dtos"
 import { Loader2 } from "lucide-react"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 interface ServiceDialogProps {
   open: boolean
@@ -19,6 +19,7 @@ interface ServiceDialogProps {
 
 export function ServiceDialog({ open, onOpenChange, service, onSubmit }: ServiceDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const { app } = useLanguage()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -47,18 +48,22 @@ export function ServiceDialog({ open, onOpenChange, service, onSubmit }: Service
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{service ? "Edit Service" : "Add New Service"}</DialogTitle>
-          <DialogDescription>
-            {service ? "Update service information" : "Create a new service offering"}
-          </DialogDescription>
+          <DialogTitle>{service ? app.services.dialogEditTitle : app.services.dialogAddTitle}</DialogTitle>
+          <DialogDescription>{service ? app.services.dialogEditDesc : app.services.dialogAddDesc}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Service Name{service && " (Optional)"}</Label>
+            <Label htmlFor="name">
+              {app.common.fields.service}
+              {service && ` ${app.common.optional}`}
+            </Label>
             <Input id="name" name="name" defaultValue={service?.ServiceName} required={!service} disabled={isLoading} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="price">Price ($){service && " (Optional)"}</Label>
+            <Label htmlFor="price">
+              {app.common.fields.price}
+              {service && ` ${app.common.optional}`}
+            </Label>
             <Input
               id="price"
               name="price"
@@ -72,18 +77,18 @@ export function ServiceDialog({ open, onOpenChange, service, onSubmit }: Service
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-              Cancel
+              {app.common.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {app.common.saving}
                 </>
               ) : service ? (
-                "Update"
+                app.common.update
               ) : (
-                "Create"
+                app.common.create
               )}
             </Button>
           </div>

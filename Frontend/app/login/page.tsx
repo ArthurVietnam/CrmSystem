@@ -1,27 +1,37 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Building2, Loader2, User } from "lucide-react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { ArrowLeft, Building2, CheckCircle2, Loader2, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/context/auth-context"
-import { DemoNotice } from "@/components/demo-notice"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function LoginPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { login, isAuthenticated, userType, isLoading: authLoading } = useAuth()
+  const { app, locale } = useLanguage()
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
+  const justRegistered = searchParams.get("registered") === "1"
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.replace(userType === "company" ? "/company/dashboard" : "/user")
+    }
+  }, [authLoading, isAuthenticated, userType, router])
 
   if (!authLoading && isAuthenticated) {
-    router.replace(userType === "company" ? "/company/dashboard" : "/user")
     return null
   }
 
@@ -32,19 +42,116 @@ export default function LoginPage() {
 
     try {
       await login(formData.get("email") as string, formData.get("password") as string, type)
-      toast({ title: "Welcome back", description: "You are now signed in." })
+      trackEvent("login_succeeded", { user_type: type, locale })
+      toast({ title: app.auth.loginSuccessTitle, description: app.auth.loginSuccessDesc })
       router.push(type === "company" ? "/company/dashboard" : "/user")
     } catch (error) {
-      toast({ title: "Unable to sign in", description: error instanceof Error ? error.message : "Please check your credentials.", variant: "destructive" })
+      trackEvent("login_failed", { user_type: type, locale })
+      toast({
+        title: app.auth.loginErrorTitle,
+        description: error instanceof Error && error.message ? error.message : app.auth.loginErrorFallback,
+        variant: "destructive",
+      })
     } finally {
       setIsLoading(false)
     }
   }
 
-  return <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12"><DemoNotice compact /><div className="w-full max-w-md">
-    <Link href="/" className="mx-auto mb-8 flex w-fit items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Building2 className="h-5 w-5" /></span><span className="text-lg font-semibold">CRM System</span></Link>
-    <Card><CardHeader><CardTitle className="text-2xl">Welcome back</CardTitle><CardDescription>Sign in to continue to your workspace.</CardDescription><div className="mt-4"><DemoNotice /></div></CardHeader><CardContent><Tabs defaultValue="company"><TabsList className="grid w-full grid-cols-2"><TabsTrigger value="company" className="gap-2"><Building2 className="h-4 w-4" />Company</TabsTrigger><TabsTrigger value="user" className="gap-2"><User className="h-4 w-4" />User</TabsTrigger></TabsList>
-      {(["company", "user"] as const).map((type) => <TabsContent key={type} value={type}><form onSubmit={(event) => handleLogin(event, type)} className="space-y-4 pt-4"><div className="space-y-2"><Label htmlFor={`${type}-email`}>Email</Label><Input id={`${type}-email`} name="email" type="email" placeholder="you@example.com" required disabled={isLoading} /></div><div className="space-y-2"><Label htmlFor={`${type}-password`}>Password</Label><Input id={`${type}-password`} name="password" type="password" required disabled={isLoading} /></div><Button type="submit" className="w-full" disabled={isLoading}>{isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Signing in...</> : "Log in"}</Button>{type === "company" && <p className="text-center text-sm text-muted-foreground">New company? <Link href="/register/company" className="font-medium text-primary hover:underline">Create an account</Link></p>}</form></TabsContent>)}
-    </Tabs></CardContent></Card><p className="mt-6 text-center text-sm text-muted-foreground"><Link href="/" className="hover:text-foreground">Back to home</Link></p>
-  </div></main>
+  return (
+    <main className="relative flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" />
+          {app.common.backToHome}
+        </Link>
+        <LanguageSwitcher compact />
+      </div>
+
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
+        <Link href="/" className="mx-auto mb-7 flex w-fit items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-500 text-white">
+            <Building2 className="h-5 w-5" />
+          </span>
+          <span className="text-lg font-semibold">{app.common.brandName}</span>
+        </Link>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl">{app.auth.loginTitle}</CardTitle>
+            <CardDescription>{app.auth.loginSubtitle}</CardDescription>
+            {justRegistered && (
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                <span>{app.auth.registeredBanner}</span>
+              </div>
+            )}
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="company">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="company" className="gap-2">
+                  <Building2 className="h-4 w-4" />
+                  {app.auth.companyTab}
+                </TabsTrigger>
+                <TabsTrigger value="user" className="gap-2">
+                  <User className="h-4 w-4" />
+                  {app.auth.userTab}
+                </TabsTrigger>
+              </TabsList>
+
+              {(["company", "user"] as const).map((type) => (
+                <TabsContent key={type} value={type}>
+                  <form onSubmit={(event) => handleLogin(event, type)} className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                      <Label htmlFor={`${type}-email`}>{app.common.fields.email}</Label>
+                      <Input
+                        id={`${type}-email`}
+                        name="email"
+                        type="email"
+                        placeholder={app.auth.emailPlaceholder}
+                        required
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`${type}-password`}>{app.common.fields.password}</Label>
+                      <Input
+                        id={`${type}-password`}
+                        name="password"
+                        type="password"
+                        required
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <Button
+                      type="submit"
+                      className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          {app.auth.loggingIn}
+                        </>
+                      ) : (
+                        app.auth.loginButton
+                      )}
+                    </Button>
+                    {type === "company" && (
+                      <p className="text-center text-sm text-muted-foreground">
+                        {app.auth.newCompanyPrompt}{" "}
+                        <Link href="/register/company" className="font-medium text-emerald-400 hover:underline">
+                          {app.auth.createAccountLink}
+                        </Link>
+                      </p>
+                    )}
+                  </form>
+                </TabsContent>
+              ))}
+            </Tabs>
+          </CardContent>
+        </Card>
+      </div>
+    </main>
+  )
 }

@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserReadDto[]>([])
@@ -35,6 +37,7 @@ export default function UsersPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [userToDelete, setUserToDelete] = useState<UserReadDto | null>(null)
   const { toast } = useToast()
+  const { app } = useLanguage()
 
   useEffect(() => {
     loadUsers()
@@ -55,12 +58,8 @@ export default function UsersPage() {
       const data = await usersApi.getAll()
       setUsers(data)
       setFilteredUsers(data)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to load users",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.users.loadError, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
@@ -69,18 +68,12 @@ export default function UsersPage() {
   const handleCreate = async (data: UserCreateDto) => {
     try {
       await usersApi.create(data)
-      toast({
-        title: "Success",
-        description: "User created successfully",
-      })
+      trackEvent("user_created", { role: data.Role ?? UserRole.Employee })
+      toast({ title: app.common.success, description: app.users.createSuccess })
       loadUsers()
       setDialogOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create user",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.users.createError, variant: "destructive" })
     }
   }
 
@@ -88,19 +81,12 @@ export default function UsersPage() {
     if (!editingUser) return
     try {
       await usersApi.update(editingUser.Id, data)
-      toast({
-        title: "Success",
-        description: "User updated successfully",
-      })
+      toast({ title: app.common.success, description: app.users.updateSuccess })
       loadUsers()
       setDialogOpen(false)
       setEditingUser(null)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update user",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.users.updateError, variant: "destructive" })
     }
   }
 
@@ -108,88 +94,58 @@ export default function UsersPage() {
     if (!userToDelete) return
     try {
       await usersApi.delete(userToDelete.Id)
-      toast({
-        title: "Success",
-        description: "User deleted successfully",
-      })
+      toast({ title: app.common.success, description: app.users.deleteSuccess })
       loadUsers()
       setDeleteDialogOpen(false)
       setUserToDelete(null)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete user",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.users.deleteError, variant: "destructive" })
     }
-  }
-
-  const openEditDialog = (user: UserReadDto) => {
-    setEditingUser(user)
-    setDialogOpen(true)
-  }
-
-  const openCreateDialog = () => {
-    setEditingUser(null)
-    setDialogOpen(true)
-  }
-
-  const openDeleteDialog = (user: UserReadDto) => {
-    setUserToDelete(user)
-    setDeleteDialogOpen(true)
   }
 
   const handleRoleChange = async (userId: string, newRole: number) => {
     try {
       await usersApi.updateRole(userId, newRole)
-      toast({
-        title: "Success",
-        description: "User role updated",
-      })
+      toast({ title: app.common.success, description: app.users.roleSuccess })
       loadUsers()
-    } catch (error) {
-      console.error("Failed to update role:", error)
-      toast({
-        title: "Error",
-        description: "Failed to update user role",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.users.roleError, variant: "destructive" })
     }
   }
 
   const getRoleBadge = (role: number) => {
     const config: Record<number, { label: string; variant: "secondary" | "default" }> = {
-      [UserRole.Employee]: { label: "Employee", variant: "secondary" as const },
-      [UserRole.Admin]: { label: "Admin", variant: "default" as const },
+      [UserRole.Employee]: { label: app.common.roles.employee, variant: "secondary" },
+      [UserRole.Admin]: { label: app.common.roles.admin, variant: "default" },
     }
-    const { label, variant } = config[role] || { label: "Unknown", variant: "outline" as const }
+    const { label, variant } = config[role] || { label: app.common.unknown, variant: "outline" as const }
     return <Badge variant={variant}>{label}</Badge>
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">Users</h1>
-          <p className="text-muted-foreground text-pretty">Manage your company users</p>
+          <h1 className="text-3xl font-bold text-balance">{app.users.title}</h1>
+          <p className="text-pretty text-muted-foreground">{app.users.subtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => { setEditingUser(null); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
-          Add User
+          {app.users.addButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>User List</CardTitle>
-          <CardDescription>View and manage all company users</CardDescription>
+          <CardTitle>{app.users.listTitle}</CardTitle>
+          <CardDescription>{app.users.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="mb-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search users by name, email, or phone..."
+                placeholder={app.users.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -204,19 +160,19 @@ export default function UsersPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredUsers.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery ? "No users found matching your search" : "No users yet. Add your first user!"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery ? app.users.emptySearch : app.users.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.common.fields.name}</TableHead>
+                    <TableHead>{app.common.fields.email}</TableHead>
+                    <TableHead>{app.common.fields.phone}</TableHead>
+                    <TableHead>{app.common.fields.role}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -230,21 +186,21 @@ export default function UsersPage() {
                           value={String(user.Role)}
                           onValueChange={(value) => handleRoleChange(user.Id, Number(value))}
                         >
-                          <SelectTrigger className="w-[120px]">
+                          <SelectTrigger className="w-[150px]">
                             <SelectValue>{getRoleBadge(user.Role)}</SelectValue>
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value={String(UserRole.Employee)}>Employee</SelectItem>
-                            <SelectItem value={String(UserRole.Admin)}>Admin</SelectItem>
+                            <SelectItem value={String(UserRole.Employee)}>{app.common.roles.employee}</SelectItem>
+                            <SelectItem value={String(UserRole.Admin)}>{app.common.roles.admin}</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEditDialog(user)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setEditingUser(user); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(user)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setUserToDelete(user); setDeleteDialogOpen(true) }}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
@@ -270,15 +226,13 @@ export default function UsersPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the user "{userToDelete?.Name}". This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
+            <AlertDialogDescription>{app.users.deleteConfirm(userToDelete?.Name ?? "")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
-              Delete
+              {app.common.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

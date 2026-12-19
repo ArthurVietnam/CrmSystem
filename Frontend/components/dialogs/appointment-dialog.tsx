@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -18,6 +17,7 @@ import type {
 } from "@/lib/types/dtos"
 import { StatusOfWork } from "@/lib/types/dtos"
 import { Loader2 } from "lucide-react"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 interface AppointmentDialogProps {
   open: boolean
@@ -37,6 +37,7 @@ export function AppointmentDialog({
   onSubmit,
 }: AppointmentDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const { app } = useLanguage()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -68,19 +69,19 @@ export function AppointmentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{appointment ? "Edit Appointment" : "Schedule New Appointment"}</DialogTitle>
+          <DialogTitle>{appointment ? app.appointments.dialogEditTitle : app.appointments.dialogAddTitle}</DialogTitle>
           <DialogDescription>
-            {appointment ? "Update appointment details" : "Create a new appointment for a client"}
+            {appointment ? app.appointments.dialogEditDesc : app.appointments.dialogAddDesc}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {!appointment && (
             <>
               <div className="space-y-2">
-                <Label htmlFor="clientId">Client</Label>
+                <Label htmlFor="clientId">{app.common.fields.client}</Label>
                 <Select name="clientId" required disabled={isLoading}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a client" />
+                    <SelectValue placeholder={app.appointments.selectClientPlaceholder} />
                   </SelectTrigger>
                   <SelectContent>
                     {clients.map((client) => (
@@ -93,15 +94,15 @@ export function AppointmentDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="serviceId">Service</Label>
+                <Label htmlFor="serviceId">{app.common.fields.service}</Label>
                 <Select name="serviceId" required disabled={isLoading}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a service" />
+                    <SelectValue placeholder={app.appointments.selectServicePlaceholder} />
                   </SelectTrigger>
                   <SelectContent>
                     {services.map((service) => (
                       <SelectItem key={service.Id} value={service.Id}>
-                        {service.ServiceName} - ${service.Price.toFixed(2)}
+                        {service.ServiceName} - {service.Price.toFixed(2)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -109,16 +110,16 @@ export function AppointmentDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="status">{app.common.fields.status}</Label>
                 <Select name="status" defaultValue={String(StatusOfWork.Sheduled)} required disabled={isLoading}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={String(StatusOfWork.Sheduled)}>Scheduled</SelectItem>
-                    <SelectItem value={String(StatusOfWork.InProgress)}>In Progress</SelectItem>
-                    <SelectItem value={String(StatusOfWork.Done)}>Done</SelectItem>
-                    <SelectItem value={String(StatusOfWork.Canceled)}>Canceled</SelectItem>
+                    <SelectItem value={String(StatusOfWork.Sheduled)}>{app.common.statuses.scheduled}</SelectItem>
+                    <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
+                    <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
+                    <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -126,18 +127,23 @@ export function AppointmentDialog({
           )}
 
           {appointment && (
-            <div className="space-y-2 p-3 bg-muted rounded-md">
+            <div className="space-y-2 rounded-md bg-muted p-3">
               <p className="text-sm font-medium">
-                Client: {clients.find((c) => c.Id === appointment.ClientId)?.Name || "Unknown"}
+                {app.common.fields.client}:{" "}
+                {clients.find((c) => c.Id === appointment.ClientId)?.Name || app.common.unknown}
               </p>
               <p className="text-sm font-medium">
-                Service: {services.find((s) => s.Id === appointment.ServiceId)?.ServiceName || "Unknown"}
+                {app.common.fields.service}:{" "}
+                {services.find((s) => s.Id === appointment.ServiceId)?.ServiceName || app.common.unknown}
               </p>
             </div>
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="dateTime">Date & Time{appointment && " (Optional)"}</Label>
+            <Label htmlFor="dateTime">
+              {app.common.fields.dateTime}
+              {appointment && ` ${app.common.optional}`}
+            </Label>
             <Input
               id="dateTime"
               name="dateTime"
@@ -153,11 +159,13 @@ export function AppointmentDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="comment">Comment (Optional)</Label>
+            <Label htmlFor="comment">
+              {app.common.fields.comment} {app.common.optional}
+            </Label>
             <Textarea
               id="comment"
               name="comment"
-              placeholder="Additional notes..."
+              placeholder={app.appointments.commentPlaceholder}
               defaultValue={appointment?.Comment}
               disabled={isLoading}
               rows={3}
@@ -166,18 +174,18 @@ export function AppointmentDialog({
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-              Cancel
+              {app.common.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {app.common.saving}
                 </>
               ) : appointment ? (
-                "Update"
+                app.common.update
               ) : (
-                "Create"
+                app.common.create
               )}
             </Button>
           </div>

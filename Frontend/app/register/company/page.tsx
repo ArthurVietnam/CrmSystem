@@ -1,30 +1,39 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { ArrowLeft, Building2, Loader2, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, ArrowLeft } from "lucide-react"
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { useToast } from "@/hooks/use-toast"
 import { authApi } from "@/lib/api/auth"
 import { useAuth } from "@/lib/context/auth-context"
-import { DemoNotice } from "@/components/demo-notice"
+import { CONTACT_EMAIL } from "@/lib/i18n/config"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 import type { CompanyCreateDto } from "@/lib/types/dtos"
 
 export default function CompanyRegisterPage() {
   const router = useRouter()
   const { isAuthenticated, userType, isLoading: authLoading } = useAuth()
+  const { app, locale } = useLanguage()
   const { toast } = useToast()
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.replace(userType === "company" ? "/company/dashboard" : "/user")
+    }
+  }, [authLoading, isAuthenticated, userType, router])
 
   if (!authLoading && isAuthenticated) {
-    router.replace(userType === "company" ? "/company/dashboard" : "/user")
     return null
   }
-  const [isLoading, setIsLoading] = useState(false)
 
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -40,17 +49,18 @@ export default function CompanyRegisterPage() {
 
     try {
       await authApi.registerCompany(data)
+      trackEvent("company_registered", { locale, location: data.Location })
 
       toast({
-        title: "Success",
-        description: "Company registered successfully. Please log in to continue.",
+        title: app.auth.registerSuccessTitle,
+        description: app.auth.registerSuccessDesc,
       })
 
       router.push("/login?registered=1")
     } catch (error) {
       toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to register",
+        title: app.common.error,
+        description: error instanceof Error && error.message ? error.message : app.auth.registerErrorFallback,
         variant: "destructive",
       })
     } finally {
@@ -59,61 +69,102 @@ export default function CompanyRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <DemoNotice compact />
-      <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
-        >
+    <main className="flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />
-          Back to CRM System
+          {app.common.backToHome}
+        </Link>
+        <LanguageSwitcher compact />
+      </div>
+
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
+        <Link href="/" className="mx-auto mb-7 flex w-fit items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-500 text-white">
+            <Building2 className="h-5 w-5" />
+          </span>
+          <span className="text-lg font-semibold">{app.common.brandName}</span>
         </Link>
 
         <Card>
           <CardHeader>
-            <CardTitle>Register Company</CardTitle>
-            <CardDescription>Create your company account and start with a 7-day free trial of the Basic plan.</CardDescription><div className="mt-4"><DemoNotice /></div>
+            <CardTitle className="text-2xl">{app.auth.registerTitle}</CardTitle>
+            <CardDescription>{app.auth.registerSubtitle}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleRegister} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Company Name</Label>
-                <Input id="name" name="name" placeholder="Acme Corp" required disabled={isLoading} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="location">Location</Label>
-                <Input id="location" name="location" placeholder="New York, USA" required disabled={isLoading} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="name">{app.common.fields.companyName}</Label>
                 <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="company@example.com"
+                  id="name"
+                  name="name"
+                  placeholder={app.auth.registerNamePlaceholder}
                   required
                   disabled={isLoading}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="location">{app.common.fields.location}</Label>
+                <Input
+                  id="location"
+                  name="location"
+                  placeholder={app.auth.registerLocationPlaceholder}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">{app.common.fields.email}</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder={app.auth.registerEmailPlaceholder}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">{app.common.fields.password}</Label>
                 <Input id="password" name="password" type="password" required disabled={isLoading} />
               </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
+
+              <Button
+                type="submit"
+                className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                disabled={isLoading}
+              >
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Registering...
+                    {app.auth.registering}
                   </>
                 ) : (
-                  "Register Company"
+                  app.auth.registerButton
                 )}
               </Button>
+
+              <p className="rounded-lg border border-border/70 bg-muted/40 p-3 text-center text-xs leading-5 text-muted-foreground">
+                {app.auth.afterTrialNote}{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.trial.emailSubject)}`}
+                  className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:underline"
+                >
+                  <Mail className="h-3 w-3" aria-hidden="true" />
+                  {CONTACT_EMAIL}
+                </a>
+              </p>
+
+              <p className="text-center text-sm text-muted-foreground">
+                {app.auth.alreadyHaveAccount}{" "}
+                <Link href="/login" className="font-medium text-emerald-400 hover:underline">
+                  {app.auth.signInLink}
+                </Link>
+              </p>
             </form>
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   )
 }

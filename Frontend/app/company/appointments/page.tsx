@@ -31,6 +31,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<AppointmentReadDto[]>([])
@@ -45,6 +47,7 @@ export default function AppointmentsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentReadDto | null>(null)
   const { toast } = useToast()
+  const { app, intlLocale } = useLanguage()
 
   useEffect(() => {
     loadData()
@@ -65,8 +68,7 @@ export default function AppointmentsPage() {
     }
 
     if (statusFilter !== "all") {
-      const statusNumber = statusFilter === "all" ? null : Number(statusFilter)
-      filtered = filtered.filter((appointment) => statusNumber === null || appointment.Status === statusNumber)
+      filtered = filtered.filter((appointment) => appointment.Status === Number(statusFilter))
     }
 
     setFilteredAppointments(filtered)
@@ -83,13 +85,8 @@ export default function AppointmentsPage() {
       setFilteredAppointments(appointmentsData)
       setClients(clientsData)
       setServices(servicesData)
-    } catch (error) {
-      console.error("[v0] Failed to load data:", error)
-      toast({
-        title: "Error",
-        description: "Failed to load appointments data",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.loadError, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
@@ -98,19 +95,12 @@ export default function AppointmentsPage() {
   const handleCreate = async (data: AppointmentCreateDto) => {
     try {
       await appointmentsApi.create(data)
-      toast({
-        title: "Success",
-        description: "Appointment created successfully",
-      })
+      trackEvent("appointment_created", { portal: "company" })
+      toast({ title: app.common.success, description: app.appointments.createSuccess })
       loadData()
       setDialogOpen(false)
-    } catch (error) {
-      console.error("[v0] Failed to create appointment:", error)
-      toast({
-        title: "Error",
-        description: "Failed to create appointment",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.createError, variant: "destructive" })
     }
   }
 
@@ -118,38 +108,22 @@ export default function AppointmentsPage() {
     if (!editingAppointment) return
     try {
       await appointmentsApi.update(Number(editingAppointment.Id), data)
-      toast({
-        title: "Success",
-        description: "Appointment updated successfully",
-      })
+      toast({ title: app.common.success, description: app.appointments.updateSuccess })
       loadData()
       setDialogOpen(false)
       setEditingAppointment(null)
-    } catch (error) {
-      console.error("[v0] Failed to update appointment:", error)
-      toast({
-        title: "Error",
-        description: "Failed to update appointment",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.updateError, variant: "destructive" })
     }
   }
 
   const handleStatusChange = async (appointmentId: string, newStatus: number) => {
     try {
       await appointmentsApi.updateStatus(appointmentId, newStatus)
-      toast({
-        title: "Success",
-        description: "Appointment status updated",
-      })
+      toast({ title: app.common.success, description: app.appointments.statusSuccess })
       loadData()
-    } catch (error) {
-      console.error("[v0] Failed to update status:", error)
-      toast({
-        title: "Error",
-        description: "Failed to update appointment status",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.statusError, variant: "destructive" })
     }
   }
 
@@ -157,46 +131,23 @@ export default function AppointmentsPage() {
     if (!appointmentToDelete) return
     try {
       await appointmentsApi.delete(Number(appointmentToDelete.Id))
-      toast({
-        title: "Success",
-        description: "Appointment deleted successfully",
-      })
+      toast({ title: app.common.success, description: app.appointments.deleteSuccess })
       loadData()
       setDeleteDialogOpen(false)
       setAppointmentToDelete(null)
-    } catch (error) {
-      console.error("[v0] Failed to delete appointment:", error)
-      toast({
-        title: "Error",
-        description: "Failed to delete appointment",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.deleteError, variant: "destructive" })
     }
-  }
-
-  const openEditDialog = (appointment: AppointmentReadDto) => {
-    setEditingAppointment(appointment)
-    setDialogOpen(true)
-  }
-
-  const openCreateDialog = () => {
-    setEditingAppointment(null)
-    setDialogOpen(true)
-  }
-
-  const openDeleteDialog = (appointment: AppointmentReadDto) => {
-    setAppointmentToDelete(appointment)
-    setDeleteDialogOpen(true)
   }
 
   const getStatusText = (status: number): string => {
     const statusMap: Record<number, string> = {
-      0: "Scheduled",
-      1: "In Progress",
-      2: "Done",
-      3: "Canceled",
+      0: app.common.statuses.scheduled,
+      1: app.common.statuses.inProgress,
+      2: app.common.statuses.done,
+      3: app.common.statuses.canceled,
     }
-    return statusMap[status] || "Unknown"
+    return statusMap[status] || app.common.unknown
   }
 
   const getStatusBadge = (status: number) => {
@@ -211,43 +162,43 @@ export default function AppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">Appointments</h1>
-          <p className="text-muted-foreground text-pretty">Schedule and manage client appointments</p>
+          <h1 className="text-3xl font-bold text-balance">{app.appointments.title}</h1>
+          <p className="text-pretty text-muted-foreground">{app.appointments.companySubtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => { setEditingAppointment(null); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
-          New Appointment
+          {app.appointments.createButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Appointment Calendar</CardTitle>
-          <CardDescription>View and manage all scheduled appointments</CardDescription>
+          <CardTitle>{app.appointments.listTitle}</CardTitle>
+          <CardDescription>{app.appointments.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex gap-4">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search by client or service..."
+                placeholder={app.appointments.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
+              <SelectTrigger className="w-full sm:w-[190px]">
+                <SelectValue placeholder={app.appointments.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="0">Scheduled</SelectItem>
-                <SelectItem value="1">In Progress</SelectItem>
-                <SelectItem value="2">Done</SelectItem>
-                <SelectItem value="3">Canceled</SelectItem>
+                <SelectItem value="all">{app.common.allStatuses}</SelectItem>
+                <SelectItem value="0">{app.common.statuses.scheduled}</SelectItem>
+                <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
+                <SelectItem value="2">{app.common.statuses.done}</SelectItem>
+                <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -259,22 +210,20 @@ export default function AppointmentsPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredAppointments.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery || statusFilter !== "all"
-                ? "No appointments found matching your filters"
-                : "No appointments yet. Schedule your first appointment!"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery || statusFilter !== "all" ? app.appointments.emptyFilter : app.appointments.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Client</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Comment</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.common.fields.client}</TableHead>
+                    <TableHead>{app.common.fields.service}</TableHead>
+                    <TableHead>{app.common.fields.dateTime}</TableHead>
+                    <TableHead>{app.common.fields.comment}</TableHead>
+                    <TableHead>{app.common.fields.status}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -284,12 +233,12 @@ export default function AppointmentsPage() {
 
                     return (
                       <TableRow key={appointment.Id}>
-                        <TableCell className="font-medium">{client?.Name || "Unknown Client"}</TableCell>
-                        <TableCell>{service?.ServiceName || "Unknown Service"}</TableCell>
+                        <TableCell className="font-medium">{client?.Name || app.common.unknownClient}</TableCell>
+                        <TableCell>{service?.ServiceName || app.common.unknownService}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                            {new Date(appointment.DateTime).toLocaleString()}
+                            {new Date(appointment.DateTime).toLocaleString(intlLocale)}
                           </div>
                         </TableCell>
                         <TableCell>{appointment.Comment || "-"}</TableCell>
@@ -298,23 +247,31 @@ export default function AppointmentsPage() {
                             value={String(appointment.Status)}
                             onValueChange={(value) => handleStatusChange(appointment.Id, Number(value))}
                           >
-                            <SelectTrigger className="w-[140px]">
+                            <SelectTrigger className="w-[160px]">
                               <SelectValue>{getStatusBadge(appointment.Status)}</SelectValue>
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="0">Scheduled</SelectItem>
-                              <SelectItem value="1">In Progress</SelectItem>
-                              <SelectItem value="2">Done</SelectItem>
-                              <SelectItem value="3">Canceled</SelectItem>
+                              <SelectItem value="0">{app.common.statuses.scheduled}</SelectItem>
+                              <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
+                              <SelectItem value="2">{app.common.statuses.done}</SelectItem>
+                              <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
                             </SelectContent>
                           </Select>
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => openEditDialog(appointment)}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => { setEditingAppointment(appointment); setDialogOpen(true) }}
+                            >
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(appointment)}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => { setAppointmentToDelete(appointment); setDeleteDialogOpen(true) }}
+                            >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                           </div>
@@ -336,24 +293,26 @@ export default function AppointmentsPage() {
         clients={clients}
         services={services}
         onSubmit={(data) =>
-          editingAppointment ? handleUpdate(data as AppointmentUpdateDto) : handleCreate(data as AppointmentCreateDto)
+          editingAppointment
+            ? handleUpdate(data as AppointmentUpdateDto)
+            : handleCreate(data as AppointmentCreateDto)
         }
       />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the appointment with{" "}
-              {clients.find((c) => c.Id === appointmentToDelete?.ClientId)?.Name || "this client"}. This action cannot
-              be undone.
+              {app.appointments.deleteConfirm(
+                clients.find((c) => c.Id === appointmentToDelete?.ClientId)?.Name || app.common.unknownClient,
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
-              Delete
+              {app.common.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

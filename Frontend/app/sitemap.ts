@@ -1,0 +1,50 @@
+import type { MetadataRoute } from "next"
+import { SITE_URL } from "@/lib/i18n/config"
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date()
+  const languageAlternates = {
+    languages: {
+      "ru-MD": `${SITE_URL}/`,
+      "ro-MD": `${SITE_URL}/ro`,
+      en: `${SITE_URL}/en`,
+      "x-default": `${SITE_URL}/`,
+    },
+  }
+
+  return [
+    {
+      url: `${SITE_URL}/`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 1,
+      alternates: languageAlternates,
+    },
+    {
+      url: `${SITE_URL}/ro`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.95,
+      alternates: languageAlternates,
+    },
+    {
+      url: `${SITE_URL}/en`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      alternates: languageAlternates,
+    },
+    {
+      url: `${SITE_URL}/register/company`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/login`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+  ]
+}

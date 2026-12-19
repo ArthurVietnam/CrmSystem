@@ -10,11 +10,19 @@ import { Button } from "@/components/ui/button"
 import { appointmentsApi } from "@/lib/api/appointments"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
-import type { AppointmentReadDto, AppointmentCreateDto, ClientReadDto, ServiceReadDto } from "@/lib/types/dtos"
+import type {
+  AppointmentReadDto,
+  AppointmentCreateDto,
+  AppointmentUpdateDto,
+  ClientReadDto,
+  ServiceReadDto,
+} from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Search, CalendarIcon, Plus, Pencil } from "lucide-react"
 import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function UserAppointmentsPage() {
   const [appointments, setAppointments] = useState<AppointmentReadDto[]>([])
@@ -27,6 +35,7 @@ export default function UserAppointmentsPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingAppointment, setEditingAppointment] = useState<AppointmentReadDto | undefined>(undefined)
   const { toast } = useToast()
+  const { app, intlLocale } = useLanguage()
 
   useEffect(() => {
     loadData()
@@ -37,8 +46,8 @@ export default function UserAppointmentsPage() {
 
     if (searchQuery) {
       filtered = filtered.filter((appointment) => {
-        const clientName = getClientName(appointment.ClientId)
-        const serviceName = getServiceName(appointment.ServiceId)
+        const clientName = clients.find((c) => c.Id === appointment.ClientId)?.Name || ""
+        const serviceName = services.find((s) => s.Id === appointment.ServiceId)?.ServiceName || ""
         return (
           clientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
           serviceName.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -48,13 +57,7 @@ export default function UserAppointmentsPage() {
     }
 
     if (statusFilter !== "all") {
-      const statusMap: Record<string, number> = {
-        Scheduled: 0,
-        Confirmed: 1,
-        Completed: 2,
-        Cancelled: 3,
-      }
-      filtered = filtered.filter((appointment) => appointment.Status === statusMap[statusFilter])
+      filtered = filtered.filter((appointment) => appointment.Status === Number(statusFilter))
     }
 
     setFilteredAppointments(filtered)
@@ -71,125 +74,99 @@ export default function UserAppointmentsPage() {
       setFilteredAppointments(appointmentsData)
       setClients(clientsData)
       setServices(servicesData)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to load appointments",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.loadError, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }
 
-  const handleCreate = async (data: any) => {
+  const handleCreate = async (data: AppointmentCreateDto) => {
     try {
       await appointmentsApi.create(data)
-      toast({
-        title: "Success",
-        description: "Appointment created successfully",
-      })
+      trackEvent("appointment_created", { portal: "user" })
+      toast({ title: app.common.success, description: app.appointments.createSuccess })
       loadData()
       setDialogOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create appointment",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.createError, variant: "destructive" })
     }
   }
 
-  const handleUpdate = async (data: any) => {
+  const handleUpdate = async (data: AppointmentUpdateDto) => {
     if (!editingAppointment) return
     try {
       await appointmentsApi.update(Number(editingAppointment.Id), data)
-      toast({
-        title: "Success",
-        description: "Appointment updated successfully",
-      })
+      toast({ title: app.common.success, description: app.appointments.updateSuccess })
       loadData()
       setDialogOpen(false)
       setEditingAppointment(undefined)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update appointment",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.appointments.updateError, variant: "destructive" })
     }
   }
 
-  const openCreateDialog = () => {
-    setEditingAppointment(undefined)
-    setDialogOpen(true)
-  }
+  const getClientName = (clientId: string) =>
+    clients.find((c) => c.Id === clientId)?.Name || app.common.unknownClient
 
-  const openEditDialog = (appointment: AppointmentReadDto) => {
-    setEditingAppointment(appointment)
-    setDialogOpen(true)
-  }
-
-  const getClientName = (clientId: string) => {
-    const client = clients.find((c) => c.Id === clientId)
-    return client?.Name || "Unknown Client"
-  }
-
-  const getServiceName = (serviceId: string) => {
-    const service = services.find((s) => s.Id === serviceId)
-    return service?.ServiceName || "Unknown Service"
-  }
+  const getServiceName = (serviceId: string) =>
+    services.find((s) => s.Id === serviceId)?.ServiceName || app.common.unknownService
 
   const getStatusBadge = (status: number) => {
-    const statusNames = ["Scheduled", "In Progress", "Done", "Canceled"]
+    const statusNames = [
+      app.common.statuses.scheduled,
+      app.common.statuses.inProgress,
+      app.common.statuses.done,
+      app.common.statuses.canceled,
+    ]
     const variants: Record<number, "default" | "secondary" | "destructive" | "outline"> = {
       0: "outline",
       1: "secondary",
       2: "default",
       3: "destructive",
     }
-    return <Badge variant={variants[status] || "outline"}>{statusNames[status] || "Unknown"}</Badge>
+    return <Badge variant={variants[status] || "outline"}>{statusNames[status] || app.common.unknown}</Badge>
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">My Appointments</h1>
-          <p className="text-muted-foreground text-pretty">View and manage your appointments</p>
+          <h1 className="text-3xl font-bold text-balance">{app.appointments.userTitle}</h1>
+          <p className="text-pretty text-muted-foreground">{app.appointments.userSubtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => { setEditingAppointment(undefined); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Appointment
+          {app.appointments.createButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Appointment Schedule</CardTitle>
-          <CardDescription>All your scheduled appointments</CardDescription>
+          <CardTitle>{app.appointments.listTitle}</CardTitle>
+          <CardDescription>{app.appointments.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex gap-4">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search by service..."
+                placeholder={app.appointments.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
+              <SelectTrigger className="w-full sm:w-[190px]">
+                <SelectValue placeholder={app.appointments.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="Scheduled">Scheduled</SelectItem>
-                <SelectItem value="Confirmed">In Progress</SelectItem>
-                <SelectItem value="Completed">Done</SelectItem>
-                <SelectItem value="Cancelled">Canceled</SelectItem>
+                <SelectItem value="all">{app.common.allStatuses}</SelectItem>
+                <SelectItem value="0">{app.common.statuses.scheduled}</SelectItem>
+                <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
+                <SelectItem value="2">{app.common.statuses.done}</SelectItem>
+                <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -201,22 +178,20 @@ export default function UserAppointmentsPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredAppointments.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery || statusFilter !== "all"
-                ? "No appointments found matching your filters"
-                : "No appointments yet"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery || statusFilter !== "all" ? app.appointments.emptyFilter : app.appointments.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Client</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Comment</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.common.fields.client}</TableHead>
+                    <TableHead>{app.common.fields.service}</TableHead>
+                    <TableHead>{app.common.fields.dateTime}</TableHead>
+                    <TableHead>{app.common.fields.comment}</TableHead>
+                    <TableHead>{app.common.fields.status}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -227,13 +202,13 @@ export default function UserAppointmentsPage() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                          {new Date(appointment.DateTime).toLocaleString()}
+                          {new Date(appointment.DateTime).toLocaleString(intlLocale)}
                         </div>
                       </TableCell>
                       <TableCell>{appointment.Comment || "-"}</TableCell>
                       <TableCell>{getStatusBadge(appointment.Status)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => openEditDialog(appointment)}>
+                        <Button variant="ghost" size="icon" onClick={() => { setEditingAppointment(appointment); setDialogOpen(true) }}>
                           <Pencil className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -250,7 +225,11 @@ export default function UserAppointmentsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         appointment={editingAppointment ?? null}
-        onSubmit={(data) => editingAppointment ? handleUpdate(data) : handleCreate(data as AppointmentCreateDto)}
+        onSubmit={(data) =>
+          editingAppointment
+            ? handleUpdate(data as AppointmentUpdateDto)
+            : handleCreate(data as AppointmentCreateDto)
+        }
         clients={clients}
         services={services}
       />

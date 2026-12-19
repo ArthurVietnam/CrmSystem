@@ -1,34 +1,68 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
+import { cookies, headers } from "next/headers"
 import { Inter } from "next/font/google"
+import { Suspense } from "react"
 import "./globals.css"
 import { AuthProvider } from "@/lib/context/auth-context"
-import { Suspense } from "react"
 import { Toaster } from "@/components/ui/toaster"
+import { PostHogProvider } from "@/components/posthog-provider"
+import { LanguageProvider } from "@/lib/i18n/language-context"
+import { LOCALE_COOKIE, LOCALE_META, SITE_URL, normalizeLocale } from "@/lib/i18n/config"
+import { LANDING_COPY } from "@/lib/i18n/landing-copy"
 
 const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-inter",
+  display: "swap",
 })
 
 export const metadata: Metadata = {
-  title: "CRM System",
-  description: "Professional CRM for managing clients, orders, and appointments",
-  generator: "v0.app",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: LANDING_COPY.ru.meta.title,
+    template: "%s | DniestrCRM",
+  },
+  description: LANDING_COPY.ru.meta.description,
+  applicationName: "DniestrCRM",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-dark-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 }
 
-export default function RootLayout({
+export const viewport: Viewport = {
+  themeColor: "#0a0a0b",
+  width: "device-width",
+  initialScale: 1,
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const headerStore = await headers()
+  const cookieStore = await cookies()
+  const initialLocale = normalizeLocale(
+    headerStore.get("x-locale") ?? cookieStore.get(LOCALE_COOKIE)?.value,
+  )
+
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <Suspense fallback={<div>Loading...</div>}>
-          <AuthProvider>{children}</AuthProvider>
-        </Suspense>
-        <Toaster />
+    <html lang={LOCALE_META[initialLocale].htmlLang} className={`dark ${inter.variable}`}>
+      <body className="font-sans antialiased">
+        <LanguageProvider initialLocale={initialLocale}>
+          <Suspense fallback={null}>
+            <PostHogProvider />
+          </Suspense>
+          <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>}>
+            <AuthProvider>{children}</AuthProvider>
+          </Suspense>
+          <Toaster />
+        </LanguageProvider>
       </body>
     </html>
   )

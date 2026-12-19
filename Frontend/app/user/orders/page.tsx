@@ -9,6 +9,7 @@ import { orderServicesApi } from "@/lib/api/order-services"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
 import type { OrderReadDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
+import { StatusOfWork } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Plus, Search, Trash2, Eye } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,7 +17,6 @@ import { OrderDialog } from "@/components/dialogs/order-dialog"
 import { OrderDetailsDialog } from "@/components/dialogs/order-details-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { StatusOfWork } from "@/lib/types/dtos"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +28,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function UserOrdersPage() {
   const [orders, setOrders] = useState<OrderReadDto[]>([])
@@ -43,6 +45,7 @@ export default function UserOrdersPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
+  const { app, intlLocale } = useLanguage()
 
   useEffect(() => {
     loadData()
@@ -77,12 +80,8 @@ export default function UserOrdersPage() {
       setFilteredOrders(ordersData)
       setClients(clientsData)
       setServices(servicesData)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to load orders data",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.orders.loadError, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
@@ -94,11 +93,7 @@ export default function UserOrdersPage() {
     orderServices: OrderServiceCreateDto[],
   ) => {
     try {
-      const newOrder = await ordersApi.create({
-        Description: description,
-        ClientId: clientId,
-      })
-
+      const newOrder = await ordersApi.create({ Description: description, ClientId: clientId })
       for (const service of orderServices) {
         await orderServicesApi.create({
           OrderId: newOrder.Id,
@@ -106,19 +101,12 @@ export default function UserOrdersPage() {
           Count: service.Count,
         })
       }
-
-      toast({
-        title: "Success",
-        description: "Order created successfully with services",
-      })
+      trackEvent("order_created", { portal: "user", services_count: orderServices.length })
+      toast({ title: app.common.success, description: app.orders.createSuccess })
       loadData()
       setDialogOpen(false)
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to create order",
-        variant: "destructive",
-      })
+      toast({ title: app.common.error, description: app.orders.createError, variant: "destructive" })
       throw error
     }
   }
@@ -127,108 +115,77 @@ export default function UserOrdersPage() {
     if (!orderToDelete) return
     try {
       await ordersApi.delete(orderToDelete.Id)
-      toast({
-        title: "Success",
-        description: "Order deleted successfully",
-      })
+      toast({ title: app.common.success, description: app.orders.deleteSuccess })
       loadData()
       setDeleteDialogOpen(false)
       setOrderToDelete(null)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to delete order",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.orders.deleteError, variant: "destructive" })
     }
   }
 
   const handleStatusChange = async (orderId: string, newStatus: number) => {
     try {
       await ordersApi.updateStatus(orderId, newStatus)
-      toast({
-        title: "Success",
-        description: "Order status updated",
-      })
+      toast({ title: app.common.success, description: app.orders.statusSuccess })
       loadData()
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update order status",
-        variant: "destructive",
-      })
+    } catch {
+      toast({ title: app.common.error, description: app.orders.statusError, variant: "destructive" })
     }
-  }
-
-  const openCreateDialog = () => {
-    setDialogOpen(true)
-  }
-
-  const openDetailsDialog = (order: OrderReadDto) => {
-    setViewingOrder(order)
-    setDetailsDialogOpen(true)
-  }
-
-  const openDeleteDialog = (order: OrderReadDto) => {
-    setOrderToDelete(order)
-    setDeleteDialogOpen(true)
   }
 
   const getStatusBadge = (status: StatusOfWork) => {
     const config = {
-      [StatusOfWork.Sheduled]: { label: "Scheduled", variant: "outline" as const },
-      [StatusOfWork.InProgress]: { label: "In Progress", variant: "secondary" as const },
-      [StatusOfWork.Done]: { label: "Done", variant: "default" as const },
-      [StatusOfWork.Canceled]: { label: "Canceled", variant: "destructive" as const },
+      [StatusOfWork.Sheduled]: { label: app.common.statuses.scheduled, variant: "outline" as const },
+      [StatusOfWork.InProgress]: { label: app.common.statuses.inProgress, variant: "secondary" as const },
+      [StatusOfWork.Done]: { label: app.common.statuses.done, variant: "default" as const },
+      [StatusOfWork.Canceled]: { label: app.common.statuses.canceled, variant: "destructive" as const },
     }
-    const { label, variant } = config[status] || { label: "Unknown", variant: "outline" as const }
+    const { label, variant } = config[status] || { label: app.common.unknown, variant: "outline" as const }
     return <Badge variant={variant}>{label}</Badge>
   }
 
-  const getClientName = (clientId: string) => {
-    const client = clients.find((c) => c.Id === clientId)
-    return client?.Name || "No client"
-  }
+  const getClientName = (clientId: string) => clients.find((c) => c.Id === clientId)?.Name || app.common.noClient
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">My Orders</h1>
-          <p className="text-muted-foreground text-pretty">Manage your orders and track their status</p>
+          <h1 className="text-3xl font-bold text-balance">{app.orders.userTitle}</h1>
+          <p className="text-pretty text-muted-foreground">{app.orders.userSubtitle}</p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={() => setDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
-          Create Order
+          {app.orders.createButton}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Order List</CardTitle>
-          <CardDescription>View and manage all your orders</CardDescription>
+          <CardTitle>{app.orders.listTitle}</CardTitle>
+          <CardDescription>{app.orders.listDesc}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex gap-4">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search by description or ID..."
+                placeholder={app.orders.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
+              <SelectTrigger className="w-full sm:w-[190px]">
+                <SelectValue placeholder={app.orders.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value={String(StatusOfWork.Sheduled)}>Scheduled</SelectItem>
-                <SelectItem value={String(StatusOfWork.InProgress)}>In Progress</SelectItem>
-                <SelectItem value={String(StatusOfWork.Done)}>Done</SelectItem>
-                <SelectItem value={String(StatusOfWork.Canceled)}>Canceled</SelectItem>
+                <SelectItem value="all">{app.common.allStatuses}</SelectItem>
+                <SelectItem value={String(StatusOfWork.Sheduled)}>{app.common.statuses.scheduled}</SelectItem>
+                <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
+                <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
+                <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -240,23 +197,21 @@ export default function UserOrdersPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : filteredOrders.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {searchQuery || statusFilter !== "all"
-                ? "No orders found matching your filters"
-                : "No orders yet. Create your first order!"}
+            <div className="py-8 text-center text-muted-foreground">
+              {searchQuery || statusFilter !== "all" ? app.orders.emptyFilter : app.orders.emptyList}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Order ID</TableHead>
-                    <TableHead>Client</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Sum</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{app.orders.orderIdCol}</TableHead>
+                    <TableHead>{app.common.fields.client}</TableHead>
+                    <TableHead>{app.common.fields.description}</TableHead>
+                    <TableHead>{app.common.fields.sum}</TableHead>
+                    <TableHead>{app.common.fields.status}</TableHead>
+                    <TableHead>{app.common.fields.date}</TableHead>
+                    <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -265,30 +220,30 @@ export default function UserOrdersPage() {
                       <TableCell className="font-medium">#{order.Id.slice(0, 8)}</TableCell>
                       <TableCell>{getClientName(order.ClientId)}</TableCell>
                       <TableCell>{order.Description || "-"}</TableCell>
-                      <TableCell>${order.Sum.toFixed(2)}</TableCell>
+                      <TableCell>{order.Sum.toFixed(2)}</TableCell>
                       <TableCell>
                         <Select
                           value={String(order.Status)}
                           onValueChange={(value) => handleStatusChange(order.Id, Number(value))}
                         >
-                          <SelectTrigger className="w-[140px]">
+                          <SelectTrigger className="w-[160px]">
                             <SelectValue>{getStatusBadge(order.Status)}</SelectValue>
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value={String(StatusOfWork.Sheduled)}>Scheduled</SelectItem>
-                            <SelectItem value={String(StatusOfWork.InProgress)}>In Progress</SelectItem>
-                            <SelectItem value={String(StatusOfWork.Done)}>Done</SelectItem>
-                            <SelectItem value={String(StatusOfWork.Canceled)}>Canceled</SelectItem>
+                            <SelectItem value={String(StatusOfWork.Sheduled)}>{app.common.statuses.scheduled}</SelectItem>
+                            <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
+                            <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
+                            <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
                           </SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell>{new Date(order.Date).toLocaleDateString()}</TableCell>
+                      <TableCell>{new Date(order.Date).toLocaleDateString(intlLocale)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openDetailsDialog(order)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => openDeleteDialog(order)}>
+                          <Button variant="ghost" size="icon" onClick={() => { setOrderToDelete(order); setDeleteDialogOpen(true) }}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
@@ -320,15 +275,15 @@ export default function UserOrdersPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete order #{orderToDelete?.Id.slice(0, 8)}. This action cannot be undone.
+              {app.orders.deleteConfirm(orderToDelete?.Id.slice(0, 8) ?? "")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
-              Delete
+              {app.common.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

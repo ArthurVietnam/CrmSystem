@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,12 +9,15 @@ import { Label } from "@/components/ui/label"
 import { reportsApi } from "@/lib/api/reports"
 import { useToast } from "@/hooks/use-toast"
 import { Download, FileSpreadsheet } from "lucide-react"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function ReportsPage() {
   const [month, setMonth] = useState(new Date().getMonth() + 1)
   const [year, setYear] = useState(new Date().getFullYear())
   const [isDownloading, setIsDownloading] = useState(false)
   const { toast } = useToast()
+  const { app } = useLanguage()
 
   const handleDownloadReport = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -32,15 +34,16 @@ export default function ReportsPage() {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
 
+      trackEvent("report_downloaded", { month, year })
       toast({
-        title: "Success",
-        description: "Report downloaded successfully",
+        title: app.common.success,
+        description: app.reports.downloadSuccess,
       })
     } catch (error) {
       console.error("Failed to download report:", error)
       toast({
-        title: "Error",
-        description: "Failed to download report",
+        title: app.common.error,
+        description: app.reports.downloadError,
         variant: "destructive",
       })
     } finally {
@@ -51,23 +54,23 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-balance">Reports</h1>
-        <p className="text-muted-foreground text-pretty">Download monthly Excel reports</p>
+        <h1 className="text-3xl font-bold text-balance">{app.reports.title}</h1>
+        <p className="text-pretty text-muted-foreground">{app.reports.subtitle}</p>
       </div>
 
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5" />
-            Monthly Report
+            {app.reports.cardTitle}
           </CardTitle>
-          <CardDescription>Select month and year to download Excel report</CardDescription>
+          <CardDescription>{app.reports.cardDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleDownloadReport} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="month">Month</Label>
+                <Label htmlFor="month">{app.reports.monthLabel}</Label>
                 <Input
                   id="month"
                   type="number"
@@ -80,7 +83,7 @@ export default function ReportsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="year">Year</Label>
+                <Label htmlFor="year">{app.reports.yearLabel}</Label>
                 <Input
                   id="year"
                   type="number"
@@ -97,12 +100,12 @@ export default function ReportsPage() {
               {isDownloading ? (
                 <>
                   <Download className="mr-2 h-4 w-4 animate-pulse" />
-                  Downloading...
+                  {app.reports.downloading}
                 </>
               ) : (
                 <>
                   <Download className="mr-2 h-4 w-4" />
-                  Download Report
+                  {app.reports.downloadButton}
                 </>
               )}
             </Button>
@@ -112,15 +115,14 @@ export default function ReportsPage() {
 
       <Card className="max-w-2xl">
         <CardHeader>
-          <CardTitle>Report Information</CardTitle>
+          <CardTitle>{app.reports.infoTitle}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>Monthly reports include:</p>
-          <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Total revenue and orders for the selected month</li>
-            <li>Client statistics and activity</li>
-            <li>Service performance breakdown</li>
-            <li>Appointment summaries</li>
+          <p>{app.reports.infoIntro}</p>
+          <ul className="ml-2 list-inside list-disc space-y-1">
+            {app.reports.infoItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
         </CardContent>
       </Card>

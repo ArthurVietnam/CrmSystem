@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -18,7 +19,10 @@ public class AuthorizeByUserAttribute : AuthorizeAttribute, IAsyncAuthorizationF
 
         var isUser = user.Claims.Any(c => (c.Type == "role" || c.Type == ClaimTypes.Role) && c.Value == "User");
         var isCompany = user.Claims.Any(c => (c.Type == "role" || c.Type == ClaimTypes.Role) && c.Value == "Company");
-        var isActive = user.Claims.Any(c => (c.Type == "expired") && DateTime.Parse(c.Value) > DateTime.UtcNow);
+        var isActive = user.Claims.Any(c =>
+            c.Type == "expired" &&
+            DateTime.TryParse(c.Value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var expiry) &&
+            expiry > DateTime.UtcNow);
 
         if ((!isUser && !isCompany) || !isActive)
         {

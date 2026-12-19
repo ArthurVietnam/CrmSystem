@@ -1,4 +1,5 @@
 "use client"
+
 import { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -10,6 +11,7 @@ import type { ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib
 import { Loader2, Plus, Trash2, ArrowLeft, ArrowRight } from "lucide-react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Card, CardContent } from "@/components/ui/card"
+import { useLanguage } from "@/lib/i18n/language-context"
 
 interface OrderDialogProps {
   open: boolean
@@ -33,15 +35,12 @@ interface SelectedService {
 export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }: OrderDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [step, setStep] = useState(1)
-
-  // Step 1 data
   const [description, setDescription] = useState("")
   const [clientId, setClientId] = useState<string>("none")
-
-  // Step 2 data
   const [selectedServices, setSelectedServices] = useState<SelectedService[]>([])
   const [currentServiceId, setCurrentServiceId] = useState<string>("")
   const [currentCount, setCurrentCount] = useState(1)
+  const { app } = useLanguage()
 
   const handleReset = () => {
     setStep(1)
@@ -57,25 +56,9 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
     onOpenChange(false)
   }
 
-  const handleNext = () => {
-    if (step === 1) {
-      setStep(2)
-    }
-  }
-
-  const handleBack = () => {
-    if (step === 2) {
-      setStep(1)
-    }
-  }
-
   const handleAddService = () => {
     if (!currentServiceId) return
-
-    // Check if service already added
-    if (selectedServices.some((s) => s.serviceId === currentServiceId)) {
-      return
-    }
+    if (selectedServices.some((s) => s.serviceId === currentServiceId)) return
 
     const service = services.find((s) => s.Id === currentServiceId)
     if (!service) return
@@ -103,24 +86,21 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
     setSelectedServices(selectedServices.map((s) => (s.serviceId === serviceId ? { ...s, count: newCount } : s)))
   }
 
-  const calculateTotal = () => {
-    return selectedServices.reduce((sum, s) => sum + s.price * s.count, 0)
-  }
+  const calculateTotal = () => selectedServices.reduce((sum, s) => sum + s.price * s.count, 0)
 
   const handleSubmit = async () => {
     setIsLoading(true)
     try {
       const orderServices: OrderServiceCreateDto[] = selectedServices.map((s) => ({
-        OrderId: "", // Will be set after order creation
+        OrderId: "",
         ServiceId: s.serviceId,
         Count: s.count,
       }))
 
       await onSubmit(description || undefined, clientId === "none" ? undefined : clientId, orderServices)
-
       handleClose()
     } catch (error) {
-      console.error("[v0] Failed to create order:", error)
+      console.error("Failed to create order:", error)
     } finally {
       setIsLoading(false)
     }
@@ -130,19 +110,21 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create New Order - Step {step} of 2</DialogTitle>
-          <DialogDescription>{step === 1 ? "Enter order details" : "Add services to the order"}</DialogDescription>
+          <DialogTitle>{app.orders.dialogStepTitle(step)}</DialogTitle>
+          <DialogDescription>{step === 1 ? app.orders.dialogStep1Desc : app.orders.dialogStep2Desc}</DialogDescription>
         </DialogHeader>
 
         {step === 1 && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="description">Description (Optional)</Label>
+              <Label htmlFor="description">
+                {app.common.fields.description} {app.common.optional}
+              </Label>
               <Textarea
                 id="description"
-                placeholder="Order description..."
+                placeholder={app.orders.descriptionPlaceholder}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 disabled={isLoading}
@@ -151,13 +133,15 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="clientId">Client (Optional)</Label>
+              <Label htmlFor="clientId">
+                {app.common.fields.client} {app.common.optional}
+              </Label>
               <Select value={clientId} onValueChange={setClientId} disabled={isLoading}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a client (optional)" />
+                  <SelectValue placeholder={app.orders.selectClientPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No client</SelectItem>
+                  <SelectItem value="none">{app.common.noClient}</SelectItem>
                   {clients.map((client) => (
                     <SelectItem key={client.Id} value={client.Id}>
                       {client.Name}
@@ -169,10 +153,10 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
 
             <div className="flex justify-end gap-2 pt-4">
               <Button type="button" variant="outline" onClick={handleClose} disabled={isLoading}>
-                Cancel
+                {app.common.cancel}
               </Button>
-              <Button type="button" onClick={handleNext} disabled={isLoading}>
-                Next
+              <Button type="button" onClick={() => setStep(2)} disabled={isLoading}>
+                {app.orders.nextButton}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -184,16 +168,16 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
             <Card>
               <CardContent className="pt-6">
                 <div className="space-y-4">
-                  <Label>Add Service</Label>
+                  <Label>{app.orders.addServiceLabel}</Label>
                   <div className="flex gap-2">
                     <Select value={currentServiceId} onValueChange={setCurrentServiceId} disabled={isLoading}>
                       <SelectTrigger className="flex-1">
-                        <SelectValue placeholder="Select a service" />
+                        <SelectValue placeholder={app.orders.selectServicePlaceholder} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableServices.map((service) => (
                           <SelectItem key={service.Id} value={service.Id}>
-                            {service.ServiceName} - ${service.Price.toFixed(2)}
+                            {service.ServiceName} - {service.Price.toFixed(2)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -218,15 +202,15 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
 
             {selectedServices.length > 0 && (
               <div className="space-y-2">
-                <Label>Selected Services</Label>
+                <Label>{app.orders.selectedServicesLabel}</Label>
                 <div className="rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Service</TableHead>
-                        <TableHead>Price</TableHead>
-                        <TableHead>Count</TableHead>
-                        <TableHead>Total</TableHead>
+                        <TableHead>{app.common.fields.service}</TableHead>
+                        <TableHead>{app.common.fields.price}</TableHead>
+                        <TableHead>{app.common.fields.quantity}</TableHead>
+                        <TableHead>{app.common.fields.total}</TableHead>
                         <TableHead className="w-[50px]"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -234,7 +218,7 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
                       {selectedServices.map((service) => (
                         <TableRow key={service.serviceId}>
                           <TableCell>{service.serviceName}</TableCell>
-                          <TableCell>${service.price.toFixed(2)}</TableCell>
+                          <TableCell>{service.price.toFixed(2)}</TableCell>
                           <TableCell>
                             <Input
                               type="number"
@@ -245,7 +229,7 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
                               disabled={isLoading}
                             />
                           </TableCell>
-                          <TableCell>${(service.price * service.count).toFixed(2)}</TableCell>
+                          <TableCell>{(service.price * service.count).toFixed(2)}</TableCell>
                           <TableCell>
                             <Button
                               variant="ghost"
@@ -260,9 +244,9 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
                       ))}
                       <TableRow>
                         <TableCell colSpan={3} className="text-right font-semibold">
-                          Total:
+                          {app.common.fields.total}:
                         </TableCell>
-                        <TableCell className="font-semibold">${calculateTotal().toFixed(2)}</TableCell>
+                        <TableCell className="font-semibold">{calculateTotal().toFixed(2)}</TableCell>
                         <TableCell></TableCell>
                       </TableRow>
                     </TableBody>
@@ -272,22 +256,22 @@ export function OrderDialog({ open, onOpenChange, clients, services, onSubmit }:
             )}
 
             <div className="flex justify-between gap-2 pt-4">
-              <Button type="button" variant="outline" onClick={handleBack} disabled={isLoading}>
+              <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={isLoading}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back
+                {app.orders.backButton}
               </Button>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" onClick={handleClose} disabled={isLoading}>
-                  Cancel
+                  {app.common.cancel}
                 </Button>
                 <Button type="button" onClick={handleSubmit} disabled={selectedServices.length === 0 || isLoading}>
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creating...
+                      {app.common.creating}
                     </>
                   ) : (
-                    "Create Order"
+                    app.orders.createButton
                   )}
                 </Button>
               </div>
