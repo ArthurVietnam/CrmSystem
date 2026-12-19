@@ -508,7 +508,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
               {copy.footer.createdBy}:{" "}
               <a
                 className="text-foreground underline underline-offset-4 transition-colors hover:text-emerald-400"
-                href="https://www.linkedin.com/in/%D0%B0%D1%80%D1%82%D1%83%D1%80-%D0%BC%D1%83%D0%BD%D1%82%D1%8F%D0%BD-208ab4341"
+                href="https://www.linkedin.com/in/artur-muntyan-208ab4341"
                 target="_blank"
                 rel="noreferrer"
               >
