@@ -8,6 +8,8 @@ services:
       - EmailSettings__SmtpPort=${EMAIL_SMTP_PORT:?EMAIL_SMTP_PORT is not set}
       - EmailSettings__SenderEmail=${EMAIL_SENDER:?EMAIL_SENDER is not set}
       - EmailSettings__SenderPassword=${EMAIL_PASSWORD:?EMAIL_PASSWORD is not set}
+      - AdminSettings__ApiKey=${ADMIN_API_KEY:-}
+      - AdminSettings__AuditDir=/app/audit
 
   postgres:
     environment:
@@ -27,3 +29,9 @@ services:
       - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://muntyandev.ru}
       - NEXT_PUBLIC_POSTHOG_KEY=${NEXT_PUBLIC_POSTHOG_KEY:-}
       - NEXT_PUBLIC_POSTHOG_HOST=${NEXT_PUBLIC_POSTHOG_HOST:-https://eu.i.posthog.com}
+
+  crm-admin:
+    ports:
+      - "${ADMIN_BIND_IP:-127.0.0.1}:${ADMIN_PORT:-3001}:3001"
+    environment:
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-}

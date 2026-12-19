@@ -180,6 +180,22 @@ NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 
 If `NEXT_PUBLIC_POSTHOG_KEY` is empty, analytics stays safely disabled without runtime errors.
 
+## Tailscale-Only Admin Panel
+
+A minimal internal admin panel (`AdminPanel/`) manages company subscriptions and data-deletion requests **without exposing client PII** (shows only company metadata and integer counts: clients, users, orders, appointments) and records every action in an append-only audit log (`/app/audit/admin-audit.jsonl`).
+
+It is **never** routed through Cloudflare Tunnel. Both the panel and `/api/admin/*` refuse requests containing Cloudflare headers (`CF-Connecting-IP` / `CF-Ray`), and the container binds only to `ADMIN_BIND_IP` (default `127.0.0.1`).
+
+To enable it over Tailscale, add to `.env` on the server:
+
+```env
+ADMIN_BIND_IP=100.x.y.z
+ADMIN_PORT=3001
+ADMIN_API_KEY=generate_a_strong_random_key_at_least_24_chars
+```
+
+Then rebuild and open `http://100.x.y.z:3001` from a device connected to your Tailscale network.
+
 ## Author
 
 **Artur Muntyan Olegovich**

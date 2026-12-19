@@ -1,7 +1,6 @@
 ﻿using Aplication.Attributes.Authorization;
 using Aplication.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Dtos.CompanyDto;
 using Shared.Enums;
@@ -56,7 +55,7 @@ public class CompanyController : ControllerBase
         }
     }
 
-    [EnableCors("Admin")]
+    [Authorize(Roles = "SuperUser")]
     [HttpGet("GetByEmail/{email}")]
     public async Task<IActionResult> GetByEmail([FromRoute]string email)
     {
@@ -72,7 +71,7 @@ public class CompanyController : ControllerBase
         }
     }
 
-    [EnableCors("Admin")]
+    [Authorize(Roles = "SuperUser")]
     [HttpGet("GetActive")]
     public async Task<IActionResult> GetActiveCompanies()
     {
@@ -88,7 +87,7 @@ public class CompanyController : ControllerBase
         }
     }
 
-    [EnableCors("Admin")]
+    [Authorize(Roles = "SuperUser")]
     [HttpGet("GetExpiredSubscriptions")]
     public async Task<IActionResult> GetExpiredSubscriptions()
     {
@@ -156,29 +155,35 @@ public class CompanyController : ControllerBase
         }
     }
 
-    [EnableCors("Admin")]
+    [Authorize(Roles = "SuperUser")]
     [HttpPut("ExtendSubscription")]
-    public async Task<IActionResult> ExtendSubscription([FromQuery] int months,[FromBody] Subscribes subscribe)
+    public async Task<IActionResult> ExtendSubscription(
+        [FromQuery] Guid companyId,
+        [FromQuery] int months,
+        [FromQuery] Subscribes subscribe = Subscribes.Basic)
     {
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
             await _companyService.ExtendSubscriptionAsync(companyId, months, subscribe);
             return Ok();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while extending subscription for company");
+            _logger.LogError(ex, $"Error while extending subscription for company {companyId}");
             return StatusCode(500, ex.Message);
         }
     }
 
     [AuthorizeByCompany]
     [HttpDelete("Delete/{id}")]
-    public async Task<IActionResult> Delete([FromRoute]Guid id)
+    public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
         try
         {
+            var claim = User.FindFirst("companyId")?.Value;
+            if (!Guid.TryParse(claim, out var companyId) || companyId != id)
+                return Forbid();
+
             await _companyService.DeleteAsync(id);
             return Ok();
         }

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DniestrCRM — Admin (Tailscale)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --card: #121215;
+      --border: #27272a;
+      --muted: #a1a1aa;
+      --fg: #fafafa;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+    .hidden { display: none !important; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .badge-priv {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(16,185,129,.4); background: var(--emerald-bg); color: #6ee7b7;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .login-box { max-width: 420px; margin: 80px auto; }
+    input, select, button {
+      font: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: #0d0d10; color: var(--fg); padding: 9px 12px;
+    }
+    input:focus, select:focus, button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 1px; }
+    button { cursor: pointer; background: #18181b; transition: background .15s; }
+    button:hover:not(:disabled) { background: #27272a; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--emerald); color: #09090b; border-color: var(--emerald); font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: #34d399; }
+    .btn-warn { color: #fcd34d; border-color: rgba(245,158,11,.35); background: var(--amber-bg); }
+    .btn-danger { color: #fda4af; border-color: rgba(244,63,94,.35); background: var(--rose-bg); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .toolbar input { flex: 1; min-width: 220px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab.active { background: var(--emerald-bg); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 12px; color: var(--muted); font-weight: 500; background: #101014; }
+    tr:last-child td { border-bottom: 0; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .pill-ok { background: var(--emerald-bg); color: #6ee7b7; }
+    .pill-exp { background: var(--rose-bg); color: #fda4af; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .notice {
+      padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 13px;
+      border: 1px solid var(--border); background: #18181b;
+    }
+    .notice-err { border-color: rgba(244,63,94,.4); background: var(--rose-bg); color: #fecdd3; }
+    .notice-ok { border-color: rgba(16,185,129,.4); background: var(--emerald-bg); color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="login-view" class="card login-box hidden">
+      <div class="brand" style="margin-bottom:8px">DniestrCRM Admin</div>
+      <p class="muted" style="margin:0 0 16px">Доступ только через Tailscale. Введите ADMIN_API_KEY с сервера.</p>
+      <div id="login-msg" class="notice notice-err hidden"></div>
+      <form id="login-form" style="display:flex;flex-direction:column;gap:12px">
+        <input id="admin-key-input" type="password" placeholder="ADMIN_API_KEY" autocomplete="current-password" required />
+        <button type="submit" class="btn-primary">Войти</button>
+      </form>
+    </div>
+
+    <div id="app-view" class="hidden">
+      <header>
+        <div class="brand">
+          <span>DniestrCRM Admin</span>
+          <span class="badge-priv">Tailscale Only · Без просмотра ПДн клиентов</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="refresh-btn" class="btn-sm">Обновить</button>
+          <button id="logout-btn" class="btn-sm">Выйти</button>
+        </div>
+      </header>
+
+      <div id="flash" class="notice hidden"></div>
+
+      <div class="stats">
+        <div class="card"><div class="stat-label">Всего компаний</div><div class="stat-value" id="stat-total">0</div></div>
+        <div class="card"><div class="stat-label">Активных</div><div class="stat-value" id="stat-active" style="color:#34d399">0</div></div>
+        <div class="card"><div class="stat-label">Истёкших</div><div class="stat-value" id="stat-expired" style="color:#fb7185">0</div></div>
+        <div class="card"><div class="stat-label">Всего клиентов (счётчик)</div><div class="stat-value" id="stat-clients">0</div></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-companies" class="tab active">Компании</button>
+        <button id="tab-audit" class="tab">Журнал действий</button>
+      </div>
+
+      <div id="companies-section" class="card">
+        <div class="toolbar">
+          <input id="search-input" type="search" placeholder="Поиск по названию, городу или email..." />
+          <select id="status-filter">
+            <option value="all">Все статусы</option>
+            <option value="active">Активные</option>
+            <option value="expired">Истёкшие</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Компания</th>
+                <th>Город</th>
+                <th>Email</th>
+                <th>Статус</th>
+                <th>До</th>
+                <th>Счётчики (К / С / З / Зап)</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="companies-body"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin:12px 0 0">К = клиенты, С = сотрудники, З = заказы, Зап = записи. Имена и телефоны клиентов здесь недоступны.</p>
+      </div>
+
+      <div id="audit-section" class="card hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Время (UTC)</th>
+                <th>Действие</th>
+                <th>Компания</th>
+                <th>Детали</th>
+                <th>Инициатор</th>
+              </tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { companies: [], audit: [] }
+    const $ = (id) => document.getElementById(id)
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
+    }
+
+    function flash(msg, isError = false) {
+      const el = $("flash")
+      el.textContent = msg
+      el.className = "notice " + (isError ? "notice-err" : "notice-ok")
+      el.classList.remove("hidden")
+      setTimeout(() => el.classList.add("hidden"), 5000)
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "—"
+      const d = new Date(iso)
+      return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("ru-RU")
+    }
+
+    function fmtDateTime(iso) {
+      if (!iso) return "—"
+      const d = new Date(iso)
+      return isNaN(d.getTime()) ? "—" : d.toISOString().replace("T", " ").slice(0, 19)
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      })
+      const text = await res.text()
+      let data = null
+      try { data = text ? JSON.parse(text) : null } catch { data = { error: text } }
+      if (res.status === 401 && path !== "/api/login") {
+        showLogin("Сессия истекла. Войдите снова.")
+        throw new Error("Unauthorized")
+      }
+      if (!res.ok) throw new Error(data?.error || data?.message || `HTTP ${res.status}`)
+      return data
+    }
+
+    function showLogin(msg = "") {
+      $("app-view").classList.add("hidden")
+      $("login-view").classList.remove("hidden")
+      if (msg) {
+        $("login-msg").textContent = msg
+        $("login-msg").classList.remove("hidden")
+      } else {
+        $("login-msg").classList.add("hidden")
+      }
+    }
+
+    function renderCompanies() {
+      const q = $("search-input").value.trim().toLowerCase()
+      const filter = $("status-filter").value
+
+      const activeCount = state.companies.filter((c) => c.IsActive).length
+      const clientsTotal = state.companies.reduce((sum, c) => sum + (c.ClientsCount || 0), 0)
+      $("stat-total").textContent = state.companies.length
+      $("stat-active").textContent = activeCount
+      $("stat-expired").textContent = state.companies.length - activeCount
+      $("stat-clients").textContent = clientsTotal
+
+      const rows = state.companies.filter((c) => {
+        if (filter === "active" && !c.IsActive) return false
+        if (filter === "expired" && c.IsActive) return false
+        if (!q) return true
+        return (
+          (c.Name || "").toLowerCase().includes(q) ||
+          (c.Location || "").toLowerCase().includes(q) ||
+          (c.Email || "").toLowerCase().includes(q)
+        )
+      })
+
+      if (!rows.length) {
+        $("companies-body").innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Компании не найдены</td></tr>'
+        return
+      }
+
+      $("companies-body").innerHTML = rows.map((c) => `
+        <tr>
+          <td><strong>${esc(c.Name)}</strong><div class="muted">${esc(String(c.Id).slice(0, 8))}</div></td>
+          <td>${esc(c.Location)}</td>
+          <td>${esc(c.Email)}</td>
+          <td><span class="pill ${c.IsActive ? "pill-ok" : "pill-exp"}">${c.IsActive ? "Активен" : "Истёк"}</span></td>
+          <td>${fmtDate(c.SubscriptionEnd)}</td>
+          <td>${c.ClientsCount} / ${c.UsersCount} / ${c.OrdersCount} / ${c.AppointmentsCount}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-sm btn-primary" onclick="extendCompany('${esc(c.Id)}', 14)">+14д</button>
+              <button class="btn-sm" onclick="extendCompany('${esc(c.Id)}', 30)">+30д</button>
+              <button class="btn-sm" onclick="extendCustom('${esc(c.Id)}', '${esc(c.Name)}')">+N</button>
+              <button class="btn-sm btn-warn" onclick="restrictCompany('${esc(c.Id)}', '${esc(c.Name)}')">Ограничить</button>
+              <button class="btn-sm btn-danger" onclick="deleteCompany('${esc(c.Id)}', '${esc(c.Name)}')">Удалить</button>
+            </div>
+          </td>
+        </tr>
+      `).join("")
+    }
+
+    function renderAudit() {
+      if (!state.audit.length) {
+        $("audit-body").innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">Записей пока нет</td></tr>'
+        return
+      }
+      $("audit-body").innerHTML = state.audit.map((a) => `
+        <tr>
+          <td class="muted">${fmtDateTime(a.TimestampUtc)}</td>
+          <td><code>${esc(a.Action)}</code></td>
+          <td><strong>${esc(a.TargetCompanyName || "—")}</strong><div class="muted">${esc(a.TargetCompanyEmail || "")}</div></td>
+          <td>${esc(a.Details)}</td>
+          <td class="muted">${esc(a.Actor)}</td>
+        </tr>
+      `).join("")
+    }
+
+    async function loadAll() {
+      const [companies, audit] = await Promise.all([api("/api/companies"), api("/api/audit?limit=150")])
+      state.companies = Array.isArray(companies) ? companies : []
+      state.audit = Array.isArray(audit) ? audit : []
+      renderCompanies()
+      renderAudit()
+    }
+
+    window.extendCompany = async (id, days) => {
+      try {
+        await api(`/api/companies/${encodeURIComponent(id)}/extend`, {
+          method: "POST",
+          body: JSON.stringify({ days }),
+        })
+        flash(`Доступ продлён на +${days} дн.`)
+        await loadAll()
+      } catch (e) {
+        flash(e.message, true)
+      }
+    }
+
+    window.extendCustom = async (id, name) => {
+      const raw = prompt(`На сколько дней продлить "${name}"? (1–3650)`, "60")
+      if (!raw) return
+      const days = Number(raw)
+      if (!Number.isInteger(days) || days < 1 || days > 3650) {
+        flash("Введите целое число от 1 до 3650", true)
+        return
+      }
+      await window.extendCompany(id, days)
+    }
+
+    window.restrictCompany = async (id, name) => {
+      if (!confirm(`Ограничить доступ компании "${name}"? (Режим просмотра сохранится)`)) return
+      try {
+        await api(`/api/companies/${encodeURIComponent(id)}/restrict`, { method: "POST" })
+        flash(`Доступ ограничен для "${name}"`)
+        await loadAll()
+      } catch (e) {
+        flash(e.message, true)
+      }
+    }
+
+    window.deleteCompany = async (id, name) => {
+      const typed = prompt(`ВНИМАНИЕ: полное удаление компании "${name}" и всех её клиентов, заказов, записей и сотрудников!\nДля подтверждения введите название компании:`)
+      if (typed !== name) {
+        if (typed !== null) flash("Удаление отменено: название не совпало", true)
+        return
+      }
+      try {
+        await api(`/api/companies/${encodeURIComponent(id)}`, { method: "DELETE" })
+        flash(`Компания "${name}" полностью удалена`)
+        await loadAll()
+      } catch (e) {
+        flash(e.message, true)
+      }
+    }
+
+    $("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault()
+      const key = $("admin-key-input").value.trim()
+      try {
+        await api("/api/login", { method: "POST", body: JSON.stringify({ key }) })
+        $("admin-key-input").value = ""
+        $("login-view").classList.add("hidden")
+        $("app-view").classList.remove("hidden")
+        await loadAll()
+      } catch (err) {
+        showLogin(err.message)
+      }
+    })
+
+    $("logout-btn").addEventListener("click", async () => {
+      await api("/api/logout", { method: "POST" }).catch(() => {})
+      showLogin()
+    })
+    $("refresh-btn").addEventListener("click", () => loadAll().catch((e) => flash(e.message, true)))
+    $("search-input").addEventListener("input", renderCompanies)
+    $("status-filter").addEventListener("change", renderCompanies)
+
+    $("tab-companies").addEventListener("click", () => {
+      $("tab-companies").classList.add("active")
+      $("tab-audit").classList.remove("active")
+      $("companies-section").classList.remove("hidden")
+      $("audit-section").classList.add("hidden")
+    })
+    $("tab-audit").addEventListener("click", () => {
+      $("tab-audit").classList.add("active")
+      $("tab-companies").classList.remove("active")
+      $("audit-section").classList.remove("hidden")
+      $("companies-section").classList.add("hidden")
+    })
+
+    ;(async () => {
+      try {
+        const session = await api("/api/session")
+        if (!session.configured) {
+          showLogin("На сервере не задан ADMIN_API_KEY (минимум 16 символов).")
+          return
+        }
+        if (session.authenticated) {
+          $("login-view").classList.add("hidden")
+          $("app-view").classList.remove("hidden")
+          await loadAll()
+        } else {
+          showLogin()
+        }
+      } catch (e) {
+        showLogin(e.message)
+      }
+    })()
+  </script>
+</body>
+</html>

@@ -88,6 +88,8 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<VerificationService>(); 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddSingleton<IAdminAuditLogService, AdminAuditLogService>();
+builder.Services.AddScoped<IAdminCompanyService, AdminCompanyService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 

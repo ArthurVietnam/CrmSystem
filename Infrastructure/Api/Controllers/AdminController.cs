@@ -1,0 +1,157 @@
+using System.Security.Cryptography;
+using System.Text;
+using Aplication.Exceptions;
+using CrmPridnestrovye.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Shared.Dtos.AdminDto;
+
+namespace CrmPridnestrovye.Api.Controllers;
+
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public sealed class AdminApiKeyAttribute : Attribute, IAsyncActionFilter
+{
+    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        var headers = context.HttpContext.Request.Headers;
+
+        // Defense in depth: never allow Admin API requests coming through Cloudflare Tunnel.
+        if (headers.ContainsKey("CF-Connecting-IP") || headers.ContainsKey("CF-Ray"))
+        {
+            context.Result = new ObjectResult("Admin API is restricted to internal Tailscale access.")
+            {
+                StatusCode = StatusCodes.Status403Forbidden
+            };
+            return;
+        }
+
+        var config = context.HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+        var configuredKey = config["AdminSettings:ApiKey"];
+
+        if (string.IsNullOrWhiteSpace(configuredKey) || configuredKey.Length < 16)
+        {
+            context.Result = new ObjectResult("Admin API is not configured.")
+            {
+                StatusCode = StatusCodes.Status503ServiceUnavailable
+            };
+            return;
+        }
+
+        var providedKey = headers["X-Admin-Key"].ToString();
+        var expectedBytes = Encoding.UTF8.GetBytes(configuredKey);
+        var actualBytes = Encoding.UTF8.GetBytes(providedKey);
+
+        var valid = expectedBytes.Length == actualBytes.Length
+                    && CryptographicOperations.FixedTimeEquals(expectedBytes, actualBytes);
+
+        if (!valid)
+        {
+            context.Result = new UnauthorizedObjectResult("Invalid admin key.");
+            return;
+        }
+
+        await next();
+    }
+}
+
+[ApiController]
+[Route("api/admin")]
+[AdminApiKey]
+public class AdminController : ControllerBase
+{
+    private readonly IAdminCompanyService _adminCompanyService;
+    private readonly IAdminAuditLogService _auditLog;
+    private readonly ILogger<AdminController> _logger;
+
+    public AdminController(
+        IAdminCompanyService adminCompanyService,
+        IAdminAuditLogService auditLog,
+        ILogger<AdminController> logger)
+    {
+        _adminCompanyService = adminCompanyService;
+        _auditLog = auditLog;
+        _logger = logger;
+    }
+
+    private string GetActor()
+    {
+        var actor = Request.Headers["X-Admin-Actor"].ToString().Trim();
+        if (!string.IsNullOrEmpty(actor)) return actor;
+        return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "tailscale-admin";
+    }
+
+    [HttpGet("companies")]
+    public async Task<IActionResult> GetCompanies()
+    {
+        var companies = await _adminCompanyService.GetSummariesAsync();
+        return Ok(companies);
+    }
+
+    [HttpPost("companies/{id:guid}/extend")]
+    public async Task<IActionResult> ExtendCompany([FromRoute] Guid id, [FromBody] AdminExtendRequestDto request)
+    {
+        try
+        {
+            var updated = await _adminCompanyService.ExtendByDaysAsync(id, request.Days, GetActor());
+            return Ok(updated);
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin extend failed for company {CompanyId}", id);
+            return StatusCode(500, "Failed to extend company subscription.");
+        }
+    }
+
+    [HttpPost("companies/{id:guid}/restrict")]
+    public async Task<IActionResult> RestrictCompany([FromRoute] Guid id)
+    {
+        try
+        {
+            var updated = await _adminCompanyService.RestrictAccessAsync(id, GetActor());
+            return Ok(updated);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin restrict failed for company {CompanyId}", id);
+            return StatusCode(500, "Failed to restrict company access.");
+        }
+    }
+
+    [HttpDelete("companies/{id:guid}")]
+    public async Task<IActionResult> DeleteCompany([FromRoute] Guid id)
+    {
+        try
+        {
+            await _adminCompanyService.DeleteCompanyCascadeAsync(id, GetActor());
+            return Ok();
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin delete failed for company {CompanyId}", id);
+            return StatusCode(500, "Failed to delete company.");
+        }
+    }
+
+    [HttpGet("audit")]
+    public async Task<IActionResult> GetAudit([FromQuery] int limit = 100)
+    {
+        var entries = await _auditLog.GetRecentAsync(limit);
+        return Ok(entries);
+    }
+}
