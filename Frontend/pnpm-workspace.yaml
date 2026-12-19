@@ -7,3 +7,4 @@ overrides:
 
 allowBuilds:
   sharp: true
+  core-js: false
