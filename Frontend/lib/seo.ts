@@ -74,6 +74,13 @@ export function buildLandingJsonLd(locale: Locale) {
         "@id": `${SITE_URL}/#organization`,
         name: copy.brandName,
         url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/icon-512x512.png`,
+          width: 512,
+          height: 512,
+        },
+        image: `${SITE_URL}/icon-512x512.png`,
         email: CONTACT_EMAIL,
         areaServed: [
           { "@type": "Country", name: "Moldova" },
