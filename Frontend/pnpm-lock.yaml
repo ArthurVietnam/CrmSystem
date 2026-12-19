@@ -6,6 +6,10 @@ settings:
 
 overrides:
   hono: 4.12.25
+  core-js: 3.51.0
+  '@posthog/browser-common': 0.16.12
+  '@posthog/core': 1.73.7
+  '@posthog/types': 1.430.1
 
 importers:
 
@@ -135,8 +139,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       posthog-js:
-        specifier: ^1.467.2
-        version: 1.467.2(@types/react@19.2.14)(react@19.2.4)
+        specifier: ^1.466.2
+        version: 1.466.2(@types/react@19.2.14)(react@19.2.4)
       react:
         specifier: ^19
         version: 19.2.4
@@ -652,14 +656,14 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@posthog/browser-common@0.16.15':
-    resolution: {integrity: sha512-9YrdLom/iJe2Ly/HUYnHUwXp9PX2hISZym31PoscXAqrqDWgyTJi7tqH1Ghisq9E0oH3j3/STtx934JLhiLy6A==}
+  '@posthog/browser-common@0.16.12':
+    resolution: {integrity: sha512-y2+WLhKRdUQqh/F/zyi77duz/JnUzot5wdyDWhFaoCfPplBDTqCRhm/V0OLQzStwy8qDHqNXpjNmjowfvHQEmA==}
 
-  '@posthog/core@1.74.0':
-    resolution: {integrity: sha512-QQpSwEfm7rV/ZLx+/u73T42FBfzGsbqH6A5KixApnWm6qFvfssSSTHq9kCM87s5FsYUw0R02NllrWsCrSqPLcQ==}
+  '@posthog/core@1.73.7':
+    resolution: {integrity: sha512-I8moIRaEjgH7EP6F9NhqGFTPdP0/N1tWUGB4/znktCUynUTGEPEfDS4Z1qga0wTmNuFI97ylogD2DzkODuST0w==}
 
-  '@posthog/types@1.430.2':
-    resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
+  '@posthog/types@1.430.1':
+    resolution: {integrity: sha512-hTps6AqUQPC1ojGCfbPcniCUn3B+mXAx5a7rSMC3VTeyvrTqJe1wz3zmN4rEari6KjhYDvYKgW5D92hqvdqNdQ==}
 
   '@radix-ui/number@1.1.0':
     resolution: {integrity: sha512-V3gRzhVNU1ldS5XhAPTom1fOIo4ccrjjJgmE+LI2h/WaFpHmx0MQApT+KZHnx8abG6Avtfcz4WoEciMnpFT3HQ==}
@@ -1913,8 +1917,8 @@ packages:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
 
-  core-js@3.52.0:
-    resolution: {integrity: sha512-mlIMGqd1XxzbdIJzEYnhj5V/z4ciyZ4V4xsw13z2ZINqviuET66XPGcqsUIWd4pcu7DIc9Ar/p9iwZV6PNDviA==}
+  core-js@3.51.0:
+    resolution: {integrity: sha512-7bDKx/5jm5MxzsXxc93g6Z2+4ZsuT/MddrfRmTDJNAkWsYWHU8EVNEsBiIEWnMAMCHMmRfUEjkuo3jeNBOIHRw==}
 
   cors@2.8.6:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
@@ -2815,8 +2819,8 @@ packages:
     resolution: {integrity: sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg==}
     engines: {node: ^10 || ^12 || >=14}
 
-  posthog-js@1.467.2:
-    resolution: {integrity: sha512-Tj+dR9aSLTrCDpSsyIUCRz7u1F3N2BudjrfmVepWhaooyjbwLfjoVNFUkOdEUNWyPNP98X99/fKpC3hOFn5W5g==}
+  posthog-js@1.466.2:
+    resolution: {integrity: sha512-1nh+Pk4cJVIaiggi9w782mEpblolO80BqWJD3jjgiyluCi4kLJLS+yPrv1hHuoee+sIFWTHhSKz65c2q74fvpg==}
     peerDependencies:
       '@types/react': '>=16.8.0'
       react: '>=16.8.0'
@@ -3763,21 +3767,21 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.1
 
-  '@posthog/browser-common@0.16.15':
+  '@posthog/browser-common@0.16.12':
     dependencies:
-      '@posthog/core': 1.74.0
-      '@posthog/types': 1.430.2
+      '@posthog/core': 1.73.7
+      '@posthog/types': 1.430.1
       dompurify: 3.5.1
       fflate: 0.4.9
       preact: 10.29.8
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@posthog/core@1.74.0':
+  '@posthog/core@1.73.7':
     dependencies:
-      '@posthog/types': 1.430.2
+      '@posthog/types': 1.430.1
 
-  '@posthog/types@1.430.2': {}
+  '@posthog/types@1.430.1': {}
 
   '@radix-ui/number@1.1.0': {}
 
@@ -4979,7 +4983,7 @@ snapshots:
 
   cookie@0.7.2: {}
 
-  core-js@3.52.0: {}
+  core-js@3.51.0: {}
 
   cors@2.8.6:
     dependencies:
@@ -5761,12 +5765,12 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
-  posthog-js@1.467.2(@types/react@19.2.14)(react@19.2.4):
+  posthog-js@1.466.2(@types/react@19.2.14)(react@19.2.4):
     dependencies:
-      '@posthog/browser-common': 0.16.15
-      '@posthog/core': 1.74.0
-      '@posthog/types': 1.430.2
-      core-js: 3.52.0
+      '@posthog/browser-common': 0.16.12
+      '@posthog/core': 1.73.7
+      '@posthog/types': 1.430.1
+      core-js: 3.51.0
       dompurify: 3.5.1
       fflate: 0.4.9
       preact: 10.29.8
