@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
+import { formatActionError } from "@/lib/api/error-message"
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserReadDto[]>([])
@@ -37,7 +38,7 @@ export default function UsersPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [userToDelete, setUserToDelete] = useState<UserReadDto | null>(null)
   const { toast } = useToast()
-  const { app } = useLanguage()
+  const { app, locale } = useLanguage()
 
   useEffect(() => {
     loadUsers()
@@ -72,8 +73,12 @@ export default function UsersPage() {
       toast({ title: app.common.success, description: app.users.createSuccess })
       loadUsers()
       setDialogOpen(false)
-    } catch {
-      toast({ title: app.common.error, description: app.users.createError, variant: "destructive" })
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.users.createError, locale),
+        variant: "destructive",
+      })
     }
   }
 

@@ -36,6 +36,10 @@ public class ServiceController : ControllerBase
             await _cacheService.RemoveAsync($"services:{companyId}:all");
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
+        catch (Aplication.Exceptions.PlanLimitException ex)
+        {
+            return StatusCode(403, ex.ToPayload());
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating service");

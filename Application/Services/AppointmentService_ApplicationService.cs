@@ -13,19 +13,23 @@ public class AppointmentService
     private readonly IAppointmentRepository _repository;
     private readonly AppointmentServiceService _appointmentServiceService;
     private readonly IMapper _mapper;
+    private readonly PlanLimitService _planLimitService;
 
     public AppointmentService(
         IAppointmentRepository repository,
         AppointmentServiceService appointmentServiceService,
-        IMapper mapper)
+        IMapper mapper,
+        PlanLimitService planLimitService)
     {
         _repository = repository;
         _appointmentServiceService = appointmentServiceService;
         _mapper = mapper;
+        _planLimitService = planLimitService;
     }
 
     public async Task<AppointmentReadDto> CreateAsync(AppointmentCreateDto dto, Guid companyId)
     {
+        await _planLimitService.EnsureCanCreateAppointmentAsync(companyId);
         var entity = _mapper.Map<Appointment>(dto);
         entity.UpdateCId(companyId);
         await _repository.AddAsync(entity);

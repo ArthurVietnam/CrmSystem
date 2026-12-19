@@ -10,15 +10,18 @@ public class ServiceService
 {
     private readonly IServiceRepository _repository;
     private readonly IMapper _mapper;
+    private readonly PlanLimitService _planLimitService;
 
-    public ServiceService(IServiceRepository repository, IMapper mapper)
+    public ServiceService(IServiceRepository repository, IMapper mapper, PlanLimitService planLimitService)
     {
         _repository = repository;
         _mapper = mapper;
+        _planLimitService = planLimitService;
     }
 
     public async Task<ServiceReadDto> CreateAsync(ServiceCreateDto dto,Guid companyId)
     {
+        await _planLimitService.EnsureCanCreateServiceAsync(companyId);
         var entity = _mapper.Map<Service>(dto);
         entity.UpdateCId(companyId);
         await _repository.AddAsync(entity);

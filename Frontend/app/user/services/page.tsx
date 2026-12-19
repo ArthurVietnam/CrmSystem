@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ServiceDialog } from "@/components/dialogs/service-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
+import { formatActionError } from "@/lib/api/error-message"
 
 export default function UserServicesPage() {
   const [services, setServices] = useState<ServiceReadDto[]>([])
@@ -22,7 +23,7 @@ export default function UserServicesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingService, setEditingService] = useState<ServiceReadDto | undefined>(undefined)
   const { toast } = useToast()
-  const { app } = useLanguage()
+  const { app, locale } = useLanguage()
 
   useEffect(() => {
     loadServices()
@@ -54,8 +55,12 @@ export default function UserServicesPage() {
       toast({ title: app.common.success, description: app.services.createSuccess })
       loadServices()
       setDialogOpen(false)
-    } catch {
-      toast({ title: app.common.error, description: app.services.createError, variant: "destructive" })
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.services.createError, locale),
+        variant: "destructive",
+      })
     }
   }
 

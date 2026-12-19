@@ -69,6 +69,11 @@ public class Company : BaseEntity
         SubscriptionEnd = start.AddDays(days);
     }
 
+    public void SetPlan(Subscribes subscribe)
+    {
+        Subscribe = subscribe;
+    }
+
     public void RestrictAccess()
     {
         SubscriptionEnd = DateTime.UtcNow.AddSeconds(-1);

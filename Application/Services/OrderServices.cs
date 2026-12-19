@@ -13,19 +13,23 @@ public class OrderServices
     private readonly IOrderRepository _orderRepository;
     private readonly OrderServiceService _orderServiceService;
     private readonly IMapper _mapper;
+    private readonly PlanLimitService _planLimitService;
 
     public OrderServices(
         IOrderRepository orderRepository,
         OrderServiceService orderServiceService,
-        IMapper mapper)
+        IMapper mapper,
+        PlanLimitService planLimitService)
     {
         _orderRepository = orderRepository;
         _orderServiceService = orderServiceService;
         _mapper = mapper;
+        _planLimitService = planLimitService;
     }
 
     public async Task<OrderReadDto> CreateOrderAsync(OrderCreateDto dto,Guid companyId)
     {
+        await _planLimitService.EnsureCanCreateOrderAsync(companyId);
         var order = _mapper.Map<Order>(dto);
         order.UpdateCId(companyId);
         await _orderRepository.AddAsync(order);

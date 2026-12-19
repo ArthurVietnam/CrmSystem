@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ClientDialog } from "@/components/dialogs/client-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
+import { formatActionError } from "@/lib/api/error-message"
 
 export default function UserClientsPage() {
   const [clients, setClients] = useState<ClientReadDto[]>([])
@@ -22,7 +23,7 @@ export default function UserClientsPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<ClientReadDto | undefined>(undefined)
   const { toast } = useToast()
-  const { app } = useLanguage()
+  const { app, locale } = useLanguage()
 
   useEffect(() => {
     loadClients()
@@ -57,8 +58,12 @@ export default function UserClientsPage() {
       toast({ title: app.common.success, description: app.clients.createSuccess })
       loadClients()
       setDialogOpen(false)
-    } catch {
-      toast({ title: app.common.error, description: app.clients.createError, variant: "destructive" })
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.clients.createError, locale),
+        variant: "destructive",
+      })
     }
   }
 

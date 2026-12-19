@@ -13,12 +13,18 @@ namespace CrmPridnestrovye.Api.Controllers;
 public class CompanyController : ControllerBase
 {
     private readonly CompanyService _companyService;
+    private readonly PlanLimitService _planLimitService;
     private readonly ILogger<CompanyController> _logger;
     private readonly VerificationService _verificationService;
 
-    public CompanyController(CompanyService companyService, ILogger<CompanyController> logger,VerificationService verificationService)
+    public CompanyController(
+        CompanyService companyService,
+        PlanLimitService planLimitService,
+        ILogger<CompanyController> logger,
+        VerificationService verificationService)
     {
         _companyService = companyService;
+        _planLimitService = planLimitService;
         _logger = logger;
         _verificationService = verificationService;
     }
@@ -224,6 +230,23 @@ public class CompanyController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, $"Error while get my company");
+            return StatusCode(500, ex.Message);
+        }
+    }
+
+    [AuthorizeNoSub]
+    [HttpGet("GetMyPlan")]
+    public async Task<IActionResult> GetMyPlan()
+    {
+        try
+        {
+            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
+            var plan = await _planLimitService.GetMyPlanAsync(companyId);
+            return Ok(plan);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while getting company plan");
             return StatusCode(500, ex.Message);
         }
     }

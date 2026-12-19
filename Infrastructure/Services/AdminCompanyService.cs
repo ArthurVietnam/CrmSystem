@@ -10,6 +10,7 @@ public interface IAdminCompanyService
 {
     Task<IReadOnlyList<AdminCompanySummaryDto>> GetSummariesAsync();
     Task<AdminCompanySummaryDto> ExtendByDaysAsync(Guid companyId, int days, string actor);
+    Task<AdminCompanySummaryDto> SetPlanAsync(Guid companyId, Shared.Enums.Subscribes subscribe, string actor);
     Task<AdminCompanySummaryDto> RestrictAccessAsync(Guid companyId, string actor);
     Task DeleteCompanyCascadeAsync(Guid companyId, string actor);
 }
@@ -68,6 +69,26 @@ public class AdminCompanyService : IAdminCompanyService
             company.Name,
             company.Email,
             $"+{days}d ({previousEnd:yyyy-MM-dd} -> {company.SubscriptionEnd:yyyy-MM-dd})");
+
+        return await BuildSummaryAsync(company.Id);
+    }
+
+    public async Task<AdminCompanySummaryDto> SetPlanAsync(Guid companyId, Shared.Enums.Subscribes subscribe, string actor)
+    {
+        var company = await _dbContext.Set<Company>().FirstOrDefaultAsync(c => c.Id == companyId)
+                      ?? throw new NotFoundException("Company not found");
+
+        var previous = company.Subscribe;
+        company.SetPlan(subscribe);
+        await _dbContext.SaveChangesAsync();
+
+        await _auditLog.WriteAsync(
+            "company.plan_changed",
+            actor,
+            company.Id,
+            company.Name,
+            company.Email,
+            $"{previous} -> {subscribe}");
 
         return await BuildSummaryAsync(company.Id);
     }

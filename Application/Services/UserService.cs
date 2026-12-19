@@ -12,25 +12,24 @@ public class UserService
     private readonly IUserRepository _repository;
     private readonly ICompanyRepository _companyRepository;
     private readonly IMapper _mapper;
+    private readonly PlanLimitService _planLimitService;
 
-    public UserService(IUserRepository repository,ICompanyRepository companyRepository , IMapper mapper)
+    public UserService(
+        IUserRepository repository,
+        ICompanyRepository companyRepository,
+        IMapper mapper,
+        PlanLimitService planLimitService)
     {
         _repository = repository;
         _companyRepository = companyRepository;
         _mapper = mapper;
+        _planLimitService = planLimitService;
     }
     
 
     public async Task<UserReadDto> CreateAsync(UserCreateDto dto,Guid companyId)
     {
-        var users = await _repository.GetByCompanyAsync(companyId);
-        var company = await _companyRepository.GetByIdAsync(companyId)
-                      ?? throw new NotFoundException("Company Not Found");
-        
-        if (company.Subscribe != Subscribes.Pro && users.Count >= 5)
-        {
-            throw new Exception("Out of user limit");
-        }
+        await _planLimitService.EnsureCanCreateUserAsync(companyId);
             
         if (!await _repository.IsEmailUniqueAsync(dto.Email,companyId))
             throw new Exception("Email already registered");

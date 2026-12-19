@@ -221,6 +221,22 @@ const server = http.createServer(async (req, res) => {
       return json(res, result.status, result.data ?? {})
     }
 
+    const planMatch = pathname.match(/^\/api\/companies\/([0-9a-fA-F-]+)\/plan$/)
+    if (req.method === "POST" && planMatch) {
+      const body = await readBody(req)
+      const subscribe = Number(body.subscribe)
+      if (![0, 1, 2].includes(subscribe)) {
+        return json(res, 400, { error: "Plan must be 0 (Free), 1 (Basic), or 2 (Pro)." })
+      }
+      const result = await callBackend(
+        "POST",
+        `/api/admin/companies/${planMatch[1]}/plan`,
+        { Subscribe: subscribe },
+        session.actor,
+      )
+      return json(res, result.status, result.data ?? {})
+    }
+
     const restrictMatch = pathname.match(/^\/api\/companies\/([0-9a-fA-F-]+)\/restrict$/)
     if (req.method === "POST" && restrictMatch) {
       const result = await callBackend(

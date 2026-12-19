@@ -48,6 +48,31 @@ export interface CompanyReadDto {
   SubscriptionEnd: string
 }
 
+export interface CompanyPlanLimitsDto {
+  MaxUsers: number | null
+  MaxClients: number | null
+  MaxServices: number | null
+  MaxOrdersPerMonth: number | null
+  MaxAppointmentsPerMonth: number | null
+  AllowExcelReports: boolean
+}
+
+export interface CompanyPlanUsageDto {
+  Users: number
+  Clients: number
+  Services: number
+  OrdersThisMonth: number
+  AppointmentsThisMonth: number
+}
+
+export interface CompanyPlanReadDto {
+  Subscribe: Subscribes
+  SubscriptionEnd: string
+  IsActive: boolean
+  Limits: CompanyPlanLimitsDto
+  Usage: CompanyPlanUsageDto
+}
+
 export interface CompanyCreateDto {
   Name: string
   Location: string

@@ -81,6 +81,7 @@ builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<AppointmentServiceService>();
 builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<CompanyService>();
+builder.Services.AddScoped<PlanLimitService>();
 builder.Services.AddScoped<OrderServices>();
 builder.Services.AddScoped<OrderServiceService>();
 builder.Services.AddScoped<ServiceService>();

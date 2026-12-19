@@ -30,6 +30,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
+import { formatActionError } from "@/lib/api/error-message"
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderReadDto[]>([])
@@ -45,7 +46,7 @@ export default function OrdersPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
-  const { app, intlLocale } = useLanguage()
+  const { app, intlLocale, locale } = useLanguage()
 
   useEffect(() => {
     loadData()
@@ -106,7 +107,11 @@ export default function OrdersPage() {
       loadData()
       setDialogOpen(false)
     } catch (error) {
-      toast({ title: app.common.error, description: app.orders.createError, variant: "destructive" })
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.orders.createError, locale),
+        variant: "destructive",
+      })
       throw error
     }
   }

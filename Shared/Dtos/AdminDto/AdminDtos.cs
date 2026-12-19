@@ -22,6 +22,11 @@ public class AdminExtendRequestDto
     public int Days { get; set; }
 }
 
+public class AdminSetPlanRequestDto
+{
+    public Subscribes Subscribe { get; set; }
+}
+
 public class AdminAuditEntryDto
 {
     public DateTime TimestampUtc { get; init; }

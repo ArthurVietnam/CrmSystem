@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
+import { formatActionError } from "@/lib/api/error-message"
 
 export default function ClientsPage() {
   const [clients, setClients] = useState<ClientReadDto[]>([])
@@ -34,7 +35,7 @@ export default function ClientsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [clientToDelete, setClientToDelete] = useState<ClientReadDto | null>(null)
   const { toast } = useToast()
-  const { app } = useLanguage()
+  const { app, locale } = useLanguage()
 
   useEffect(() => {
     loadClients()
@@ -73,8 +74,12 @@ export default function ClientsPage() {
       toast({ title: app.common.success, description: app.clients.createSuccess })
       loadClients()
       setDialogOpen(false)
-    } catch {
-      toast({ title: app.common.error, description: app.clients.createError, variant: "destructive" })
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.clients.createError, locale),
+        variant: "destructive",
+      })
     }
   }
 

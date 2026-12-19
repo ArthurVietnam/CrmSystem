@@ -110,6 +110,25 @@ public class AdminController : ControllerBase
         }
     }
 
+    [HttpPost("companies/{id:guid}/plan")]
+    public async Task<IActionResult> SetCompanyPlan([FromRoute] Guid id, [FromBody] AdminSetPlanRequestDto request)
+    {
+        try
+        {
+            var updated = await _adminCompanyService.SetPlanAsync(id, request.Subscribe, GetActor());
+            return Ok(updated);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin plan update failed for company {CompanyId}", id);
+            return StatusCode(500, "Failed to update company plan.");
+        }
+    }
+
     [HttpPost("companies/{id:guid}/restrict")]
     public async Task<IActionResult> RestrictCompany([FromRoute] Guid id)
     {

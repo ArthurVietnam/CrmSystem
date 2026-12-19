@@ -33,6 +33,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
+import { formatActionError } from "@/lib/api/error-message"
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<AppointmentReadDto[]>([])
@@ -47,7 +48,7 @@ export default function AppointmentsPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentReadDto | null>(null)
   const { toast } = useToast()
-  const { app, intlLocale } = useLanguage()
+  const { app, intlLocale, locale } = useLanguage()
 
   useEffect(() => {
     loadData()
@@ -99,8 +100,12 @@ export default function AppointmentsPage() {
       toast({ title: app.common.success, description: app.appointments.createSuccess })
       loadData()
       setDialogOpen(false)
-    } catch {
-      toast({ title: app.common.error, description: app.appointments.createError, variant: "destructive" })
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.appointments.createError, locale),
+        variant: "destructive",
+      })
     }
   }
 

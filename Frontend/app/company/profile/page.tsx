@@ -3,21 +3,27 @@
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { companyApi } from "@/lib/api/company"
-import type { CompanyReadDto } from "@/lib/types/dtos"
-import { useToast } from "@/hooks/use-toast"
-import { Building2, Calendar, Mail } from "lucide-react"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Building2, Calendar, Crown, Mail } from "lucide-react"
+import { companyApi } from "@/lib/api/company"
+import type { CompanyPlanReadDto, CompanyReadDto } from "@/lib/types/dtos"
+import { Subscribes } from "@/lib/types/dtos"
+import { useToast } from "@/hooks/use-toast"
 import { CONTACT_EMAIL } from "@/lib/i18n/config"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { PLANS_COPY, getPlanKey } from "@/lib/i18n/plans-copy"
+import { PlanComparisonGrid } from "@/components/plans/plan-comparison-grid"
 import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function CompanyProfilePage() {
   const [profile, setProfile] = useState<CompanyReadDto | null>(null)
+  const [planInfo, setPlanInfo] = useState<CompanyPlanReadDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const { toast } = useToast()
-  const { app, intlLocale } = useLanguage()
+  const { app, intlLocale, locale } = useLanguage()
+  const plansCopy = PLANS_COPY[locale]
 
   useEffect(() => {
     loadProfile()
@@ -25,10 +31,13 @@ export default function CompanyProfilePage() {
 
   const loadProfile = async () => {
     try {
-      const data = await companyApi.getMyCompany()
-      setProfile(data)
-    } catch (error) {
-      console.error("Failed to load profile:", error)
+      const [companyData, planData] = await Promise.all([
+        companyApi.getMyCompany(),
+        companyApi.getMyPlan().catch(() => null),
+      ])
+      setProfile(companyData)
+      setPlanInfo(planData)
+    } catch {
       toast({
         title: app.common.error,
         description: app.companyProfile.loadError,
@@ -39,8 +48,29 @@ export default function CompanyProfilePage() {
     }
   }
 
-  const isExpired = profile?.SubscriptionEnd ? new Date(profile.SubscriptionEnd).getTime() <= Date.now() : false
-  const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.trial.emailSubject)}`
+  const currentPlan = planInfo?.Subscribe ?? profile?.Subscribe ?? Subscribes.Free
+  const planMeta = plansCopy.plans[getPlanKey(currentPlan)]
+  const endIso = planInfo?.SubscriptionEnd ?? profile?.SubscriptionEnd
+  const isExpired = endIso ? new Date(endIso).getTime() <= Date.now() : false
+  const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(plansCopy.contactSubject(planMeta.name))}`
+
+  const usageRows = planInfo
+    ? [
+        { label: plansCopy.resources.users, used: planInfo.Usage.Users, limit: planInfo.Limits.MaxUsers },
+        { label: plansCopy.resources.clients, used: planInfo.Usage.Clients, limit: planInfo.Limits.MaxClients },
+        { label: plansCopy.resources.services, used: planInfo.Usage.Services, limit: planInfo.Limits.MaxServices },
+        {
+          label: plansCopy.resources.orders_per_month,
+          used: planInfo.Usage.OrdersThisMonth,
+          limit: planInfo.Limits.MaxOrdersPerMonth,
+        },
+        {
+          label: plansCopy.resources.appointments_per_month,
+          used: planInfo.Usage.AppointmentsThisMonth,
+          limit: planInfo.Limits.MaxAppointmentsPerMonth,
+        },
+      ]
+    : []
 
   if (isLoading) {
     return (
@@ -61,7 +91,7 @@ export default function CompanyProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-balance">{app.companyProfile.title}</h1>
         <p className="text-pretty text-muted-foreground">{app.companyProfile.subtitle}</p>
@@ -82,14 +112,55 @@ export default function CompanyProfilePage() {
               <span className="text-sm text-muted-foreground">{app.common.fields.location}</span>
               <span className="text-sm font-medium">{profile?.Location || "—"}</span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b pb-3">
               <span className="text-sm text-muted-foreground">{app.common.fields.email}</span>
               <span className="text-sm font-medium">{profile?.Email || "—"}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">{plansCopy.currentPlanLabel}</span>
+              <Badge className="bg-emerald-500 text-zinc-950">{planMeta.name}</Badge>
             </div>
           </CardContent>
         </Card>
 
         <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                {app.companyProfile.subscriptionTitle}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">{plansCopy.currentPlanLabel}</span>
+                <span className="text-sm font-semibold">{planMeta.name}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">{app.companyProfile.statusLabel}</span>
+                <Badge variant={isExpired ? "destructive" : "default"}>
+                  {isExpired ? app.companyProfile.statusExpired : app.companyProfile.statusActive}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">{app.companyProfile.expiresOn}</span>
+                <span className="text-sm font-medium">
+                  {endIso ? new Date(endIso).toLocaleDateString(intlLocale) : "—"}
+                </span>
+              </div>
+              <p className="pt-1 text-xs leading-5 text-muted-foreground">{app.companyProfile.renewNote}</p>
+              <Button variant="outline" className="mt-2 w-full bg-transparent" asChild>
+                <a
+                  href={mailHref}
+                  onClick={() => trackEvent("contact_email_clicked", { location: "company_profile", expired: isExpired })}
+                >
+                  <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {app.companyProfile.renewButton}
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -101,45 +172,45 @@ export default function CompanyProfilePage() {
               <p className="text-sm text-muted-foreground">{app.companyProfile.accessDesc}</p>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                {app.companyProfile.subscriptionTitle}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">{app.companyProfile.statusLabel}</span>
-                  <Badge variant={isExpired ? "destructive" : "default"}>
-                    {isExpired ? app.companyProfile.statusExpired : app.companyProfile.statusActive}
-                  </Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">{app.companyProfile.expiresOn}</span>
-                  <span className="text-sm font-medium">
-                    {profile?.SubscriptionEnd
-                      ? new Date(profile.SubscriptionEnd).toLocaleDateString(intlLocale)
-                      : "—"}
-                  </span>
-                </div>
-                <p className="pt-1 text-xs leading-5 text-muted-foreground">{app.companyProfile.renewNote}</p>
-                <Button variant="outline" className="mt-2 w-full bg-transparent" asChild>
-                  <a
-                    href={mailHref}
-                    onClick={() => trackEvent("contact_email_clicked", { location: "company_profile", expired: isExpired })}
-                  >
-                    <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-                    {app.companyProfile.renewButton}
-                  </a>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
+
+      {usageRows.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Crown className="h-5 w-5 text-emerald-400" />
+              {plansCopy.usageTitle}
+            </CardTitle>
+            <CardDescription>{plansCopy.usageSubtitle}</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {usageRows.map((row) => {
+              const pct = row.limit ? Math.min(100, Math.round((row.used / row.limit) * 100)) : 0
+              const isNearLimit = row.limit !== null && row.used >= row.limit
+              return (
+                <div key={row.label} className="space-y-2 rounded-xl border border-border/70 bg-background/50 p-4">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">{row.label}</span>
+                    <span className={isNearLimit ? "font-semibold text-amber-400" : "font-semibold"}>
+                      {row.used} / {row.limit ?? plansCopy.unlimited}
+                    </span>
+                  </div>
+                  {row.limit !== null && <Progress value={pct} className="h-2" />}
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+      )}
+
+      <section id="plans" className="scroll-mt-8 space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold">{plansCopy.sectionTitle}</h2>
+          <p className="text-sm text-muted-foreground">{plansCopy.sectionSubtitle}</p>
+        </div>
+        <PlanComparisonGrid currentPlan={currentPlan} />
+      </section>
     </div>
   )
 }

@@ -26,10 +26,12 @@ import { LandingHeader } from "./landing-header"
 import { LandingHeroActions } from "./landing-hero-actions"
 import { LandingFaq } from "./landing-faq"
 import { TrackedAnchor, TrackedLink } from "./tracked-links"
+import { PlanComparisonGrid } from "@/components/plans/plan-comparison-grid"
 import { LocaleSync } from "@/components/language-switcher"
 import { CONTACT_EMAIL, LOCALES, LOCALE_META, type Locale } from "@/lib/i18n/config"
 import { LANDING_COPY } from "@/lib/i18n/landing-copy"
 import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { buildLandingJsonLd } from "@/lib/seo"
 
 const featureIcons = [Users2, CalendarCheck2, ClipboardList, Briefcase, UserCog, FileSpreadsheet]
@@ -38,6 +40,7 @@ const nicheIcons = [Scissors, Car, Wrench, Stethoscope, GraduationCap, Hammer]
 export function LandingPage({ locale }: { locale: Locale }) {
   const copy = LANDING_COPY[locale]
   const legal = LEGAL_COPY[locale]
+  const plansCopy = PLANS_COPY[locale]
   const jsonLd = buildLandingJsonLd(locale)
   const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(copy.trial.emailSubject)}`
 
@@ -422,6 +425,14 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   </Button>
                 </div>
               </div>
+            </div>
+
+            <div className="mt-14 space-y-6">
+              <div className="max-w-2xl">
+                <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{plansCopy.sectionTitle}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">{plansCopy.sectionSubtitle}</p>
+              </div>
+              <PlanComparisonGrid localeOverride={locale} compact />
             </div>
           </div>
         </section>

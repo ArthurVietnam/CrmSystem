@@ -81,6 +81,10 @@ public class OrderController : ControllerBase
             await _cacheService.RemoveAsync($"orders:{companyId}:all");
             return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
         }
+        catch (Aplication.Exceptions.PlanLimitException ex)
+        {
+            return StatusCode(403, ex.ToPayload());
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating order");

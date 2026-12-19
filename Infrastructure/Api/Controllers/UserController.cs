@@ -42,6 +42,10 @@ public class UserController : ControllerBase
                 routeValues: new { id = user.Id },
                 value: user);
         }
+        catch (Aplication.Exceptions.PlanLimitException ex)
+        {
+            return StatusCode(403, ex.ToPayload());
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating user");

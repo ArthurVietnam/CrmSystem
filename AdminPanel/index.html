@@ -136,6 +136,7 @@
                 <th>Компания</th>
                 <th>Город</th>
                 <th>Email</th>
+                <th>Тариф</th>
                 <th>Статус</th>
                 <th>До</th>
                 <th>Счётчики (К / С / З / Зап)</th>
@@ -245,7 +246,7 @@
       })
 
       if (!rows.length) {
-        $("companies-body").innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Компании не найдены</td></tr>'
+        $("companies-body").innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Компании не найдены</td></tr>'
         return
       }
 
@@ -254,6 +255,13 @@
           <td><strong>${esc(c.Name)}</strong><div class="muted">${esc(String(c.Id).slice(0, 8))}</div></td>
           <td>${esc(c.Location)}</td>
           <td>${esc(c.Email)}</td>
+          <td>
+            <select aria-label="Тариф" class="btn-sm" onchange="setCompanyPlan('${esc(c.Id)}', this.value)">
+              <option value="0" ${c.Subscribe === 0 ? "selected" : ""}>Free</option>
+              <option value="1" ${c.Subscribe === 1 ? "selected" : ""}>Basic</option>
+              <option value="2" ${c.Subscribe === 2 ? "selected" : ""}>Pro</option>
+            </select>
+          </td>
           <td><span class="pill ${c.IsActive ? "pill-ok" : "pill-exp"}">${c.IsActive ? "Активен" : "Истёк"}</span></td>
           <td>${fmtDate(c.SubscriptionEnd)}</td>
           <td>${c.ClientsCount} / ${c.UsersCount} / ${c.OrdersCount} / ${c.AppointmentsCount}</td>
@@ -292,6 +300,22 @@
       state.audit = Array.isArray(audit) ? audit : []
       renderCompanies()
       renderAudit()
+    }
+
+    window.setCompanyPlan = async (id, value) => {
+      const subscribe = Number(value)
+      const names = ["Free", "Basic", "Pro"]
+      try {
+        await api(`/api/companies/${encodeURIComponent(id)}/plan`, {
+          method: "POST",
+          body: JSON.stringify({ subscribe }),
+        })
+        flash(`Тариф изменён на ${names[subscribe]}`)
+        await loadAll()
+      } catch (e) {
+        flash(e.message, true)
+        await loadAll()
+      }
     }
 
     window.extendCompany = async (id, days) => {

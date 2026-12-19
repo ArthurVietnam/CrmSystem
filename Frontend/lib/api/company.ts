@@ -1,9 +1,13 @@
 import { apiClient } from "./client"
-import type { CompanyReadDto, CompanyUpdateDto, StatisticsReadDto } from "../types/dtos"
+import type { CompanyPlanReadDto, CompanyReadDto, CompanyUpdateDto, StatisticsReadDto } from "../types/dtos"
 
 export const companyApi = {
   async getMyCompany(): Promise<CompanyReadDto> {
     return apiClient.get<CompanyReadDto>("/api/Company/GetMyCompany")
+  },
+
+  async getMyPlan(): Promise<CompanyPlanReadDto> {
+    return apiClient.get<CompanyPlanReadDto>("/api/Company/GetMyPlan")
   },
 
   async getStatistics(): Promise<StatisticsReadDto> {
