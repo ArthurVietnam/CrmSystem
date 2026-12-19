@@ -8,6 +8,7 @@ import { ArrowLeft, Building2, Loader2, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useToast } from "@/hooks/use-toast"
@@ -15,6 +16,7 @@ import { authApi } from "@/lib/api/auth"
 import { useAuth } from "@/lib/context/auth-context"
 import { CONTACT_EMAIL } from "@/lib/i18n/config"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import type { CompanyCreateDto } from "@/lib/types/dtos"
 
@@ -22,8 +24,10 @@ export default function CompanyRegisterPage() {
   const router = useRouter()
   const { isAuthenticated, userType, isLoading: authLoading } = useAuth()
   const { app, locale } = useLanguage()
+  const legal = LEGAL_COPY[locale].consentCheckbox
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -37,6 +41,14 @@ export default function CompanyRegisterPage() {
 
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!acceptedTerms) {
+      toast({
+        title: app.common.error,
+        description: legal.requiredError,
+        variant: "destructive",
+      })
+      return
+    }
     setIsLoading(true)
 
     const formData = new FormData(e.currentTarget)
@@ -129,10 +141,34 @@ export default function CompanyRegisterPage() {
                 <Input id="password" name="password" type="password" required disabled={isLoading} />
               </div>
 
+              <div className="flex items-start gap-2.5 pt-1">
+                <Checkbox
+                  id="accept-terms"
+                  checked={acceptedTerms}
+                  onCheckedChange={(checked) => setAcceptedTerms(checked === true)}
+                  disabled={isLoading}
+                  className="mt-0.5"
+                />
+                <Label
+                  htmlFor="accept-terms"
+                  className="cursor-pointer text-xs font-normal leading-5 text-muted-foreground"
+                >
+                  {legal.prefix}{" "}
+                  <Link href="/terms" target="_blank" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+                    {legal.termsLabel}
+                  </Link>{" "}
+                  {legal.middle}{" "}
+                  <Link href="/privacy" target="_blank" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+                    {legal.privacyLabel}
+                  </Link>{" "}
+                  {legal.suffix}
+                </Label>
+              </div>
+
               <Button
                 type="submit"
                 className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                disabled={isLoading}
+                disabled={isLoading || !acceptedTerms}
               >
                 {isLoading ? (
                   <>

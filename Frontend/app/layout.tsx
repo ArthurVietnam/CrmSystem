@@ -7,6 +7,7 @@ import "./globals.css"
 import { AuthProvider } from "@/lib/context/auth-context"
 import { Toaster } from "@/components/ui/toaster"
 import { PostHogProvider } from "@/components/posthog-provider"
+import { CookieBanner } from "@/components/cookie-banner"
 import { LanguageProvider } from "@/lib/i18n/language-context"
 import { LOCALE_COOKIE, LOCALE_META, SITE_URL, normalizeLocale } from "@/lib/i18n/config"
 import { LANDING_COPY } from "@/lib/i18n/landing-copy"
@@ -66,6 +67,7 @@ export default async function RootLayout({
           <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>}>
             <AuthProvider>{children}</AuthProvider>
           </Suspense>
+          <CookieBanner />
           <Toaster />
         </LanguageProvider>
       </body>

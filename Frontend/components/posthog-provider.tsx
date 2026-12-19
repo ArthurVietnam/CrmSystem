@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
-import { capturePageview, identifyFromToken, initPostHog } from "@/lib/analytics/posthog"
+import { CONSENT_EVENT_NAME, getAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics/consent"
+import { capturePageview, disablePostHog, identifyFromToken, initPostHog } from "@/lib/analytics/posthog"
 import { apiClient } from "@/lib/api/client"
 import { useLanguage } from "@/lib/i18n/language-context"
 
@@ -12,9 +13,7 @@ export function PostHogProvider() {
   const { locale } = useLanguage()
   const lastUrlRef = useRef<string>("")
 
-  useEffect(() => {
-    initPostHog()
-
+  const syncIdentity = useCallback(() => {
     const token = apiClient.getAccessToken()
     const storedUserType =
       typeof window !== "undefined" ? (localStorage.getItem("userType") as "company" | "user" | null) : null
@@ -24,7 +23,34 @@ export function PostHogProvider() {
   }, [])
 
   useEffect(() => {
-    if (!pathname) return
+    if (getAnalyticsConsent() === "granted" && initPostHog()) {
+      syncIdentity()
+    }
+
+    const handleConsentChange = (event: Event) => {
+      const custom = event as CustomEvent<AnalyticsConsent>
+      if (custom.detail === "granted") {
+        if (initPostHog()) {
+          syncIdentity()
+          if (pathname) {
+            const query = searchParams?.toString()
+            const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`
+            lastUrlRef.current = url
+            capturePageview(url, { locale })
+          }
+        }
+      } else if (custom.detail === "denied") {
+        disablePostHog()
+        lastUrlRef.current = ""
+      }
+    }
+
+    window.addEventListener(CONSENT_EVENT_NAME, handleConsentChange)
+    return () => window.removeEventListener(CONSENT_EVENT_NAME, handleConsentChange)
+  }, [locale, pathname, searchParams, syncIdentity])
+
+  useEffect(() => {
+    if (!pathname || getAnalyticsConsent() !== "granted") return
     const query = searchParams?.toString()
     const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`
     if (lastUrlRef.current === url) return

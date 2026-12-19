@@ -106,9 +106,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   ru: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Учёт клиентов, записей и заказов онлайн — вместо тетради и Excel | Молдова и Приднестровье",
+      title: "Учёт клиентов, записей и заказов онлайн — вместо тетради и Excel | Приднестровье",
       description:
-        "Простая программа для записи клиентов, учёта заказов, услуг и выручки для малого бизнеса в Молдове и Приднестровье (Тирасполь, Бендеры, Кишинёв, Бельцы, Рыбница). Понятна даже без слова CRM. 14 дней бесплатно.",
+        "Простая программа для записи клиентов, учёта заказов, услуг и выручки для малого бизнеса в Приднестровье (Тирасполь, Бендеры, Рыбница, Дубоссары, Слободзея, Каменка). Понятна даже без слова CRM. 14 дней бесплатно.",
       keywords: [
         "учет клиентов и заказов",
         "программа для записи клиентов",
@@ -131,7 +131,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
       ogTitle: "Учёт клиентов, записей и заказов — вместо тетради и Excel",
       ogDescription:
-        "Понятный сервис для малого бизнеса в Молдове и Приднестровье: записи, заказы, база клиентов, сотрудники и отчёты за месяц. 2 недели бесплатно.",
+        "Понятный сервис для малого бизнеса в Приднестровье: записи, заказы, база клиентов, сотрудники и отчёты за месяц. 2 недели бесплатно.",
     },
     nav: {
       features: "Возможности",
@@ -145,7 +145,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       menuLabel: "Открыть меню",
     },
     hero: {
-      badge: "Молдова и Приднестровье · 14 дней бесплатно",
+      badge: "Приднестровье · 14 дней бесплатно",
       title: "Клиенты, записи и заказы —",
       titleHighlight: "вместо тетради и Excel",
       subtitle:
@@ -281,23 +281,19 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     region: {
       eyebrow: "Региональный сервис",
-      title: "Создано для бизнеса в Молдове и Приднестровье",
+      title: "Создано для бизнеса в Приднестровье",
       subtitle:
         "Интерфейс сразу доступен на русском, румынском и английском языках. Переключайтесь в один клик в любой части сайта и личного кабинета.",
       citiesLabel: "Удобно для компаний и мастеров из городов:",
       cities: [
         "Тирасполь",
         "Бендеры",
-        "Кишинёв",
-        "Бельцы",
         "Рыбница",
         "Дубоссары",
         "Слободзея",
-        "Кагул",
-        "Орхей",
-        "Комрат",
-        "Днестровск",
         "Григориополь",
+        "Каменка",
+        "Днестровск",
       ],
       note: "Не нужно ничего устанавливать — работает прямо в браузере на телефоне, планшете и компьютере.",
     },
@@ -340,9 +336,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
             "Записи не теряются, клиент находится за секунду по имени или телефону, сумма заказа считается сама, сотрудники видят общую картину, а отчёт за месяц скачивается в Excel одним нажатием.",
         },
         {
-          question: "Работает ли сервис в Тирасполе, Бендерах, Кишинёве и по всей Молдове?",
+          question: "Работает ли сервис в Тирасполе, Бендерах, Рыбнице и по всему Приднестровью?",
           answer:
-            "Да. Сервис работает онлайн в любом браузере и подходит для бизнеса в Приднестровье и Молдове. Доступны русский, румынский и английский языки.",
+            "Да. Сервис работает онлайн в любом браузере и подходит для бизнеса по всему Приднестровью. Доступны русский, румынский и английский языки.",
         },
         {
           question: "Сколько длится бесплатный период и что делать потом?",
@@ -367,7 +363,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     footer: {
-      tagline: "Простой учёт клиентов, записей и заказов для бизнеса в Молдове и Приднестровье.",
+      tagline: "Простой учёт клиентов, записей и заказов для бизнеса в Приднестровье.",
       productTitle: "Разделы",
       contactTitle: "Продление и связь",
       contactNote: "После 2 недель пробного периода напишите нам для продления доступа:",
@@ -380,9 +376,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   ro: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Evidență clienți, programări și comenzi online — în loc de caiet și Excel | Moldova și Pridnestrovie",
+      title: "Evidență clienți, programări și comenzi online — în loc de caiet și Excel | Pridnestrovie",
       description:
-        "Program simplu pentru programări clienți, comenzi, servicii și raport lunar de venituri pentru afaceri mici din Moldova și Pridnestrovie (Chișinău, Bălți, Tiraspol, Bender, Rîbnița). Ușor de folosit fără cunoștințe CRM. 14 zile gratuit.",
+        "Program simplu pentru programări clienți, comenzi, servicii și raport lunar de venituri pentru afaceri mici din Pridnestrovie (Tiraspol, Bender, Rîbnița, Dubăsari, Slobozia, Camenca). Ușor de folosit fără cunoștințe CRM. 14 zile gratuit.",
       keywords: [
         "evidenta clienti si comenzi moldova",
         "program programari clienti chisinau",
@@ -401,7 +397,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
       ogTitle: "Evidență clienți, programări și comenzi — în loc de caiet și Excel",
       ogDescription:
-        "Serviciu simplu pentru afaceri mici din Moldova și Pridnestrovie: clienți, programări, comenzi, angajați și rapoarte Excel. 2 săptămâni gratuit.",
+        "Serviciu simplu pentru afaceri mici din Pridnestrovie: clienți, programări, comenzi, angajați și rapoarte Excel. 2 săptămâni gratuit.",
     },
     nav: {
       features: "Funcționalități",
@@ -415,7 +411,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       menuLabel: "Deschide meniul",
     },
     hero: {
-      badge: "Moldova și Pridnestrovie · 14 zile gratuit",
+      badge: "Pridnestrovie · 14 zile gratuit",
       title: "Clienți, programări și comenzi —",
       titleHighlight: "în loc de caiet și Excel",
       subtitle:
@@ -551,23 +547,19 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     region: {
       eyebrow: "Serviciu regional",
-      title: "Adaptat pentru afacerile din Moldova și Pridnestrovie",
+      title: "Adaptat pentru afacerile din Pridnestrovie",
       subtitle:
         "Interfața este disponibilă în română, rusă și engleză. Poți schimba limba cu un singur click pe orice pagină.",
       citiesLabel: "Potrivit pentru companii și specialiști din:",
       cities: [
-        "Chișinău",
-        "Bălți",
         "Tiraspol",
         "Bender",
-        "Cahul",
-        "Orhei",
-        "Comrat",
         "Rîbnița",
         "Dubăsari",
         "Slobozia",
-        "Ungheni",
-        "Soroca",
+        "Grigoriopol",
+        "Camenca",
+        "Dnestrovsc",
       ],
       note: "Nu trebuie să instalezi nimic — funcționează direct în browser pe telefon, tabletă și calculator.",
     },
@@ -610,9 +602,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
             "Datele nu se pierd, găsești orice client într-o secundă după nume sau telefon, totalul comenzii se calculează automat, iar raportul lunar se descarcă direct în Excel.",
         },
         {
-          question: "Funcționează în Chișinău, Bălți, Tiraspol, Bender și toată Moldova?",
+          question: "Funcționează în Tiraspol, Bender, Rîbnița și în tot Pridnestrovie?",
           answer:
-            "Da. Funcționează online din orice browser pentru firmele și meșterii din Moldova și Pridnestrovie. Interfața este în română, rusă și engleză.",
+            "Da. Funcționează online din orice browser pentru firmele și meșterii din Pridnestrovie. Interfața este în română, rusă și engleză.",
         },
         {
           question: "Cât durează perioada gratuită și ce fac după?",
@@ -637,7 +629,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     footer: {
-      tagline: "Evidență simplă a clienților, programărilor și comenzilor pentru Moldova și Pridnestrovie.",
+      tagline: "Evidență simplă a clienților, programărilor și comenzilor pentru Pridnestrovie.",
       productTitle: "Secțiuni",
       contactTitle: "Contact și prelungire",
       contactNote: "După cele 2 săptămâni gratuite, scrie-ne pentru prelungirea accesului:",
@@ -650,9 +642,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   en: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Simple Client, Booking & Order Tracker — Replace Notebooks & Excel | Moldova & Pridnestrovie",
+      title: "Simple Client, Booking & Order Tracker — Replace Notebooks & Excel | Pridnestrovie",
       description:
-        "Easy online workspace for appointments, customer records, orders, services, and monthly Excel reports built for small businesses in Moldova and Pridnestrovie (Chisinau, Tiraspol, Bender, Balti, Ribnita). 14-day free trial.",
+        "Easy online workspace for appointments, customer records, orders, services, and monthly Excel reports built for small businesses in Pridnestrovie (Tiraspol, Bender, Ribnita, Dubasari, Slobozia, Camenca). 14-day free trial.",
       keywords: [
         "client tracking app moldova",
         "appointment book alternative pridnestrovie",
@@ -669,7 +661,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
       ogTitle: "Client, Booking & Order Tracker — Replace Notebooks & Excel",
       ogDescription:
-        "Plain-language organizer for small businesses in Moldova & Pridnestrovie: clients, appointments, orders, staff accounts, and Excel reports. Free for 2 weeks.",
+        "Plain-language organizer for small businesses in Pridnestrovie: clients, appointments, orders, staff accounts, and Excel reports. Free for 2 weeks.",
     },
     nav: {
       features: "Features",
@@ -683,7 +675,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       menuLabel: "Open menu",
     },
     hero: {
-      badge: "Moldova & Pridnestrovie · 14 days free",
+      badge: "Pridnestrovie · 14 days free",
       title: "Clients, bookings, and orders —",
       titleHighlight: "instead of notebooks & Excel",
       subtitle:
@@ -819,23 +811,19 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     region: {
       eyebrow: "Regional focus",
-      title: "Designed for businesses in Moldova & Pridnestrovie",
+      title: "Designed for businesses in Pridnestrovie",
       subtitle:
         "Built with instant English, Russian, and Romanian language switching on every page and inside the workspace.",
       citiesLabel: "Ideal for companies and specialists in:",
       cities: [
-        "Chișinău",
         "Tiraspol",
         "Bender",
-        "Bălți",
         "Rîbnița",
         "Dubăsari",
         "Slobozia",
-        "Cahul",
-        "Orhei",
-        "Comrat",
-        "Dnestrovsc",
         "Grigoriopol",
+        "Camenca",
+        "Dnestrovsc",
       ],
       note: "Nothing to install — runs right in the browser on phones, tablets, and computers.",
     },
@@ -878,7 +866,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
             "Nothing gets lost, you can search any client in a second, order totals calculate automatically, your team shares one schedule, and monthly Excel reports take one click.",
         },
         {
-          question: "Does it work across Moldova and Pridnestrovie?",
+          question: "Does it work across Pridnestrovie?",
           answer:
             "Yes. It runs online in any browser and supports Russian, Romanian, and English everywhere in the app.",
         },
@@ -905,7 +893,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     footer: {
-      tagline: "Simple client, booking, and order management for Moldova & Pridnestrovie.",
+      tagline: "Simple client, booking, and order management for Pridnestrovie.",
       productTitle: "Sections",
       contactTitle: "Contact & renewal",
       contactNote: "After your 2-week trial, reach out by email to extend access:",

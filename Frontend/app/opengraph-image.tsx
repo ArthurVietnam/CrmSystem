@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "DniestrCRM — Clients, Bookings & Orders for Moldova & Pridnestrovie"
+export const alt = "DniestrCRM — Clients, Bookings & Orders for Pridnestrovie"
 export const size = {
   width: 1200,
   height: 630,
@@ -48,7 +48,7 @@ export default function OpenGraphImage() {
             Clients, Bookings & Orders — Instead of Notebooks & Excel
           </div>
           <div style={{ fontSize: 28, color: "#a1a1aa", lineHeight: 1.35 }}>
-            Moldova & Pridnestrovie · RU / RO / EN · 14 Days Free Trial
+            Pridnestrovie · RU / RO / EN · 14 Days Free Trial
           </div>
         </div>
 

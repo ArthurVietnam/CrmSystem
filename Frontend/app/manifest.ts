@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "DniestrCRM — Клиенты, записи и заказы",
     short_name: "DniestrCRM",
     description:
-      "Простой учёт клиентов, записей и заказов для малого бизнеса в Молдове и Приднестровье (RU / RO / EN).",
+      "Простой учёт клиентов, записей и заказов для малого бизнеса в Приднестровье (RU / RO / EN).",
     start_url: "/",
     display: "standalone",
     background_color: "#0a0a0b",

@@ -29,6 +29,7 @@ import { TrackedAnchor, TrackedLink } from "./tracked-links"
 import { LocaleSync } from "@/components/language-switcher"
 import { CONTACT_EMAIL, LOCALES, LOCALE_META, type Locale } from "@/lib/i18n/config"
 import { LANDING_COPY } from "@/lib/i18n/landing-copy"
+import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
 import { buildLandingJsonLd } from "@/lib/seo"
 
 const featureIcons = [Users2, CalendarCheck2, ClipboardList, Briefcase, UserCog, FileSpreadsheet]
@@ -36,6 +37,7 @@ const nicheIcons = [Scissors, Car, Wrench, Stethoscope, GraduationCap, Hammer]
 
 export function LandingPage({ locale }: { locale: Locale }) {
   const copy = LANDING_COPY[locale]
+  const legal = LEGAL_COPY[locale]
   const jsonLd = buildLandingJsonLd(locale)
   const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(copy.trial.emailSubject)}`
 
@@ -305,7 +307,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* Moldova & Pridnestrovie Region */}
+        {/* Pridnestrovie Region */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card/90 to-emerald-950/30 p-7 sm:p-10 lg:p-12">
             <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -502,8 +504,16 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </div>
 
         <div className="border-t border-border/60">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <p>{copy.footer.rights}</p>
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <p>{copy.footer.rights}</p>
+              <Link href="/privacy" className="hover:text-foreground">
+                {legal.privacyLinkLabel}
+              </Link>
+              <Link href="/terms" className="hover:text-foreground">
+                {legal.termsLinkLabel}
+              </Link>
+            </div>
             <p>
               {copy.footer.createdBy}:{" "}
               <a

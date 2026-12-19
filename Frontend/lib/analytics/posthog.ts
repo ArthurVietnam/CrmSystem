@@ -1,6 +1,7 @@
 "use client"
 
 import posthog from "posthog-js"
+import { getAnalyticsConsent } from "./consent"
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY || ""
 const POSTHOG_HOST = (process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com").replace(/\/+$/, "")
@@ -14,8 +15,14 @@ export function isPostHogConfigured(): boolean {
   return Boolean(POSTHOG_KEY)
 }
 
-export function initPostHog(): void {
-  if (typeof window === "undefined" || isInitialized || !POSTHOG_KEY) return
+export function initPostHog(): boolean {
+  if (typeof window === "undefined" || !POSTHOG_KEY) return false
+  if (getAnalyticsConsent() !== "granted") return false
+
+  if (isInitialized) {
+    posthog.opt_in_capturing()
+    return true
+  }
 
   posthog.init(POSTHOG_KEY, {
     api_host: "/ingest",
@@ -31,10 +38,17 @@ export function initPostHog(): void {
   })
 
   isInitialized = true
+  return true
+}
+
+export function disablePostHog(): void {
+  if (!isInitialized) return
+  posthog.opt_out_capturing()
+  posthog.reset()
 }
 
 export function capturePageview(url: string, properties?: Record<string, unknown>): void {
-  if (!isInitialized) return
+  if (!isInitialized || getAnalyticsConsent() !== "granted") return
   posthog.capture("$pageview", {
     $current_url: url,
     ...properties,
@@ -42,7 +56,7 @@ export function capturePageview(url: string, properties?: Record<string, unknown
 }
 
 export function trackEvent(eventName: string, properties?: Record<string, unknown>): void {
-  if (!isInitialized) return
+  if (!isInitialized || getAnalyticsConsent() !== "granted") return
   posthog.capture(eventName, properties)
 }
 
@@ -81,7 +95,7 @@ function decodeJwtPayload(token: string): JwtClaims | null {
 }
 
 export function identifyFromToken(accessToken: string | null, userType: "company" | "user"): void {
-  if (!isInitialized || !accessToken) return
+  if (!isInitialized || !accessToken || getAnalyticsConsent() !== "granted") return
   const claims = decodeJwtPayload(accessToken)
   if (!claims?.sub) return
 

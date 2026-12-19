@@ -55,7 +55,7 @@ export function buildLandingMetadata(locale: Locale): Metadata {
     },
     other: {
       "geo.region": "MD",
-      "geo.placename": "Moldova, Pridnestrovie, Tiraspol, Chisinau",
+      "geo.placename": "Pridnestrovie, Tiraspol, Bender, Ribnita",
       contact: CONTACT_EMAIL,
     },
   }
@@ -83,7 +83,7 @@ export function buildLandingJsonLd(locale: Locale) {
         image: `${SITE_URL}/icon-512x512.png`,
         email: CONTACT_EMAIL,
         areaServed: [
-          { "@type": "Country", name: "Moldova" },
+          { "@type": "Country", name: "MD" },
           { "@type": "AdministrativeArea", name: "Pridnestrovie" },
           ...copy.region.cities.map((city) => ({ "@type": "City", name: city })),
         ],
