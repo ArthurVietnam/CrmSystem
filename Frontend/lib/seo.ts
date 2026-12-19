@@ -55,7 +55,7 @@ export function buildLandingMetadata(locale: Locale): Metadata {
     },
     other: {
       "geo.region": "MD",
-      "geo.placename": "Moldova, Transnistria, Tiraspol, Chisinau",
+      "geo.placename": "Moldova, Pridnestrovie, Tiraspol, Chisinau",
       contact: CONTACT_EMAIL,
     },
   }
@@ -77,7 +77,7 @@ export function buildLandingJsonLd(locale: Locale) {
         email: CONTACT_EMAIL,
         areaServed: [
           { "@type": "Country", name: "Moldova" },
-          { "@type": "AdministrativeArea", name: "Transnistria" },
+          { "@type": "AdministrativeArea", name: "Pridnestrovie" },
           ...copy.region.cities.map((city) => ({ "@type": "City", name: city })),
         ],
         contactPoint: {

@@ -380,9 +380,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   ro: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Evidență clienți, programări și comenzi online — în loc de caiet și Excel | Moldova și Transnistria",
+      title: "Evidență clienți, programări și comenzi online — în loc de caiet și Excel | Moldova și Pridnestrovie",
       description:
-        "Program simplu pentru programări clienți, comenzi, servicii și raport lunar de venituri pentru afaceri mici din Moldova și Transnistria (Chișinău, Bălți, Tiraspol, Bender, Rîbnița). Ușor de folosit fără cunoștințe CRM. 14 zile gratuit.",
+        "Program simplu pentru programări clienți, comenzi, servicii și raport lunar de venituri pentru afaceri mici din Moldova și Pridnestrovie (Chișinău, Bălți, Tiraspol, Bender, Rîbnița). Ușor de folosit fără cunoștințe CRM. 14 zile gratuit.",
       keywords: [
         "evidenta clienti si comenzi moldova",
         "program programari clienti chisinau",
@@ -401,7 +401,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
       ogTitle: "Evidență clienți, programări și comenzi — în loc de caiet și Excel",
       ogDescription:
-        "Serviciu simplu pentru afaceri mici din Moldova și Transnistria: clienți, programări, comenzi, angajați și rapoarte Excel. 2 săptămâni gratuit.",
+        "Serviciu simplu pentru afaceri mici din Moldova și Pridnestrovie: clienți, programări, comenzi, angajați și rapoarte Excel. 2 săptămâni gratuit.",
     },
     nav: {
       features: "Funcționalități",
@@ -415,7 +415,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       menuLabel: "Deschide meniul",
     },
     hero: {
-      badge: "Moldova și Transnistria · 14 zile gratuit",
+      badge: "Moldova și Pridnestrovie · 14 zile gratuit",
       title: "Clienți, programări și comenzi —",
       titleHighlight: "în loc de caiet și Excel",
       subtitle:
@@ -551,7 +551,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     region: {
       eyebrow: "Serviciu regional",
-      title: "Adaptat pentru afacerile din Moldova și Transnistria",
+      title: "Adaptat pentru afacerile din Moldova și Pridnestrovie",
       subtitle:
         "Interfața este disponibilă în română, rusă și engleză. Poți schimba limba cu un singur click pe orice pagină.",
       citiesLabel: "Potrivit pentru companii și specialiști din:",
@@ -612,7 +612,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         {
           question: "Funcționează în Chișinău, Bălți, Tiraspol, Bender și toată Moldova?",
           answer:
-            "Da. Funcționează online din orice browser pentru firmele și meșterii din Moldova și Transnistria. Interfața este în română, rusă și engleză.",
+            "Da. Funcționează online din orice browser pentru firmele și meșterii din Moldova și Pridnestrovie. Interfața este în română, rusă și engleză.",
         },
         {
           question: "Cât durează perioada gratuită și ce fac după?",
@@ -637,7 +637,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     footer: {
-      tagline: "Evidență simplă a clienților, programărilor și comenzilor pentru Moldova și Transnistria.",
+      tagline: "Evidență simplă a clienților, programărilor și comenzilor pentru Moldova și Pridnestrovie.",
       productTitle: "Secțiuni",
       contactTitle: "Contact și prelungire",
       contactNote: "După cele 2 săptămâni gratuite, scrie-ne pentru prelungirea accesului:",
@@ -650,12 +650,12 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   en: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Simple Client, Booking & Order Tracker — Replace Notebooks & Excel | Moldova & Transnistria",
+      title: "Simple Client, Booking & Order Tracker — Replace Notebooks & Excel | Moldova & Pridnestrovie",
       description:
-        "Easy online workspace for appointments, customer records, orders, services, and monthly Excel reports built for small businesses in Moldova and Transnistria (Chisinau, Tiraspol, Bender, Balti, Ribnita). 14-day free trial.",
+        "Easy online workspace for appointments, customer records, orders, services, and monthly Excel reports built for small businesses in Moldova and Pridnestrovie (Chisinau, Tiraspol, Bender, Balti, Ribnita). 14-day free trial.",
       keywords: [
         "client tracking app moldova",
-        "appointment book alternative transnistria",
+        "appointment book alternative pridnestrovie",
         "replace notebook booking system",
         "simple order management small business",
         "excel alternative for client list",
@@ -669,7 +669,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
       ogTitle: "Client, Booking & Order Tracker — Replace Notebooks & Excel",
       ogDescription:
-        "Plain-language organizer for small businesses in Moldova & Transnistria: clients, appointments, orders, staff accounts, and Excel reports. Free for 2 weeks.",
+        "Plain-language organizer for small businesses in Moldova & Pridnestrovie: clients, appointments, orders, staff accounts, and Excel reports. Free for 2 weeks.",
     },
     nav: {
       features: "Features",
@@ -683,7 +683,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       menuLabel: "Open menu",
     },
     hero: {
-      badge: "Moldova & Transnistria · 14 days free",
+      badge: "Moldova & Pridnestrovie · 14 days free",
       title: "Clients, bookings, and orders —",
       titleHighlight: "instead of notebooks & Excel",
       subtitle:
@@ -819,7 +819,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     region: {
       eyebrow: "Regional focus",
-      title: "Designed for businesses in Moldova & Transnistria",
+      title: "Designed for businesses in Moldova & Pridnestrovie",
       subtitle:
         "Built with instant English, Russian, and Romanian language switching on every page and inside the workspace.",
       citiesLabel: "Ideal for companies and specialists in:",
@@ -878,7 +878,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
             "Nothing gets lost, you can search any client in a second, order totals calculate automatically, your team shares one schedule, and monthly Excel reports take one click.",
         },
         {
-          question: "Does it work across Moldova and Transnistria?",
+          question: "Does it work across Moldova and Pridnestrovie?",
           answer:
             "Yes. It runs online in any browser and supports Russian, Romanian, and English everywhere in the app.",
         },
@@ -905,7 +905,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     footer: {
-      tagline: "Simple client, booking, and order management for Moldova & Transnistria.",
+      tagline: "Simple client, booking, and order management for Moldova & Pridnestrovie.",
       productTitle: "Sections",
       contactTitle: "Contact & renewal",
       contactNote: "After your 2-week trial, reach out by email to extend access:",

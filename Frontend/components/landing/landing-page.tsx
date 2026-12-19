@@ -305,7 +305,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* Moldova & Transnistria Region */}
+        {/* Moldova & Pridnestrovie Region */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card/90 to-emerald-950/30 p-7 sm:p-10 lg:p-12">
             <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
