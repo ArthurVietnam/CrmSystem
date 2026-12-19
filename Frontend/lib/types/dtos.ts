@@ -43,7 +43,6 @@ export interface UserUpdateDto {
 export interface CompanyReadDto {
   Name: string
   Location: string
-  Password: string
   Email: string
   Subscribe: Subscribes
   SubscriptionEnd: string

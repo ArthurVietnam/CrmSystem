@@ -51,6 +51,11 @@ public class Company : BaseEntity
         Validate();
     }
 
+    public void UpdatePasswordHash(string hashedPassword)
+    {
+        Password = hashedPassword;
+    }
+
     public void ExtendSubscriptionByMonths(int months,Subscribes subscribe)
     {
         var start = SubscriptionEnd > DateTime.UtcNow ? SubscriptionEnd : DateTime.UtcNow;

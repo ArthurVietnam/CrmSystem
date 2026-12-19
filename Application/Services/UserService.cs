@@ -36,6 +36,7 @@ public class UserService
             throw new Exception("Email already registered");
 
         var entity = _mapper.Map<User>(dto);
+        entity.Password = PasswordHasher.Hash(dto.Password);
         entity.UpdateCId(companyId);
         await _repository.AddAsync(entity);
         return _mapper.Map<UserReadDto>(entity);
@@ -91,7 +92,7 @@ public class UserService
         var entity = await _repository.GetByIdAsync(userId) 
             ?? throw new NotFoundException("User not found");
         
-        entity.Password = newPassword;
+        entity.Password = PasswordHasher.Hash(newPassword);
         await _repository.UpdateAsync(entity);
     }
     
@@ -103,8 +104,16 @@ public class UserService
         if (!await _companyRepository.IsSubscriptionActiveAsync(user.CompanyId))
             throw new Exception("Out of subscribe");
         
-        if (user.Password == password)
+        if (PasswordHasher.Verify(password, user.Password, out var needsRehash))
+        {
+            if (needsRehash)
+            {
+                user.Password = PasswordHasher.Hash(password);
+                await _repository.UpdateAsync(user);
+            }
+
             return _mapper.Map<UserReadDto>(user);
+        }
         
         throw new UnauthorizedAccessException("Password is not correct");
     }

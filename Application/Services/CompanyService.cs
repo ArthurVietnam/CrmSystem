@@ -38,6 +38,7 @@ public class CompanyService
     public async Task<CompanyReadDto> CreateAsync(CompanyCreateDto dto)
     {
         var entity = _mapper.Map<Company>(dto);
+        entity.UpdatePasswordHash(PasswordHasher.Hash(dto.Password));
         entity.ExtendSubscriptionByDays(14);
         await _repository.AddAsync(entity);
         return _mapper.Map<CompanyReadDto>(entity);
@@ -94,9 +95,10 @@ public class CompanyService
         return _mapper.Map<CompanyReadDto>(entity);
     }
 
-    public async Task<IReadOnlyList<Company>> GetAllAsync()
+    public async Task<IReadOnlyList<CompanyReadDto>> GetAllAsync()
     {
-        return await _repository.GetAllAsync();
+        var entities = await _repository.GetAllAsync();
+        return _mapper.Map<IReadOnlyList<CompanyReadDto>>(entities);
     }
 
     public async Task<IReadOnlyList<CompanyReadDto>> GetActiveCompaniesAsync()
@@ -141,8 +143,14 @@ public class CompanyService
         var company = await _repository.GetByEmailAsync(email)
                       ?? throw new NotFoundException("Company not found");
 
-        if (company.Password == password)
+        if (PasswordHasher.Verify(password, company.Password, out var needsRehash))
         {
+            if (needsRehash)
+            {
+                company.UpdatePasswordHash(PasswordHasher.Hash(password));
+                await _repository.UpdateAsync(company);
+            }
+
             return company;
         }
 
