@@ -24,6 +24,8 @@ export interface LegalCopy {
   otherDocPrivacyLabel: string
   otherDocTermsLabel: string
   backHomeLabel: string
+  betaNotice: string
+  sensitiveDataHint: string
   consentCheckbox: {
     prefix: string
     termsLabel: string
@@ -57,6 +59,10 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
     otherDocPrivacyLabel: "Политика конфиденциальности",
     otherDocTermsLabel: "Условия использования (оферта)",
     backHomeLabel: "На главную",
+    betaNotice:
+      "Бета-версия для ознакомления. Проект независимого разработчика (физлицо): оплаты на сайте не принимаются, банковские карты не запрашиваются, автосписаний нет.",
+    sensitiveDataHint:
+      "Не вносите в систему паспортные данные, IDNP, номера банковских карт, медицинские диагнозы и сведения о детях — используйте сервис только для базового рабочего учёта (имя, телефон, email, услуги и заказы).",
     consentCheckbox: {
       prefix: "Я принимаю",
       termsLabel: "Условия использования",
@@ -86,25 +92,28 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         "Порядок сбора, хранения и защиты персональных данных в сервисе DniestrCRM в соответствии с Законом ПМР № 53-З-IV «О персональных данных».",
       badge: "Закон ПМР № 53-З-IV",
       updatedLabel: "Редакция от",
-      updatedDate: "19 декабря 2026 г.",
+      updatedDate: "21 декабря 2026 г.",
       intro:
-        "Настоящая Политика определяет порядок обработки и защиты персональных данных пользователей сервиса DniestrCRM, ориентированного на работу в Приднестровье, с учётом требований Закона ПМР от 16 апреля 2010 года № 53-З-IV «О персональных данных». Используя сервис или регистрируя учётную запись, вы подтверждаете, что ознакомились с данной Политикой.",
+        "Настоящая Политика определяет порядок обработки и защиты персональных данных пользователей сервиса DniestrCRM (бета-версия для ознакомления, независимый проект физического лица), ориентированного на работу в Приднестровье, с учётом требований Закона ПМР от 16 апреля 2010 года № 53-З-IV «О персональных данных». Используя сервис или регистрируя учётную запись, вы подтверждаете, что ознакомились с данной Политикой.",
       sections: [
         {
           title: "1. Роли и ответственность при обработке данных",
           paragraphs: [
-            "В отношении данных учётных записей компаний, их сотрудников и посетителей сайта администрация сервиса выступает оператором персональных данных.",
-            "В отношении баз клиентов, заказов, записей и комментариев, которые компания самостоятельно вносит внутрь своего кабинета, оператором персональных данных является сама компания. Сервис осуществляет техническое хранение и обработку таких данных исключительно по поручению компании.",
+            "На текущем этапе сервис является некоммерческим тестовым (бета-) проектом независимого разработчика (физического лица): оплаты на сайте не принимаются, банковские карты не запрашиваются, автоматические списания отсутствуют. В отношении данных учётных записей компаний, их сотрудников и посетителей сайта разработчик выступает техническим владельцем площадки.",
+            "В отношении баз клиентов, заказов, записей и комментариев, которые компания самостоятельно вносит внутрь своего кабинета, оператором персональных данных является сама компания. Сервис осуществляет техническое хранение исключительно по поручению компании; разработчик не просматривает, не продаёт и не передаёт клиентские базы компаний.",
           ],
         },
         {
           title: "2. Какие данные обрабатываются",
-          paragraphs: ["В зависимости от сценария использования сервис может обрабатывать следующие категории данных:"],
+          paragraphs: [
+            "Сервис предназначен только для базового рабочего учёта. В зависимости от сценария использования могут обрабатываться следующие категории данных:",
+          ],
           bullets: [
-            "Данные компании: название, город/адрес, email и пароль для входа.",
+            "Данные компании: название, город/адрес, email и пароль (хранится в виде хэша BCrypt).",
             "Данные сотрудников: имя, email, номер телефона, роль и пароль.",
             "Данные клиентов компании (вносятся компанией): имя, телефон, email, комментарий, сведения о записях и заказах.",
             "Технические данные: необходимые cookie (язык интерфейса, авторизация) и, только при вашем согласии, обезличенные события аналитики.",
+            "Запрещено загружать: паспортные данные, IDNP, номера банковских карт, медицинские диагнозы, сведения о детях и иные особо чувствительные категории данных.",
           ],
         },
         {
@@ -142,7 +151,7 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
           title: "7. Права субъектов данных и удаление",
           paragraphs: [
             "В соответствии с Законом ПМР «О персональных данных» вы вправе запросить сведения об обрабатываемых данных, их уточнение, блокирование или полное удаление, а также отозвать согласие на аналитику.",
-            "Чтобы удалить аккаунт компании вместе со всеми клиентами, сотрудниками, услугами, заказами и записями, напишите на электронную почту поддержки с адреса, указанного при регистрации.",
+            "Чтобы удалить аккаунт компании вместе со всеми клиентами, сотрудниками, услугами, заказами и записями, напишите на gera.gde.dom@list.ru с адреса, указанного при регистрации. Удаление выполняется обычно в течение 3–5 рабочих дней.",
           ],
         },
       ],
@@ -155,14 +164,15 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         "Условия использования онлайн-сервиса DniestrCRM, правила 14-дневного пробного периода и поручение на обработку клиентских данных (ПМР).",
       badge: "Оферта · ПМР",
       updatedLabel: "Редакция от",
-      updatedDate: "19 декабря 2026 г.",
+      updatedDate: "21 декабря 2026 г.",
       intro:
-        "Настоящие Условия использования (публичная оферта) регулируют порядок использования онлайн-сервиса DniestrCRM на территории Приднестровья. Регистрируя компанию или продолжая работу в личном кабинете, вы принимаете данные Условия.",
+        "Настоящие Условия использования (публичная оферта) регулируют порядок использования онлайн-сервиса DniestrCRM на территории Приднестровья. На текущем этапе сервис работает как бета-версия для ознакомления от независимого разработчика (физического лица) без приёма оплат на сайте. Регистрируя компанию или продолжая работу в личном кабинете, вы принимаете данные Условия.",
       sections: [
         {
-          title: "1. Описание сервиса",
+          title: "1. Описание и статус сервиса",
           paragraphs: [
             "DniestrCRM — это онлайн-инструмент для ведения базы клиентов, каталога услуг, журнала записей, учёта заказов, доступа сотрудников и выгрузки ежемесячных отчётов в Excel.",
+            "Сервис находится на этапе бесплатного бета-тестирования: оплаты на сайте не принимаются, банковские карты не запрашиваются, автосписания не производятся. Условия дальнейшего возможного использования после тестового периода обсуждаются индивидуально по электронной почте.",
             "Сервис работает через веб-браузер и не требует локальной установки. Поддерживаются русский, румынский и английский языки.",
           ],
         },
@@ -180,7 +190,7 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
           ],
           bullets: [
             "имеет законное основание и/или согласие своих клиентов на внесение и обработку их данных согласно Закону ПМР № 53-З-IV «О персональных данных»;",
-            "не вносит данные, запрещённые к обработке законодательством (включая избыточные специальные категории без согласия);",
+            "не вносит паспортные данные, IDNP, номера банковских карт, медицинские диагнозы, сведения о детях и иные особо чувствительные или запрещённые к обработке категории данных;",
             "самостоятельно отвечает за точность внесённых сведений и рассмотрение запросов своих клиентов.",
           ],
         },
@@ -196,14 +206,14 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         {
           title: "5. Ограничение ответственности",
           paragraphs: [
-            "Сервис предоставляется по принципу «как есть» (as is). Мы прилагаем разумные усилия для непрерывной работы, сохранности данных и своевременного исправления ошибок, однако не гарантируем абсолютную бесперебойность работы сети, сторонних провайдеров или пользовательских устройств.",
+            "Сервис на этапе бета-версии предоставляется по принципу «как есть» (as is). Мы прилагаем разумные усилия для непрерывной работы, резервного копирования, сохранности данных и своевременного исправления ошибок, однако не гарантируем абсолютную бесперебойность работы сети, сторонних провайдеров, оборудования или отсутствие форс-мажорных сбоев.",
             "Администрация не несёт ответственности за упущенную выгоду, ошибки в расчётах, возникшие из-за некорректно введённых компанией данных, или отсутствие у компании согласия её клиентов на обработку персональных данных.",
           ],
         },
         {
           title: "6. Прекращение доступа и удаление данных",
           paragraphs: [
-            "Компания вправе в любой момент прекратить использование сервиса и запросить полное удаление учётной записи и всех связанных данных, направив письмо на gera.gde.dom@list.ru.",
+            "Компания вправе в любой момент прекратить использование сервиса и запросить полное удаление учётной записи и всех связанных данных, направив письмо на gera.gde.dom@list.ru с адреса регистрации (удаление выполняется обычно в течение 3–5 рабочих дней).",
             "При грубом нарушении настоящих Условий доступ компании может быть приостановлен.",
           ],
         },
@@ -225,6 +235,10 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
     otherDocPrivacyLabel: "Politica de confidențialitate",
     otherDocTermsLabel: "Termeni și condiții (ofertă)",
     backHomeLabel: "Înapoi la pagina principală",
+    betaNotice:
+      "Versiune beta de test. Proiect al unui dezvoltator independent (persoană fizică): nu se acceptă plăți pe site, nu se solicită carduri bancare și nu există retrageri automate.",
+    sensitiveDataHint:
+      "Nu introduceți date din pașaport, IDNP, numere de carduri bancare, diagnostice medicale sau date despre copii — folosiți serviciul doar pentru evidență de lucru (nume, telefon, email, servicii și comenzi).",
     consentCheckbox: {
       prefix: "Accept",
       termsLabel: "Termenii și condițiile",
@@ -254,25 +268,28 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         "Modul de colectare, stocare și protecție a datelor personale în DniestrCRM, orientat pentru Pridnestrovie conform Legii nr. 53-Z-IV privind datele personale.",
       badge: "Legea Pridnestrovie nr. 53-Z-IV",
       updatedLabel: "Actualizat la",
-      updatedDate: "19 decembrie 2026",
+      updatedDate: "21 decembrie 2026",
       intro:
-        "Prezenta Politică stabilește modul de prelucrare și protecție a datelor personale în serviciul DniestrCRM, destinat companiilor din Pridnestrovie, ținând cont de prevederile Legii nr. 53-Z-IV din 16 aprilie 2010 privind datele personale. Prin utilizarea serviciului sau înregistrarea unui cont, confirmi că ai luat cunoștință de această Politică.",
+        "Prezenta Politică stabilește modul de prelucrare și protecție a datelor personale în serviciul DniestrCRM (versiune beta de test, proiect independent al unei persoane fizice), destinat companiilor din Pridnestrovie, ținând cont de prevederile Legii nr. 53-Z-IV din 16 aprilie 2010 privind datele personale. Prin utilizarea serviciului sau înregistrarea unui cont, confirmi că ai luat cunoștință de această Politică.",
       sections: [
         {
           title: "1. Roluri și responsabilități",
           paragraphs: [
-            "Pentru datele conturilor companiilor, ale angajaților și ale vizitatorilor site-ului, administrația serviciului acționează ca operator de date personale.",
-            "Pentru bazele de clienți, comenzi, programări și comentarii introduse de companie în propriul cabinet, operatorul este însăși compania. Serviciul stochează și prelucrează tehnic aceste date exclusiv la solicitarea companiei.",
+            "În etapa actuală serviciul este un proiect beta necomercial realizat de un dezvoltator independent (persoană fizică): nu se acceptă plăți pe site, nu se solicită carduri bancare și nu există retrageri automate. Pentru datele conturilor companiilor, ale angajaților și ale vizitatorilor site-ului, dezvoltatorul acționează ca administrator tehnic al platformei.",
+            "Pentru bazele de clienți, comenzi, programări și comentarii introduse de companie în propriul cabinet, operatorul este însăși compania. Serviciul stochează tehnic aceste date exclusiv la solicitarea companiei; dezvoltatorul nu vizualizează, nu vinde și nu transmite bazele de clienți ale companiilor.",
           ],
         },
         {
           title: "2. Ce date sunt prelucrate",
-          paragraphs: ["În funcție de utilizare, pot fi prelucrate următoarele categorii de date:"],
+          paragraphs: [
+            "Serviciul este destinat doar evidenței operaționale de bază. În funcție de utilizare, pot fi prelucrate următoarele categorii de date:",
+          ],
           bullets: [
-            "Datele companiei: nume, oraș/adresă, email și parolă.",
+            "Datele companiei: nume, oraș/adresă, email și parolă (stocată ca hash BCrypt).",
             "Datele angajaților: nume, email, telefon, rol și parolă.",
             "Datele clienților companiei (introduse de companie): nume, telefon, email, comentariu, programări și comenzi.",
             "Date tehnice: cookie-uri necesare (limbă, autentificare) și, doar cu acordul tău, evenimente agregate de analiză.",
+            "Interzis de încărcat: date din pașaport, IDNP, numere de carduri bancare, diagnostice medicale, date despre copii și alte categorii sensibile.",
           ],
         },
         {
@@ -310,7 +327,7 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
           title: "7. Drepturile tale și ștergerea datelor",
           paragraphs: [
             "Poți solicita informații despre datele prelucrate, corectarea, blocarea sau ștergerea completă a acestora, precum și retragerea acordului pentru analiză.",
-            "Pentru ștergerea completă a contului companiei împreună cu toți clienții, angajații, serviciile, comenzile și programările, scrie-ne de pe emailul folosit la înregistrare.",
+            "Pentru ștergerea completă a contului companiei împreună cu toți clienții, angajații, serviciile, comenzile și programările, scrie-ne la gera.gde.dom@list.ru de pe emailul folosit la înregistrare. Ștergerea se realizează de obicei în 3–5 zile lucrătoare.",
           ],
         },
       ],
@@ -323,14 +340,15 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         "Termenii de utilizare DniestrCRM, regulile perioadei gratuite de 14 zile și responsabilitatea privind datele clienților în Pridnestrovie.",
       badge: "Ofertă · Pridnestrovie",
       updatedLabel: "Actualizat la",
-      updatedDate: "19 decembrie 2026",
+      updatedDate: "21 decembrie 2026",
       intro:
-        "Prezenții Termeni reglementează utilizarea serviciului online DniestrCRM în Pridnestrovie. Prin înregistrarea companiei sau continuarea utilizării cabinetului, accepți acești Termeni.",
+        "Prezenții Termeni reglementează utilizarea serviciului online DniestrCRM în Pridnestrovie. În etapa actuală serviciul funcționează ca versiune beta de test oferită de un dezvoltator independent (persoană fizică), fără acceptarea plăților pe site. Prin înregistrarea companiei sau continuarea utilizării cabinetului, accepți acești Termeni.",
       sections: [
         {
-          title: "1. Descrierea serviciului",
+          title: "1. Descrierea și statutul serviciului",
           paragraphs: [
             "DniestrCRM este un instrument online pentru evidența clienților, serviciilor, programărilor, comenzilor, conturilor de angajați și descărcarea rapoartelor lunare Excel.",
+            "Serviciul se află în etapa de testare beta gratuită: nu se acceptă plăți online, nu se solicită carduri bancare și nu se fac retrageri automate. Condițiile de utilizare ulterioară după perioada de test se discută individual prin email.",
             "Serviciul funcționează direct în browser, fără instalare locală, în limbile rusă, română și engleză.",
           ],
         },
@@ -346,7 +364,7 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
           paragraphs: ["Prin adăugarea datelor clienților în sistem, compania confirmă că:"],
           bullets: [
             "deține temei legal și/sau acordul clienților săi conform Legii nr. 53-Z-IV privind datele personale;",
-            "nu introduce date interzise de lege fără consimțământ;",
+            "nu introduce date din pașaport, IDNP, numere de carduri bancare, diagnostice medicale, date despre copii sau alte categorii sensibile ori interzise;",
             "răspunde de exactitatea datelor introduse și de solicitările propriilor clienți.",
           ],
         },
@@ -362,14 +380,14 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         {
           title: "5. Limitarea răspunderii",
           paragraphs: [
-            "Serviciul este oferit «așa cum este» (as is). Depunem eforturi rezonabile pentru funcționare stabilă și protecția datelor, dar nu garantăm disponibilitate neîntreruptă a rețelei sau a furnizorilor externi.",
+            "În etapa beta, serviciul este oferit «așa cum este» (as is). Depunem eforturi rezonabile pentru funcționare stabilă, copii de rezervă și protecția datelor, dar nu garantăm disponibilitate neîntreruptă a rețelei, echipamentelor sau a furnizorilor externi.",
             "Administrația nu răspunde pentru pierderi indirecte, date introduse greșit de companie sau lipsa acordului clienților companiei.",
           ],
         },
         {
           title: "6. Încetarea accesului și ștergerea datelor",
           paragraphs: [
-            "Compania poate opri oricând utilizarea și poate solicita ștergerea completă a datelor prin email la gera.gde.dom@list.ru.",
+            "Compania poate opri oricând utilizarea și poate solicita ștergerea completă a datelor prin email la gera.gde.dom@list.ru de pe adresa de înregistrare (de obicei în 3–5 zile lucrătoare).",
             "În cazul încălcării grave a Termenilor, accesul poate fi suspendat.",
           ],
         },
@@ -391,6 +409,10 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
     otherDocPrivacyLabel: "Privacy Policy",
     otherDocTermsLabel: "Terms of Use",
     backHomeLabel: "Back to home",
+    betaNotice:
+      "Public beta for evaluation. Independent developer project (individual): no payments are accepted on the site, no bank cards are requested, and no automatic charges apply.",
+    sensitiveDataHint:
+      "Do not enter passport numbers, IDNP, bank card numbers, medical diagnoses, or children's data — use the service only for basic business records (name, phone, email, services, and orders).",
     consentCheckbox: {
       prefix: "I accept the",
       termsLabel: "Terms of Use",
@@ -420,25 +442,28 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         "How DniestrCRM collects, stores, and protects personal data for businesses in Pridnestrovie under Law No. 53-Z-IV on Personal Data.",
       badge: "Pridnestrovie Law No. 53-Z-IV",
       updatedLabel: "Last updated",
-      updatedDate: "December 19, 2026",
+      updatedDate: "December 21, 2026",
       intro:
-        "This Privacy Policy explains how personal data is processed and protected in DniestrCRM, designed for businesses operating in Pridnestrovie in alignment with Law No. 53-Z-IV of April 16, 2010 on Personal Data. By using the service or creating an account, you acknowledge this Policy.",
+        "This Privacy Policy explains how personal data is processed and protected in DniestrCRM (a public beta project operated by an independent individual developer), designed for businesses operating in Pridnestrovie in alignment with Law No. 53-Z-IV of April 16, 2010 on Personal Data. By using the service or creating an account, you acknowledge this Policy.",
       sections: [
         {
           title: "1. Data Roles & Responsibilities",
           paragraphs: [
-            "For company account details, staff accounts, and website visitors, the service administration acts as the data controller.",
-            "For customer records, orders, appointments, and notes uploaded by a company into its workspace, that company is the data controller. DniestrCRM stores and processes such data solely on the company's behalf.",
+            "At the current stage, the service is a non-commercial beta test project maintained by an independent developer (individual): no payments are accepted on the site, no bank cards are requested, and no automatic charges apply. For company account details, staff accounts, and website visitors, the developer acts as the technical platform operator.",
+            "For customer records, orders, appointments, and notes uploaded by a company into its workspace, that company is the data controller. DniestrCRM stores such data solely on the company's behalf; the developer does not view, sell, or share company client bases.",
           ],
         },
         {
           title: "2. What Data Is Processed",
-          paragraphs: ["Depending on how you use the service, we may process:"],
+          paragraphs: [
+            "The service is intended solely for basic business records. Depending on how you use the service, we may process:",
+          ],
           bullets: [
-            "Company account data: company name, city/location, email, and password.",
+            "Company account data: company name, city/location, email, and password (stored as a BCrypt hash).",
             "Employee data: name, email, phone number, role, and password.",
             "Customer records entered by the company: name, phone, email, comment, appointments, and orders.",
             "Technical data: essential cookies/storage (language, login session) and, only with your consent, analytics events.",
+            "Prohibited to upload: passport details, IDNP, bank card numbers, medical diagnoses, children's data, or other sensitive categories.",
           ],
         },
         {
@@ -476,7 +501,7 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
           title: "7. Your Rights & Data Deletion",
           paragraphs: [
             "You may request access, correction, blocking, or full deletion of your data, and withdraw analytics consent at any time.",
-            "To permanently delete your company account along with all clients, employees, services, orders, and appointments, email support from the address used at registration.",
+            "To permanently delete your company account along with all clients, employees, services, orders, and appointments, email gera.gde.dom@list.ru from the address used at registration. Deletion is typically completed within 3–5 business days.",
           ],
         },
       ],
@@ -489,14 +514,15 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         "DniestrCRM Terms of Use, 14-day free trial rules, and customer data processing responsibilities for Pridnestrovie.",
       badge: "Terms · Pridnestrovie",
       updatedLabel: "Last updated",
-      updatedDate: "December 19, 2026",
+      updatedDate: "December 21, 2026",
       intro:
-        "These Terms govern the use of the DniestrCRM online service for businesses in Pridnestrovie. By registering a company or continuing to use your workspace, you accept these Terms.",
+        "These Terms govern the use of the DniestrCRM online service for businesses in Pridnestrovie. At the current stage the service operates as a public beta provided by an independent individual developer with no online payments accepted. By registering a company or continuing to use your workspace, you accept these Terms.",
       sections: [
         {
-          title: "1. Service Description",
+          title: "1. Service Description & Beta Status",
           paragraphs: [
             "DniestrCRM is a web-based tool for managing client records, services, appointments, orders, staff logins, and monthly Excel reports.",
+            "The service is currently in free beta testing: no payments are collected on the site, no bank cards are required, and no automatic renewals occur. Any potential future use after the trial period is discussed individually by email.",
             "It runs in your browser with no local installation and supports Russian, Romanian, and English.",
           ],
         },
@@ -512,7 +538,7 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
           paragraphs: ["By storing customer information in the service, the company confirms that it:"],
           bullets: [
             "has a lawful basis and/or customer consent under Law No. 53-Z-IV on Personal Data;",
-            "does not upload prohibited sensitive data without valid consent;",
+            "does not upload passport details, IDNP, bank card numbers, medical diagnoses, children's data, or other prohibited sensitive categories;",
             "is responsible for data accuracy and handling requests from its own customers.",
           ],
         },
@@ -528,14 +554,14 @@ export const LEGAL_COPY: Record<Locale, LegalCopy> = {
         {
           title: "5. Limitation of Liability",
           paragraphs: [
-            "The service is provided \"as is\". We make reasonable efforts to ensure availability and data safety, but cannot guarantee uninterrupted operation of external networks or devices.",
+            "During beta, the service is provided \"as is\". We make reasonable efforts to ensure availability, backups, and data safety, but cannot guarantee uninterrupted operation of external networks, hardware, or force-majeure outages.",
             "We are not liable for indirect losses, inaccurate company-entered figures, or a company's failure to obtain customer consent.",
           ],
         },
         {
           title: "6. Termination & Deletion",
           paragraphs: [
-            "You may stop using the service at any time and request permanent deletion of all company data via gera.gde.dom@list.ru.",
+            "You may stop using the service at any time and request permanent deletion of all company data by emailing gera.gde.dom@list.ru from the registration address (typically completed within 3–5 business days).",
             "Access may be suspended in the event of serious violations of these Terms.",
           ],
         },

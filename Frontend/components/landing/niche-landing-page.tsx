@@ -278,30 +278,35 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
       </main>
 
       <footer className="border-t border-border/70 bg-card/40">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div>
-            <p>{page.footerNote}</p>
-            <TrackedAnchor
-              href={mailHref}
-              eventName="contact_email_clicked"
-              eventProps={{ location: `seo_${slug}_footer`, locale: page.locale }}
-              className="mt-1 inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300"
-            >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              {CONTACT_EMAIL}
-            </TrackedAnchor>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p>{page.footerNote}</p>
+              <TrackedAnchor
+                href={mailHref}
+                eventName="contact_email_clicked"
+                eventProps={{ location: `seo_${slug}_footer`, locale: page.locale }}
+                className="mt-1 inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                {CONTACT_EMAIL}
+              </TrackedAnchor>
+            </div>
+            <div className="flex flex-wrap gap-5">
+              <Link href={homeHref} className="hover:text-foreground">
+                {page.breadcrumbHome}
+              </Link>
+              <Link href="/privacy" className="hover:text-foreground">
+                {legal.privacyLinkLabel}
+              </Link>
+              <Link href="/terms" className="hover:text-foreground">
+                {legal.termsLinkLabel}
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-5">
-            <Link href={homeHref} className="hover:text-foreground">
-              {page.breadcrumbHome}
-            </Link>
-            <Link href="/privacy" className="hover:text-foreground">
-              {legal.privacyLinkLabel}
-            </Link>
-            <Link href="/terms" className="hover:text-foreground">
-              {legal.termsLinkLabel}
-            </Link>
-          </div>
+          <p className="border-t border-border/50 pt-3 text-xs leading-5 text-muted-foreground/85">
+            {legal.betaNotice}
+          </p>
         </div>
       </footer>
     </div>

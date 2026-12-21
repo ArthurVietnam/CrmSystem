@@ -24,7 +24,8 @@ export default function CompanyRegisterPage() {
   const router = useRouter()
   const { isAuthenticated, userType, isLoading: authLoading } = useAuth()
   const { app, locale } = useLanguage()
-  const legal = LEGAL_COPY[locale].consentCheckbox
+  const legalCopy = LEGAL_COPY[locale]
+  const legal = legalCopy.consentCheckbox
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -165,6 +166,10 @@ export default function CompanyRegisterPage() {
                 </Label>
               </div>
 
+              <p className="text-[11px] leading-4 text-muted-foreground">
+                {legalCopy.sensitiveDataHint}
+              </p>
+
               <Button
                 type="submit"
                 className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
@@ -189,6 +194,9 @@ export default function CompanyRegisterPage() {
                   <Mail className="h-3 w-3" aria-hidden="true" />
                   {CONTACT_EMAIL}
                 </a>
+                <span className="mt-2 block text-[11px] leading-4 text-muted-foreground/90">
+                  {legalCopy.betaNotice}
+                </span>
               </p>
 
               <p className="text-center text-sm text-muted-foreground">

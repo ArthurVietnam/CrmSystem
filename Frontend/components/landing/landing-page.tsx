@@ -569,27 +569,30 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </div>
 
         <div className="border-t border-border/60">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <p>{copy.footer.rights}</p>
-              <Link href="/privacy" className="hover:text-foreground">
-                {legal.privacyLinkLabel}
-              </Link>
-              <Link href="/terms" className="hover:text-foreground">
-                {legal.termsLinkLabel}
-              </Link>
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <p>{copy.footer.rights}</p>
+                <Link href="/privacy" className="hover:text-foreground">
+                  {legal.privacyLinkLabel}
+                </Link>
+                <Link href="/terms" className="hover:text-foreground">
+                  {legal.termsLinkLabel}
+                </Link>
+              </div>
+              <p>
+                {copy.footer.createdBy}:{" "}
+                <a
+                  className="text-foreground underline underline-offset-4 transition-colors hover:text-emerald-400"
+                  href="https://www.linkedin.com/in/artur-muntyan-208ab4341"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Артур Мунтян
+                </a>
+              </p>
             </div>
-            <p>
-              {copy.footer.createdBy}:{" "}
-              <a
-                className="text-foreground underline underline-offset-4 transition-colors hover:text-emerald-400"
-                href="https://www.linkedin.com/in/artur-muntyan-208ab4341"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Артур Мунтян
-              </a>
-            </p>
+            <p className="text-xs leading-5 text-muted-foreground/85">{legal.betaNotice}</p>
           </div>
         </div>
       </footer>
