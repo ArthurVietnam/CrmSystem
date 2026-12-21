@@ -11,7 +11,13 @@ export function proxy(request: NextRequest) {
     locale = "ro"
   } else if (pathname === "/en" || pathname.startsWith("/en/")) {
     locale = "en"
-  } else if (pathname === "/" || pathname === "/ru") {
+  } else if (
+    pathname === "/" ||
+    pathname === "/ru" ||
+    pathname === "/crm-pmr" ||
+    pathname === "/dlya-salona-krasoty" ||
+    pathname === "/dlya-avtoservisa"
+  ) {
     locale = "ru"
   } else if (isValidLocale(cookieLocale)) {
     locale = cookieLocale

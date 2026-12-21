@@ -106,9 +106,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   ru: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Учёт клиентов, записей и заказов онлайн — вместо тетради и Excel | Приднестровье",
+      title: "Учёт клиентов, записей и заказов в ПМР — простая CRM вместо тетради и Excel",
       description:
-        "Простая программа для записи клиентов, учёта заказов, услуг и выручки для малого бизнеса в Приднестровье (Тирасполь, Бендеры, Рыбница, Дубоссары, Слободзея, Каменка). Понятна даже без слова CRM. 14 дней бесплатно.",
+        "Простая CRM для ПМР (Тирасполь, Бендеры, Рыбница, Дубоссары, Слободзея, Каменка): учёт клиентов, онлайн-записи, заказы, услуги и отчёты в Excel. Понятна даже без слова CRM. 14 дней бесплатно.",
       keywords: [
         "учет клиентов и заказов",
         "программа для записи клиентов",
@@ -129,7 +129,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         "расписание записей для мастеров",
         "база клиентов онлайн бесплатно 2 недели",
       ],
-      ogTitle: "Учёт клиентов, записей и заказов — вместо тетради и Excel",
+      ogTitle: "DniestrCRM — учёт клиентов, записей и заказов | CRM для ПМР",
       ogDescription:
         "Понятный сервис для малого бизнеса в Приднестровье: записи, заказы, база клиентов, сотрудники и отчёты за месяц. 2 недели бесплатно.",
     },
@@ -376,7 +376,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   ro: {
     brandName: "DniestrCRM",
     meta: {
-      title: "Evidență clienți, programări și comenzi online — în loc de caiet și Excel | Pridnestrovie",
+      title: "Evidență clienți, programări și comenzi — CRM simplu pentru Pridnestrovie",
       description:
         "Program simplu pentru programări clienți, comenzi, servicii și raport lunar de venituri pentru afaceri mici din Pridnestrovie (Tiraspol, Bender, Rîbnița, Dubăsari, Slobozia, Camenca). Ușor de folosit fără cunoștințe CRM. 14 zile gratuit.",
       keywords: [

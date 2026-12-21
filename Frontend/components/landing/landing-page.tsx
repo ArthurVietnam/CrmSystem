@@ -33,9 +33,16 @@ import { LANDING_COPY } from "@/lib/i18n/landing-copy"
 import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { buildLandingJsonLd } from "@/lib/seo"
+import { SEO_PAGES } from "@/lib/seo-pages"
 
 const featureIcons = [Users2, CalendarCheck2, ClipboardList, Briefcase, UserCog, FileSpreadsheet]
 const nicheIcons = [Scissors, Car, Wrench, Stethoscope, GraduationCap, Hammer]
+const footerSeoLinks = [
+  SEO_PAGES["crm-pmr"],
+  SEO_PAGES["dlya-salona-krasoty"],
+  SEO_PAGES["dlya-avtoservisa"],
+  SEO_PAGES["ro-crm-pridnestrovie"],
+]
 
 export function LandingPage({ locale }: { locale: Locale }) {
   const copy = LANDING_COPY[locale]
@@ -271,15 +278,45 @@ export function LandingPage({ locale }: { locale: Locale }) {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {copy.niches.items.map((niche, idx) => {
               const Icon = nicheIcons[idx] ?? Briefcase
-              return (
-                <div key={niche.title} className="flex gap-4 rounded-2xl border border-border/70 bg-card/50 p-5">
+              const nicheHref =
+                locale === "ru" && idx === 0
+                  ? "/dlya-salona-krasoty"
+                  : locale === "ru" && idx === 1
+                    ? "/dlya-avtoservisa"
+                    : null
+              const inner = (
+                <>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-300">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <div>
-                    <h3 className="font-semibold">{niche.title}</h3>
+                  <div className="min-w-0">
+                    <h3 className={nicheHref ? "font-semibold group-hover:text-emerald-300" : "font-semibold"}>
+                      {niche.title}
+                    </h3>
                     <p className="mt-1 text-sm leading-6 text-muted-foreground">{niche.examples}</p>
+                    {nicheHref && (
+                      <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                        Подробнее
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </p>
+                    )}
                   </div>
+                </>
+              )
+              if (nicheHref) {
+                return (
+                  <Link
+                    key={niche.title}
+                    href={nicheHref}
+                    className="group flex gap-4 rounded-2xl border border-border/70 bg-card/50 p-5 transition-colors hover:border-emerald-500/40"
+                  >
+                    {inner}
+                  </Link>
+                )
+              }
+              return (
+                <div key={niche.title} className="flex gap-4 rounded-2xl border border-border/70 bg-card/50 p-5">
+                  {inner}
                 </div>
               )
             })}
@@ -511,6 +548,23 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-border/60">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 text-xs text-muted-foreground sm:px-6 lg:px-8">
+            <span className="font-medium text-foreground/80">
+              {locale === "ro" ? "Soluții:" : locale === "en" ? "Solutions:" : "Решения:"}
+            </span>
+            {footerSeoLinks.map((seoPage) => (
+              <Link
+                key={seoPage.slug}
+                href={seoPage.path}
+                className="transition-colors hover:text-emerald-400"
+              >
+                {seoPage.navLabel}
+              </Link>
+            ))}
           </div>
         </div>
 
