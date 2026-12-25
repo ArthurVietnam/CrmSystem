@@ -62,6 +62,7 @@ export interface PlansCopy {
   included: string
   planExpiredTitle: (planName: string) => string
   planExpiredNotice: (planName: string) => string
+  lockedActionReason: (isFree: boolean) => string
   limitReachedMessage: (resourceLabel: string, current: number, limit: number, planName: string) => string
   resources: {
     users: string
@@ -92,6 +93,10 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     planExpiredTitle: (planName) => `Тариф «${planName}» истёк`,
     planExpiredNotice: (planName) =>
       `Срок действия тарифа «${planName}» закончился. Данные доступны для просмотра — напишите на gera.gde.dom@list.ru для продления.`,
+    lockedActionReason: (isFree) =>
+      isFree
+        ? "Пробный период завершён — изменения недоступны"
+        : "Срок действия подписки истёк — изменения недоступны",
     limitReachedMessage: (resourceLabel, current, limit, planName) =>
       `Достигнут лимит тарифа «${planName}»: ${resourceLabel} (${current}/${limit}). Для перехода на более высокий тариф напишите на gera.gde.dom@list.ru.`,
     resources: {
@@ -125,6 +130,10 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     planExpiredTitle: (planName) => `Planul «${planName}» a expirat`,
     planExpiredNotice: (planName) =>
       `Perioada planului «${planName}» a expirat. Datele rămân vizibile — scrie la gera.gde.dom@list.ru pentru prelungire.`,
+    lockedActionReason: (isFree) =>
+      isFree
+        ? "Perioada gratuită s-a încheiat — modificările sunt blocate"
+        : "Abonamentul a expirat — modificările sunt blocate",
     limitReachedMessage: (resourceLabel, current, limit, planName) =>
       `Ai atins limita planului «${planName}»: ${resourceLabel} (${current}/${limit}). Pentru upgrade scrie la gera.gde.dom@list.ru.`,
     resources: {
@@ -158,6 +167,10 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     planExpiredTitle: (planName) => `${planName} plan expired`,
     planExpiredNotice: (planName) =>
       `Your ${planName} plan has expired. Your data remains readable — email gera.gde.dom@list.ru to renew.`,
+    lockedActionReason: (isFree) =>
+      isFree
+        ? "Free trial ended — editing is locked"
+        : "Subscription expired — editing is locked",
     limitReachedMessage: (resourceLabel, current, limit, planName) =>
       `${planName} plan limit reached for ${resourceLabel} (${current}/${limit}). Email gera.gde.dom@list.ru to upgrade.`,
     resources: {

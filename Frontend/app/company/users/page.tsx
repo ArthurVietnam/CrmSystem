@@ -25,6 +25,8 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -39,6 +41,8 @@ export default function UsersPage() {
   const [userToDelete, setUserToDelete] = useState<UserReadDto | null>(null)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadUsers()
@@ -134,7 +138,7 @@ export default function UsersPage() {
           <h1 className="text-3xl font-bold text-balance">{app.users.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.users.subtitle}</p>
         </div>
-        <Button onClick={() => { setEditingUser(null); setDialogOpen(true) }}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingUser(null); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           {app.users.addButton}
         </Button>
@@ -189,9 +193,10 @@ export default function UsersPage() {
                       <TableCell>
                         <Select
                           value={String(user.Role)}
-                          onValueChange={(value) => handleRoleChange(user.Id, Number(value))}
+                          disabled={isExpired}
+                          onValueChange={(value) => { if (!isExpired) handleRoleChange(user.Id, Number(value)) }}
                         >
-                          <SelectTrigger className="w-[150px]">
+                          <SelectTrigger className="w-[150px]" title={lockTitle}>
                             <SelectValue>{getRoleBadge(user.Role)}</SelectValue>
                           </SelectTrigger>
                           <SelectContent>
@@ -202,10 +207,10 @@ export default function UsersPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => { setEditingUser(user); setDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingUser(user); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => { setUserToDelete(user); setDeleteDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setUserToDelete(user); setDeleteDialogOpen(true) }}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>

@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -47,6 +49,8 @@ export default function UserOrdersPage() {
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadData()
@@ -159,7 +163,7 @@ export default function UserOrdersPage() {
           <h1 className="text-3xl font-bold text-balance">{app.orders.userTitle}</h1>
           <p className="text-pretty text-muted-foreground">{app.orders.userSubtitle}</p>
         </div>
-        <Button onClick={() => setDialogOpen(true)}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           {app.orders.createButton}
         </Button>
@@ -229,9 +233,10 @@ export default function UserOrdersPage() {
                       <TableCell>
                         <Select
                           value={String(order.Status)}
-                          onValueChange={(value) => handleStatusChange(order.Id, Number(value))}
+                          disabled={isExpired}
+                          onValueChange={(value) => { if (!isExpired) handleStatusChange(order.Id, Number(value)) }}
                         >
-                          <SelectTrigger className="w-[160px]">
+                          <SelectTrigger className="w-[160px]" title={lockTitle}>
                             <SelectValue>{getStatusBadge(order.Status)}</SelectValue>
                           </SelectTrigger>
                           <SelectContent>
@@ -248,7 +253,7 @@ export default function UserOrdersPage() {
                           <Button variant="ghost" size="icon" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => { setOrderToDelete(order); setDeleteDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>

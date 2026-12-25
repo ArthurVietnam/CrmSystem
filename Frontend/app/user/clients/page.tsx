@@ -12,6 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ClientDialog } from "@/components/dialogs/client-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -24,6 +26,8 @@ export default function UserClientsPage() {
   const [editingClient, setEditingClient] = useState<ClientReadDto | undefined>(undefined)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadClients()
@@ -98,7 +102,7 @@ export default function UserClientsPage() {
           <h1 className="text-3xl font-bold text-balance">{app.clients.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.clients.userSubtitle}</p>
         </div>
-        <Button onClick={() => { setEditingClient(undefined); setDialogOpen(true) }}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(undefined); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           {app.clients.addButton}
         </Button>
@@ -153,10 +157,10 @@ export default function UserClientsPage() {
                       <TableCell>{client.Comment || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => { setEditingClient(client); setDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(client)}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(client) }}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

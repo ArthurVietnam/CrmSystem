@@ -22,6 +22,8 @@ import { Search, CalendarIcon, Plus, Pencil } from "lucide-react"
 import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -37,6 +39,8 @@ export default function UserAppointmentsPage() {
   const [editingAppointment, setEditingAppointment] = useState<AppointmentReadDto | undefined>(undefined)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadData()
@@ -140,7 +144,7 @@ export default function UserAppointmentsPage() {
           <h1 className="text-3xl font-bold text-balance">{app.appointments.userTitle}</h1>
           <p className="text-pretty text-muted-foreground">{app.appointments.userSubtitle}</p>
         </div>
-        <Button onClick={() => { setEditingAppointment(undefined); setDialogOpen(true) }}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingAppointment(undefined); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           {app.appointments.createButton}
         </Button>
@@ -213,7 +217,7 @@ export default function UserAppointmentsPage() {
                       <TableCell>{appointment.Comment || "-"}</TableCell>
                       <TableCell>{getStatusBadge(appointment.Status)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => { setEditingAppointment(appointment); setDialogOpen(true) }}>
+                        <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingAppointment(appointment); setDialogOpen(true) }}>
                           <Pencil className="h-4 w-4" />
                         </Button>
                       </TableCell>

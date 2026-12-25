@@ -32,6 +32,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -50,6 +52,8 @@ export default function OrdersPage() {
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadData()
@@ -166,7 +170,7 @@ export default function OrdersPage() {
             {app.orders.companySubtitle}
           </p>
         </div>
-        <Button onClick={() => setDialogOpen(true)}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) setDialogOpen(true) }}>
           <Plus size={16} />
           {app.orders.createButton}
         </Button>
@@ -236,9 +240,10 @@ export default function OrdersPage() {
                       <TableCell>
                         <Select
                           value={String(order.Status)}
-                          onValueChange={(value) => handleStatusChange(order.Id, Number(value))}
+                          disabled={isExpired}
+                          onValueChange={(value) => { if (!isExpired) handleStatusChange(order.Id, Number(value)) }}
                         >
-                          <SelectTrigger className="w-[160px]">
+                          <SelectTrigger className="w-[160px]" title={lockTitle}>
                             <SelectValue>{getStatusBadge(order.Status)}</SelectValue>
                           </SelectTrigger>
                           <SelectContent>
@@ -255,7 +260,7 @@ export default function OrdersPage() {
                           <Button variant="ghost" size="icon-sm" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
                             <Eye size={15} />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" onClick={() => { setOrderToDelete(order); setDeleteDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
                             <Trash size={15} className="text-destructive" />
                           </Button>
                         </div>

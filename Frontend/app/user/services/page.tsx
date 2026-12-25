@@ -12,6 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ServiceDialog } from "@/components/dialogs/service-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -24,6 +26,8 @@ export default function UserServicesPage() {
   const [editingService, setEditingService] = useState<ServiceReadDto | undefined>(undefined)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadServices()
@@ -95,7 +99,7 @@ export default function UserServicesPage() {
           <h1 className="text-3xl font-bold text-balance">{app.services.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.services.userSubtitle}</p>
         </div>
-        <Button onClick={() => { setEditingService(undefined); setDialogOpen(true) }}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(undefined); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           {app.services.addButton}
         </Button>
@@ -146,10 +150,10 @@ export default function UserServicesPage() {
                       <TableCell>{service.Price.toFixed(2)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => { setEditingService(service); setDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(service); setDialogOpen(true) }}>
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(service)}>
+                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(service) }}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

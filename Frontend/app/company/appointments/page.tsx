@@ -32,6 +32,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -49,6 +51,8 @@ export default function AppointmentsPage() {
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadData()
@@ -172,7 +176,7 @@ export default function AppointmentsPage() {
           <h1 className="text-3xl font-bold text-balance">{app.appointments.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.appointments.companySubtitle}</p>
         </div>
-        <Button onClick={() => { setEditingAppointment(null); setDialogOpen(true) }}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingAppointment(null); setDialogOpen(true) }}>
           <Plus className="mr-2 h-4 w-4" />
           {app.appointments.createButton}
         </Button>
@@ -250,9 +254,10 @@ export default function AppointmentsPage() {
                         <TableCell>
                           <Select
                             value={String(appointment.Status)}
-                            onValueChange={(value) => handleStatusChange(appointment.Id, Number(value))}
+                            disabled={isExpired}
+                            onValueChange={(value) => { if (!isExpired) handleStatusChange(appointment.Id, Number(value)) }}
                           >
-                            <SelectTrigger className="w-[160px]">
+                            <SelectTrigger className="w-[160px]" title={lockTitle}>
                               <SelectValue>{getStatusBadge(appointment.Status)}</SelectValue>
                             </SelectTrigger>
                             <SelectContent>
@@ -268,14 +273,18 @@ export default function AppointmentsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => { setEditingAppointment(appointment); setDialogOpen(true) }}
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => { if (isExpired) return; setEditingAppointment(appointment); setDialogOpen(true) }}
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => { setAppointmentToDelete(appointment); setDeleteDialogOpen(true) }}
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => { if (isExpired) return; setAppointmentToDelete(appointment); setDeleteDialogOpen(true) }}
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>

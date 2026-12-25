@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { LogOut } from "@tidiui/icons/react/log-out"
@@ -14,11 +13,11 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiBriefcase, JiggiCalendar } from "@/components/icons/jiggicons"
-import { companyApi } from "@/lib/api/company"
+import { useSubscription } from "@/lib/context/subscription-context"
 import { useAuth } from "@/lib/context/auth-context"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { PLANS_COPY, getPlanKey } from "@/lib/i18n/plans-copy"
-import { Subscribes, type CompanyReadDto } from "@/lib/types/dtos"
+import { Subscribes } from "@/lib/types/dtos"
 
 interface CompanySidebarProps {
   mobileOpen?: boolean
@@ -30,20 +29,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
   const { logout } = useAuth()
   const { app, locale } = useLanguage()
   const plansCopy = PLANS_COPY[locale]
-  const [company, setCompany] = useState<CompanyReadDto | null>(null)
-
-  useEffect(() => {
-    let active = true
-    companyApi
-      .getMyCompany()
-      .then((data) => {
-        if (active) setCompany(data)
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [pathname])
+  const { company } = useSubscription()
 
   const navigation = [
     { name: app.navCompany.dashboard, href: "/company/dashboard", icon: (active: boolean) => <Grid size={18} finish={active ? "duotone" : "outline"} /> },

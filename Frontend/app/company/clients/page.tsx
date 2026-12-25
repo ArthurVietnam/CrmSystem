@@ -25,6 +25,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useSubscription } from "@/lib/context/subscription-context"
+import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 
@@ -39,6 +41,8 @@ export default function ClientsPage() {
   const [clientToDelete, setClientToDelete] = useState<ClientReadDto | null>(null)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const { isExpired, isFree } = useSubscription()
+  const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   useEffect(() => {
     loadClients()
@@ -123,7 +127,7 @@ export default function ClientsPage() {
             {app.clients.companySubtitle}
           </p>
         </div>
-        <Button onClick={() => { setEditingClient(null); setDialogOpen(true) }}>
+        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(null); setDialogOpen(true) }}>
           <Plus size={16} />
           {app.clients.addButton}
         </Button>
@@ -178,10 +182,10 @@ export default function ClientsPage() {
                       <TableCell>{client.Comment || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon-sm" onClick={() => { setEditingClient(client); setDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}>
                             <Pencil size={15} />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" onClick={() => { setClientToDelete(client); setDeleteDialogOpen(true) }}>
+                          <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setClientToDelete(client); setDeleteDialogOpen(true) }}>
                             <Trash size={15} className="text-destructive" />
                           </Button>
                         </div>
