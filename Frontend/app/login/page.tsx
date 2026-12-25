@@ -18,6 +18,7 @@ import { LanguageSwitcher } from "@/components/language-switcher"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/context/auth-context"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { formatActionError } from "@/lib/api/error-message"
 import { trackEvent } from "@/lib/analytics/posthog"
 
 export default function LoginPage() {
@@ -53,7 +54,7 @@ export default function LoginPage() {
       trackEvent("login_failed", { user_type: type, locale })
       toast({
         title: app.auth.loginErrorTitle,
-        description: error instanceof Error && error.message ? error.message : app.auth.loginErrorFallback,
+        description: formatActionError(error, app.auth.loginErrorFallback, locale),
         variant: "destructive",
       })
     } finally {

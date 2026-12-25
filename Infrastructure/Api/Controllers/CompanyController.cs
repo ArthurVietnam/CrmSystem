@@ -1,7 +1,9 @@
 ﻿using Aplication.Attributes.Authorization;
 using Aplication.Services;
+using CrmPridnestrovye.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Shared.Dtos.CompanyDto;
 using Shared.Enums;
 
@@ -111,6 +113,7 @@ public class CompanyController : ControllerBase
     
 
     [AuthorizeNoSub]
+    [EnableRateLimiting(RateLimitingSetup.EmailCodePolicy)]
     [HttpPost("ResendCode")]
     public async Task<IActionResult> ResendCode([FromQuery] Guid companyId)
     {
@@ -127,6 +130,7 @@ public class CompanyController : ControllerBase
     }
     
     [AuthorizeNoSub]
+    [EnableRateLimiting(RateLimitingSetup.EmailCodePolicy)]
     [HttpPost("ConfirmCode")]
     public async Task<IActionResult> ConfirmCode([FromQuery] Guid companyId,[FromQuery] string code)
     {

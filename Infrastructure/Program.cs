@@ -6,6 +6,7 @@ using Aplication.Services;
 using CrmPridnestrovye.Caching;
 using CrmPridnestrovye.Dal.EntityFrameworkCore;
 using CrmPridnestrovye.Dal.Repositories;
+using CrmPridnestrovye.Security;
 using CrmPridnestrovye.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
@@ -90,6 +91,8 @@ builder.Services.AddScoped<VerificationService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IAdminAuditLogService, AdminAuditLogService>();
+builder.Services.AddSingleton<ILoginProtectionService, LoginProtectionService>();
+builder.Services.AddCrmRateLimiting();
 builder.Services.AddScoped<IAdminCompanyService, AdminCompanyService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
@@ -191,6 +194,8 @@ using (var scope = app.Services.CreateScope())
 app.UseRouting();
 
 app.UseCors("Dev");
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/context/auth-context"
 import { CONTACT_EMAIL } from "@/lib/i18n/config"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
+import { formatActionError } from "@/lib/api/error-message"
 import { trackEvent } from "@/lib/analytics/posthog"
 import type { CompanyCreateDto } from "@/lib/types/dtos"
 
@@ -76,7 +77,7 @@ export default function CompanyRegisterPage() {
     } catch (error) {
       toast({
         title: app.common.error,
-        description: error instanceof Error && error.message ? error.message : app.auth.registerErrorFallback,
+        description: formatActionError(error, app.auth.registerErrorFallback, locale),
         variant: "destructive",
       })
     } finally {

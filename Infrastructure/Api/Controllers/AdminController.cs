@@ -1,9 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
 using Aplication.Exceptions;
+using CrmPridnestrovye.Security;
 using CrmPridnestrovye.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.RateLimiting;
 using Shared.Dtos.AdminDto;
 
 namespace CrmPridnestrovye.Api.Controllers;
@@ -37,6 +39,24 @@ public sealed class AdminApiKeyAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
+        var protection = context.HttpContext.RequestServices.GetRequiredService<ILoginProtectionService>();
+        var ip = ClientIpResolver.GetClientIp(context.HttpContext);
+        var lockout = protection.CheckAdminKeyLockout(ip);
+        if (lockout.IsLocked)
+        {
+            context.HttpContext.Response.Headers.RetryAfter = lockout.RetryAfterSeconds.ToString();
+            context.Result = new ObjectResult(new
+            {
+                code = "ACCOUNT_LOCKED",
+                retryAfterSeconds = lockout.RetryAfterSeconds,
+                message = "Too many invalid admin key attempts.",
+            })
+            {
+                StatusCode = StatusCodes.Status429TooManyRequests
+            };
+            return;
+        }
+
         var providedKey = headers["X-Admin-Key"].ToString();
         var expectedBytes = Encoding.UTF8.GetBytes(configuredKey);
         var actualBytes = Encoding.UTF8.GetBytes(providedKey);
@@ -46,10 +66,26 @@ public sealed class AdminApiKeyAttribute : Attribute, IAsyncActionFilter
 
         if (!valid)
         {
+            var nextStatus = protection.RecordAdminKeyFailure(ip);
+            if (nextStatus.IsLocked)
+            {
+                context.HttpContext.Response.Headers.RetryAfter = nextStatus.RetryAfterSeconds.ToString();
+                context.Result = new ObjectResult(new
+                {
+                    code = "ACCOUNT_LOCKED",
+                    retryAfterSeconds = nextStatus.RetryAfterSeconds,
+                    message = "Too many invalid admin key attempts.",
+                })
+                {
+                    StatusCode = StatusCodes.Status429TooManyRequests
+                };
+                return;
+            }
             context.Result = new UnauthorizedObjectResult("Invalid admin key.");
             return;
         }
 
+        protection.ClearAdminKeyFailures(ip);
         await next();
     }
 }
@@ -57,6 +93,7 @@ public sealed class AdminApiKeyAttribute : Attribute, IAsyncActionFilter
 [ApiController]
 [Route("api/admin")]
 [AdminApiKey]
+[EnableRateLimiting(RateLimitingSetup.AdminPolicy)]
 public class AdminController : ControllerBase
 {
     private readonly IAdminCompanyService _adminCompanyService;
