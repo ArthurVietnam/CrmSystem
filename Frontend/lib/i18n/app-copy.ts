@@ -309,7 +309,9 @@ export interface AppCopy {
     statusLabel: string
     statusActive: string
     statusExpired: string
+    planStatusExpired: string
     renewNote: string
+    planRenewNote: string
     renewButton: string
     loadError: string
   }
@@ -639,7 +641,9 @@ export const APP_COPY: Record<Locale, AppCopy> = {
       statusLabel: "Статус",
       statusActive: "Активен",
       statusExpired: "Пробный период завершён",
+      planStatusExpired: "Подписка истекла",
       renewNote: "Чтобы продлить доступ после 2 недель, напишите на gera.gde.dom@list.ru.",
+      planRenewNote: "Чтобы продлить тариф, напишите на gera.gde.dom@list.ru.",
       renewButton: "Продлить по почте",
       loadError: "Не удалось загрузить профиль компании",
     },
@@ -968,7 +972,9 @@ export const APP_COPY: Record<Locale, AppCopy> = {
       statusLabel: "Status",
       statusActive: "Activ",
       statusExpired: "Perioada gratuită s-a încheiat",
+      planStatusExpired: "Abonament expirat",
       renewNote: "Pentru a prelungi accesul după 2 săptămâni, scrie la gera.gde.dom@list.ru.",
+      planRenewNote: "Pentru a prelungi planul, scrie la gera.gde.dom@list.ru.",
       renewButton: "Prelungește pe email",
       loadError: "Nu s-a putut încărca profilul companiei",
     },
@@ -1293,12 +1299,14 @@ export const APP_COPY: Record<Locale, AppCopy> = {
       accessTitle: "Data Safety",
       accessDesc:
         "All clients, services, orders, and appointments stay safely stored for your company. Even after the 2-week trial ends, read access remains available.",
-      subscriptionTitle: "Trial & Access",
+      subscriptionTitle: "Plan & Access",
       expiresOn: "Active Until",
       statusLabel: "Status",
       statusActive: "Active",
       statusExpired: "Trial ended",
+      planStatusExpired: "Subscription expired",
       renewNote: "To extend access after your 2-week trial, write to gera.gde.dom@list.ru.",
+      planRenewNote: "To renew your plan, write to gera.gde.dom@list.ru.",
       renewButton: "Extend via email",
       loadError: "Failed to load company profile",
     },

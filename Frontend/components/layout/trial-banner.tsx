@@ -48,7 +48,9 @@ export function TrialBanner() {
   const isExpired = diffMs <= 0
   const isFree = company.Subscribe === Subscribes.Free
   const planName = plansCopy.plans[getPlanKey(company.Subscribe)].name
-  const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.trial.emailSubject)}`
+  const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    isFree ? app.trial.emailSubject : plansCopy.contactSubject(planName),
+  )}`
 
   if (!isFree && !isExpired) return null
 
@@ -59,7 +61,7 @@ export function TrialBanner() {
           <AlertTriangle size={20} finish="duotone" className="mt-0.5 shrink-0 text-[#b45309]" />
           <div>
             <p className="font-semibold text-[#78350f]">
-              {isFree ? app.trial.expiredTitle : `${planName} — ${app.companyProfile.statusExpired}`}
+              {isFree ? app.trial.expiredTitle : plansCopy.planExpiredTitle(planName)}
             </p>
             <p className="mt-0.5 text-[#92400e]">
               {isFree ? app.trial.expiredText : plansCopy.planExpiredNotice(planName)}

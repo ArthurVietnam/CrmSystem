@@ -50,6 +50,7 @@ export default function CompanyProfilePage() {
   }
 
   const currentPlan = planInfo?.Subscribe ?? profile?.Subscribe ?? Subscribes.Free
+  const isFree = currentPlan === Subscribes.Free
   const planMeta = plansCopy.plans[getPlanKey(currentPlan)]
   const endIso = planInfo?.SubscriptionEnd ?? profile?.SubscriptionEnd
   const isExpired = endIso ? new Date(endIso).getTime() <= Date.now() : false
@@ -144,16 +145,22 @@ export default function CompanyProfilePage() {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">{app.companyProfile.statusLabel}</span>
                 <Badge variant={isExpired ? "destructive" : "default"}>
-                  {isExpired ? app.companyProfile.statusExpired : app.companyProfile.statusActive}
+                  {isExpired
+                    ? isFree
+                      ? app.companyProfile.statusExpired
+                      : app.companyProfile.planStatusExpired
+                    : app.companyProfile.statusActive}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">{app.companyProfile.expiresOn}</span>
-                <span className="text-sm font-medium">
+                <span className="text-sm font-medium tabular-nums">
                   {endIso ? new Date(endIso).toLocaleDateString(intlLocale) : "—"}
                 </span>
               </div>
-              <p className="pt-1 text-xs leading-5 text-muted-foreground">{app.companyProfile.renewNote}</p>
+              <p className="pt-1 text-xs leading-5 text-muted-foreground">
+                {isFree ? app.companyProfile.renewNote : app.companyProfile.planRenewNote}
+              </p>
               <Button variant="outline" className="mt-2 w-full" asChild>
                 <a
                   href={mailHref}

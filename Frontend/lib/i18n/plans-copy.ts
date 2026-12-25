@@ -60,6 +60,7 @@ export interface PlansCopy {
   contactSubject: (planName: string) => string
   excelReports: string
   included: string
+  planExpiredTitle: (planName: string) => string
   planExpiredNotice: (planName: string) => string
   limitReachedMessage: (resourceLabel: string, current: number, limit: number, planName: string) => string
   resources: {
@@ -88,6 +89,7 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     contactSubject: (planName) => `Тариф ${planName} — DniestrCRM`,
     excelReports: "Отчёты в Excel",
     included: "Включено",
+    planExpiredTitle: (planName) => `Тариф «${planName}» истёк`,
     planExpiredNotice: (planName) =>
       `Срок действия тарифа «${planName}» закончился. Данные доступны для просмотра — напишите на gera.gde.dom@list.ru для продления.`,
     limitReachedMessage: (resourceLabel, current, limit, planName) =>
@@ -120,6 +122,7 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     contactSubject: (planName) => `Plan ${planName} — DniestrCRM`,
     excelReports: "Rapoarte Excel",
     included: "Inclus",
+    planExpiredTitle: (planName) => `Planul «${planName}» a expirat`,
     planExpiredNotice: (planName) =>
       `Perioada planului «${planName}» a expirat. Datele rămân vizibile — scrie la gera.gde.dom@list.ru pentru prelungire.`,
     limitReachedMessage: (resourceLabel, current, limit, planName) =>
@@ -152,6 +155,7 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     contactSubject: (planName) => `${planName} plan — DniestrCRM`,
     excelReports: "Excel reports",
     included: "Included",
+    planExpiredTitle: (planName) => `${planName} plan expired`,
     planExpiredNotice: (planName) =>
       `Your ${planName} plan has expired. Your data remains readable — email gera.gde.dom@list.ru to renew.`,
     limitReachedMessage: (resourceLabel, current, limit, planName) =>
