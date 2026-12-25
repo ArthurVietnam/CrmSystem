@@ -58,7 +58,7 @@
     .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; }
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
     .toolbar input { flex: 1; min-width: 220px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab.active { background: var(--emerald-bg); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
@@ -75,6 +75,7 @@
       border-radius: 999px; font-size: 11px; font-weight: 700;
       background: var(--amber); color: #09090b;
     }
+    .tab-badge-rose { background: var(--rose); color: #fff; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 12px; }
     .notice {
@@ -115,12 +116,14 @@
         <div class="card"><div class="stat-label">На проверке</div><div class="stat-value" id="stat-pending" style="color:#fbbf24">0</div></div>
         <div class="card"><div class="stat-label">Активных</div><div class="stat-value" id="stat-active" style="color:#34d399">0</div></div>
         <div class="card"><div class="stat-label">Истёкших</div><div class="stat-value" id="stat-expired" style="color:#fb7185">0</div></div>
+        <div class="card"><div class="stat-label">Заблокированных</div><div class="stat-value" id="stat-blocked" style="color:#f43f5e">0</div></div>
         <div class="card"><div class="stat-label">Всего клиентов (счётчик)</div><div class="stat-value" id="stat-clients">0</div></div>
       </div>
 
       <div class="tabs">
         <button id="tab-tickets" class="tab active">Тикеты проверки<span id="tickets-badge" class="tab-badge hidden">0</span></button>
         <button id="tab-companies" class="tab">Компании</button>
+        <button id="tab-blocked" class="tab">Заблокированные<span id="blocked-badge" class="tab-badge tab-badge-rose hidden">0</span></button>
         <button id="tab-audit" class="tab">Журнал действий</button>
       </div>
 
@@ -159,6 +162,7 @@
             <option value="all">Все статусы</option>
             <option value="active">Активные</option>
             <option value="expired">Истёкшие</option>
+            <option value="blocked">Заблокированные</option>
           </select>
         </div>
         <div class="table-wrap">
@@ -179,6 +183,29 @@
           </table>
         </div>
         <p class="muted" style="margin:12px 0 0">К = клиенты, С = сотрудники, З = заказы, Зап = записи. Имена и телефоны клиентов здесь недоступны.</p>
+      </div>
+
+      <div id="blocked-section" class="card hidden">
+        <div class="toolbar">
+          <input id="blocked-search-input" type="search" placeholder="Поиск среди заблокированных компаний..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Компания</th>
+                <th>Город / локация</th>
+                <th>Email</th>
+                <th>Тариф / до</th>
+                <th>Причина / дата</th>
+                <th>Счётчики (К / С / З / Зап)</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="blocked-body"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin:12px 0 0">Заблокированные компании и их сотрудники не могут войти в аккаунт и обновить сессию. Блокировка обратима — данные сохраняются до явного удаления.</p>
       </div>
 
       <div id="audit-section" class="card hidden">
@@ -255,20 +282,42 @@
       }
     }
 
+    function planName(subscribe) {
+      return ["Free", "Basic", "Pro"][subscribe] || "Free"
+    }
+
+    function companyStatusBadge(c) {
+      if (c.IsBlocked) return '<span class="pill pill-exp">Заблокирована</span>'
+      if (c.IsActive) return '<span class="pill pill-ok">Активен</span>'
+      return '<span class="pill pill-warn">Истёк</span>'
+    }
+
     function renderCompanies() {
       const q = $("search-input").value.trim().toLowerCase()
       const filter = $("status-filter").value
 
-      const activeCount = state.companies.filter((c) => c.IsActive).length
+      const blockedCount = state.companies.filter((c) => c.IsBlocked).length
+      const activeCount = state.companies.filter((c) => !c.IsBlocked && c.IsActive).length
+      const expiredCount = state.companies.filter((c) => !c.IsBlocked && !c.IsActive).length
       const clientsTotal = state.companies.reduce((sum, c) => sum + (c.ClientsCount || 0), 0)
       $("stat-total").textContent = state.companies.length
       $("stat-active").textContent = activeCount
-      $("stat-expired").textContent = state.companies.length - activeCount
+      $("stat-expired").textContent = expiredCount
+      $("stat-blocked").textContent = blockedCount
       $("stat-clients").textContent = clientsTotal
 
+      const blockedBadge = $("blocked-badge")
+      if (blockedCount > 0) {
+        blockedBadge.textContent = blockedCount
+        blockedBadge.classList.remove("hidden")
+      } else {
+        blockedBadge.classList.add("hidden")
+      }
+
       const rows = state.companies.filter((c) => {
-        if (filter === "active" && !c.IsActive) return false
-        if (filter === "expired" && c.IsActive) return false
+        if (filter === "active" && (c.IsBlocked || !c.IsActive)) return false
+        if (filter === "expired" && (c.IsBlocked || c.IsActive)) return false
+        if (filter === "blocked" && !c.IsBlocked) return false
         if (!q) return true
         return (
           (c.Name || "").toLowerCase().includes(q) ||
@@ -294,20 +343,82 @@
               <option value="2" ${c.Subscribe === 2 ? "selected" : ""}>Pro</option>
             </select>
           </td>
-          <td><span class="pill ${c.IsActive ? "pill-ok" : "pill-exp"}">${c.IsActive ? "Активен" : "Истёк"}</span></td>
+          <td>${companyStatusBadge(c)}</td>
           <td>${fmtDate(c.SubscriptionEnd)}</td>
           <td>${c.ClientsCount} / ${c.UsersCount} / ${c.OrdersCount} / ${c.AppointmentsCount}</td>
           <td>
             <div class="actions">
               <button class="btn-sm btn-primary" onclick="extendCompany('${esc(c.Id)}', 14)">+14д</button>
               <button class="btn-sm" onclick="extendCompany('${esc(c.Id)}', 30)">+30д</button>
-              <button class="btn-sm" onclick="extendCustom('${esc(c.Id)}', '${esc(c.Name)}')">+N</button>
-              <button class="btn-sm btn-warn" onclick="restrictCompany('${esc(c.Id)}', '${esc(c.Name)}')">Ограничить</button>
-              <button class="btn-sm btn-danger" onclick="deleteCompany('${esc(c.Id)}', '${esc(c.Name)}')">Удалить</button>
+              <button class="btn-sm" onclick="extendCustomById('${esc(c.Id)}')">+N</button>
+              ${c.IsBlocked
+                ? `<button class="btn-sm btn-primary" onclick="unblockCompanyById('${esc(c.Id)}')">Разблокировать</button>`
+                : `<button class="btn-sm btn-warn" onclick="restrictCompanyById('${esc(c.Id)}')">Ограничить</button>
+                   <button class="btn-sm btn-danger" onclick="blockCompanyById('${esc(c.Id)}')">Заблокировать</button>`}
+              <button class="btn-sm btn-danger" onclick="deleteCompanyById('${esc(c.Id)}')">Удалить</button>
             </div>
           </td>
         </tr>
       `).join("")
+    }
+
+    function getBlockMeta(companyId) {
+      const ticket = state.tickets.find((t) => t.CompanyId === companyId && t.Status === "rejected")
+      if (ticket) {
+        return {
+          reason: ticket.Note || "Тикет проверки отклонён",
+          date: ticket.ReviewedAtUtc || ticket.CreatedAtUtc,
+        }
+      }
+      const audit = state.audit.find((a) => a.TargetCompanyId === companyId && a.Action === "company.blocked")
+      if (audit) {
+        const match = (audit.Details || "").match(/Reason:\s*(.*)$/)
+        return {
+          reason: match && match[1] ? match[1] : audit.Details,
+          date: audit.TimestampUtc,
+        }
+      }
+      return { reason: "—", date: null }
+    }
+
+    function renderBlocked() {
+      const q = $("blocked-search-input").value.trim().toLowerCase()
+      const rows = state.companies.filter((c) => {
+        if (!c.IsBlocked) return false
+        if (!q) return true
+        const meta = getBlockMeta(c.Id)
+        return (
+          (c.Name || "").toLowerCase().includes(q) ||
+          (c.Location || "").toLowerCase().includes(q) ||
+          (c.Email || "").toLowerCase().includes(q) ||
+          (meta.reason || "").toLowerCase().includes(q)
+        )
+      })
+
+      if (!rows.length) {
+        $("blocked-body").innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Заблокированных компаний нет</td></tr>'
+        return
+      }
+
+      $("blocked-body").innerHTML = rows.map((c) => {
+        const meta = getBlockMeta(c.Id)
+        return `
+        <tr>
+          <td><strong>${esc(c.Name)}</strong><div class="muted">${esc(String(c.Id).slice(0, 8))}</div></td>
+          <td>${esc(c.Location || "—")}</td>
+          <td>${esc(c.Email)}</td>
+          <td>${esc(planName(c.Subscribe))}<div class="muted">до ${fmtDate(c.SubscriptionEnd)}</div></td>
+          <td>${esc(meta.reason)}<div class="muted">${meta.date ? fmtDateTime(meta.date) : "—"}</div></td>
+          <td>${c.ClientsCount} / ${c.UsersCount} / ${c.OrdersCount} / ${c.AppointmentsCount}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-sm btn-primary" onclick="unblockCompanyById('${esc(c.Id)}')">Разблокировать</button>
+              <button class="btn-sm btn-danger" onclick="deleteCompanyById('${esc(c.Id)}')">Удалить</button>
+            </div>
+          </td>
+        </tr>
+      `
+      }).join("")
     }
 
     function renderAudit() {
@@ -395,6 +506,7 @@
       state.audit = Array.isArray(audit) ? audit : []
       renderTickets()
       renderCompanies()
+      renderBlocked()
       renderAudit()
     }
 
@@ -406,7 +518,11 @@
           method: "POST",
           body: JSON.stringify(body),
         })
-        const labels = { approved: "одобрен", rejected: "отклонён", pending: "возвращён на проверку" }
+        const labels = {
+          approved: "одобрен (компания разблокирована при наличии блокировки)",
+          rejected: "отклонён и компания заблокирована",
+          pending: "возвращён на проверку",
+        }
         flash(`Тикет ${labels[status] || status}`)
         await loadAll()
       } catch (e) {
@@ -417,7 +533,7 @@
     window.rejectTicketById = async (id) => {
       const t = state.tickets.find((x) => x.Id === id)
       if (!t) return
-      const reason = prompt(`Причина отклонения "${t.CompanyName}" (необязательно):`, t.Note || "")
+      const reason = prompt(`Отклонить тикет и ЗАБЛОКИРОВАТЬ аккаунт "${t.CompanyName}"?\nВсе активные сессии будут сброшены. Причина (необязательно):`, t.Note || "")
       if (reason === null) return
       await window.updateTicket(id, "rejected", reason)
     }
@@ -482,6 +598,54 @@
       await window.extendCompany(id, days)
     }
 
+    window.extendCustomById = async (id) => {
+      const c = state.companies.find((x) => x.Id === id)
+      if (!c) return
+      await window.extendCustom(c.Id, c.Name)
+    }
+
+    window.restrictCompanyById = async (id) => {
+      const c = state.companies.find((x) => x.Id === id)
+      if (!c) return
+      await window.restrictCompany(c.Id, c.Name)
+    }
+
+    window.blockCompanyById = async (id) => {
+      const c = state.companies.find((x) => x.Id === id)
+      if (!c) return
+      const reason = prompt(`Заблокировать компанию "${c.Name}"?\nВход и обновление токенов будут запрещены, все активные сессии сбросятся. Причина (необязательно):`, "")
+      if (reason === null) return
+      try {
+        await api(`/api/companies/${encodeURIComponent(id)}/block`, {
+          method: "POST",
+          body: JSON.stringify({ reason }),
+        })
+        flash(`Компания "${c.Name}" заблокирована`)
+        await loadAll()
+      } catch (e) {
+        flash(e.message, true)
+      }
+    }
+
+    window.unblockCompanyById = async (id) => {
+      const c = state.companies.find((x) => x.Id === id)
+      if (!c) return
+      if (!confirm(`Разблокировать компанию "${c.Name}"?`)) return
+      try {
+        await api(`/api/companies/${encodeURIComponent(id)}/unblock`, { method: "POST" })
+        flash(`Компания "${c.Name}" разблокирована`)
+        await loadAll()
+      } catch (e) {
+        flash(e.message, true)
+      }
+    }
+
+    window.deleteCompanyById = async (id) => {
+      const c = state.companies.find((x) => x.Id === id)
+      if (!c) return
+      await window.deleteCompany(c.Id, c.Name)
+    }
+
     window.restrictCompany = async (id, name) => {
       if (!confirm(`Ограничить доступ компании "${name}"? (Режим просмотра сохранится)`)) return
       try {
@@ -531,15 +695,17 @@
     $("status-filter").addEventListener("change", renderCompanies)
     $("ticket-search-input").addEventListener("input", renderTickets)
     $("ticket-status-filter").addEventListener("change", renderTickets)
+    $("blocked-search-input").addEventListener("input", renderBlocked)
 
     function switchTab(active) {
-      for (const name of ["tickets", "companies", "audit"]) {
+      for (const name of ["tickets", "companies", "blocked", "audit"]) {
         $(`tab-${name}`).classList.toggle("active", name === active)
         $(`${name}-section`).classList.toggle("hidden", name !== active)
       }
     }
     $("tab-tickets").addEventListener("click", () => switchTab("tickets"))
     $("tab-companies").addEventListener("click", () => switchTab("companies"))
+    $("tab-blocked").addEventListener("click", () => switchTab("blocked"))
     $("tab-audit").addEventListener("click", () => switchTab("audit"))
 
     ;(async () => {

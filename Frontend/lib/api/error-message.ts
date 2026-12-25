@@ -73,5 +73,11 @@ export function formatActionError(error: unknown, fallback: string, locale: Loca
     return "Неверный email или пароль."
   }
 
+  if (parsed?.code === "COMPANY_BLOCKED") {
+    if (locale === "ro") return "Contul companiei este blocat. Scrie la gera.gde.dom@list.ru."
+    if (locale === "en") return "This company account is blocked. Contact gera.gde.dom@list.ru."
+    return "Аккаунт компании заблокирован. Обратитесь на gera.gde.dom@list.ru."
+  }
+
   return fallback
 }

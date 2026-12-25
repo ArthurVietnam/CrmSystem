@@ -99,22 +99,28 @@ public class UserService
     {
         var user = await _repository.GetByEmailAsync(email)
                    ?? throw new NotFoundException("User not found");
-        
-        if (!await _companyRepository.IsSubscriptionActiveAsync(user.CompanyId))
-            throw new Exception("Out of subscribe");
-        
-        if (PasswordHasher.Verify(password, user.Password, out var needsRehash))
-        {
-            if (needsRehash)
-            {
-                user.Password = PasswordHasher.Hash(password);
-                await _repository.UpdateAsync(user);
-            }
 
-            return _mapper.Map<UserReadDto>(user);
+        if (!PasswordHasher.Verify(password, user.Password, out var needsRehash))
+        {
+            throw new UnauthorizedAccessException("Password is not correct");
         }
-        
-        throw new UnauthorizedAccessException("Password is not correct");
+
+        var company = await _companyRepository.GetByIdAsync(user.CompanyId)
+                      ?? throw new NotFoundException("Company not found");
+
+        if (company.IsBlocked)
+            throw new CompanyBlockedException();
+
+        if (company.SubscriptionEnd <= DateTime.UtcNow)
+            throw new Exception("Out of subscribe");
+
+        if (needsRehash)
+        {
+            user.Password = PasswordHasher.Hash(password);
+            await _repository.UpdateAsync(user);
+        }
+
+        return _mapper.Map<UserReadDto>(user);
     }
 
     public async Task<Guid> GetCompanyIdByEmail(string email)

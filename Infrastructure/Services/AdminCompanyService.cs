@@ -12,6 +12,8 @@ public interface IAdminCompanyService
     Task<AdminCompanySummaryDto> ExtendByDaysAsync(Guid companyId, int days, string actor);
     Task<AdminCompanySummaryDto> SetPlanAsync(Guid companyId, Shared.Enums.Subscribes subscribe, string actor);
     Task<AdminCompanySummaryDto> RestrictAccessAsync(Guid companyId, string actor);
+    Task<AdminCompanySummaryDto> BlockCompanyAsync(Guid companyId, string actor, string? reason = null);
+    Task<AdminCompanySummaryDto> UnblockCompanyAsync(Guid companyId, string actor);
     Task DeleteCompanyCascadeAsync(Guid companyId, string actor);
 }
 
@@ -42,6 +44,7 @@ public class AdminCompanyService : IAdminCompanyService
                 Subscribe = c.Subscribe,
                 SubscriptionEnd = c.SubscriptionEnd,
                 IsActive = c.SubscriptionEnd > now,
+                IsBlocked = c.IsBlocked,
                 ClientsCount = c.Clients.Count,
                 UsersCount = c.Users.Count,
                 OrdersCount = c.Orders.Count,
@@ -109,6 +112,59 @@ public class AdminCompanyService : IAdminCompanyService
             company.Name,
             company.Email,
             $"Access restricted (was {previousEnd:yyyy-MM-dd})");
+
+        return await BuildSummaryAsync(company.Id);
+    }
+
+    public async Task<AdminCompanySummaryDto> BlockCompanyAsync(Guid companyId, string actor, string? reason = null)
+    {
+        var company = await _dbContext.Set<Company>().FirstOrDefaultAsync(c => c.Id == companyId)
+                      ?? throw new NotFoundException("Company not found");
+
+        company.Block();
+
+        var userIds = await _dbContext.Set<User>()
+            .Where(u => u.CompanyId == companyId)
+            .Select(u => u.Id)
+            .ToListAsync();
+
+        var tokenOwnerIds = new List<Guid>(userIds) { companyId };
+        await _dbContext.Set<RefreshToken>()
+            .Where(rt => tokenOwnerIds.Contains(rt.UserId))
+            .ExecuteDeleteAsync();
+
+        await _dbContext.SaveChangesAsync();
+
+        var reasonText = string.IsNullOrWhiteSpace(reason) ? "No reason provided" : reason.Trim();
+        await _auditLog.WriteAsync(
+            "company.blocked",
+            actor,
+            company.Id,
+            company.Name,
+            company.Email,
+            $"Company blocked; revoked refresh tokens for {tokenOwnerIds.Count} account(s). Reason: {reasonText}");
+
+        return await BuildSummaryAsync(company.Id);
+    }
+
+    public async Task<AdminCompanySummaryDto> UnblockCompanyAsync(Guid companyId, string actor)
+    {
+        var company = await _dbContext.Set<Company>().FirstOrDefaultAsync(c => c.Id == companyId)
+                      ?? throw new NotFoundException("Company not found");
+
+        if (company.IsBlocked)
+        {
+            company.Unblock();
+            await _dbContext.SaveChangesAsync();
+
+            await _auditLog.WriteAsync(
+                "company.unblocked",
+                actor,
+                company.Id,
+                company.Name,
+                company.Email,
+                "Company unblocked");
+        }
 
         return await BuildSummaryAsync(company.Id);
     }
@@ -211,6 +267,7 @@ public class AdminCompanyService : IAdminCompanyService
                 Subscribe = c.Subscribe,
                 SubscriptionEnd = c.SubscriptionEnd,
                 IsActive = c.SubscriptionEnd > now,
+                IsBlocked = c.IsBlocked,
                 ClientsCount = c.Clients.Count,
                 UsersCount = c.Users.Count,
                 OrdersCount = c.Orders.Count,

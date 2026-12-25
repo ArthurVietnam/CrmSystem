@@ -272,6 +272,30 @@ const server = http.createServer(async (req, res) => {
       return json(res, result.status, result.data ?? {})
     }
 
+    const blockMatch = pathname.match(/^\/api\/companies\/([0-9a-fA-F-]+)\/block$/)
+    if (req.method === "POST" && blockMatch) {
+      const body = await readBody(req).catch(() => ({}))
+      const reason = typeof body.reason === "string" ? body.reason.slice(0, 500) : undefined
+      const result = await callBackend(
+        "POST",
+        `/api/admin/companies/${blockMatch[1]}/block`,
+        reason ? { Reason: reason } : {},
+        session.actor,
+      )
+      return json(res, result.status, result.data ?? {})
+    }
+
+    const unblockMatch = pathname.match(/^\/api\/companies\/([0-9a-fA-F-]+)\/unblock$/)
+    if (req.method === "POST" && unblockMatch) {
+      const result = await callBackend(
+        "POST",
+        `/api/admin/companies/${unblockMatch[1]}/unblock`,
+        undefined,
+        session.actor,
+      )
+      return json(res, result.status, result.data ?? {})
+    }
+
     const deleteMatch = pathname.match(/^\/api\/companies\/([0-9a-fA-F-]+)$/)
     if (req.method === "DELETE" && deleteMatch) {
       const result = await callBackend("DELETE", `/api/admin/companies/${deleteMatch[1]}`, undefined, session.actor)

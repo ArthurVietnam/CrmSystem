@@ -145,6 +145,11 @@ public class CompanyService
 
         if (PasswordHasher.Verify(password, company.Password, out var needsRehash))
         {
+            if (company.IsBlocked)
+            {
+                throw new CompanyBlockedException();
+            }
+
             if (needsRehash)
             {
                 company.UpdatePasswordHash(PasswordHasher.Hash(password));

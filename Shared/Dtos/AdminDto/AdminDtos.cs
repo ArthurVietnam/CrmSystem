@@ -11,6 +11,7 @@ public class AdminCompanySummaryDto
     public Subscribes Subscribe { get; init; }
     public DateTime SubscriptionEnd { get; init; }
     public bool IsActive { get; init; }
+    public bool IsBlocked { get; init; }
     public int ClientsCount { get; init; }
     public int UsersCount { get; init; }
     public int OrdersCount { get; init; }
@@ -25,6 +26,11 @@ public class AdminExtendRequestDto
 public class AdminSetPlanRequestDto
 {
     public Subscribes Subscribe { get; set; }
+}
+
+public class AdminBlockRequestDto
+{
+    public string? Reason { get; set; }
 }
 
 public class AdminAuditEntryDto

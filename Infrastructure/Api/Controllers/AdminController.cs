@@ -188,6 +188,44 @@ public class AdminController : ControllerBase
         }
     }
 
+    [HttpPost("companies/{id:guid}/block")]
+    public async Task<IActionResult> BlockCompany([FromRoute] Guid id, [FromBody] AdminBlockRequestDto? request = null)
+    {
+        try
+        {
+            var updated = await _adminCompanyService.BlockCompanyAsync(id, GetActor(), request?.Reason);
+            return Ok(updated);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin block failed for company {CompanyId}", id);
+            return StatusCode(500, "Failed to block company.");
+        }
+    }
+
+    [HttpPost("companies/{id:guid}/unblock")]
+    public async Task<IActionResult> UnblockCompany([FromRoute] Guid id)
+    {
+        try
+        {
+            var updated = await _adminCompanyService.UnblockCompanyAsync(id, GetActor());
+            return Ok(updated);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin unblock failed for company {CompanyId}", id);
+            return StatusCode(500, "Failed to unblock company.");
+        }
+    }
+
     [HttpDelete("companies/{id:guid}")]
     public async Task<IActionResult> DeleteCompany([FromRoute] Guid id)
     {
@@ -219,7 +257,32 @@ public class AdminController : ControllerBase
     {
         try
         {
-            var updated = await _tickets.UpdateStatusAsync(id, request.Status, request.Note, GetActor());
+            var actor = GetActor();
+            var updated = await _tickets.UpdateStatusAsync(id, request.Status, request.Note, actor);
+
+            if (string.Equals(updated.Status, "rejected", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    await _adminCompanyService.BlockCompanyAsync(updated.CompanyId, actor, updated.Note);
+                }
+                catch (NotFoundException)
+                {
+                    _logger.LogWarning("Ticket {TicketId} rejected but company {CompanyId} was not found", id, updated.CompanyId);
+                }
+            }
+            else if (string.Equals(updated.Status, "approved", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    await _adminCompanyService.UnblockCompanyAsync(updated.CompanyId, actor);
+                }
+                catch (NotFoundException)
+                {
+                    _logger.LogWarning("Ticket {TicketId} approved but company {CompanyId} was not found", id, updated.CompanyId);
+                }
+            }
+
             return Ok(updated);
         }
         catch (ArgumentException ex)

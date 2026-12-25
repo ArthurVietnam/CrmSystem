@@ -51,6 +51,12 @@ public class AuthController : ControllerBase
         });
     }
 
+    private IActionResult BuildCompanyBlockedResult(CompanyBlockedException? ex = null)
+    {
+        var payload = (ex ?? new CompanyBlockedException()).ToPayload();
+        return StatusCode(StatusCodes.Status403Forbidden, payload);
+    }
+
     [EnableRateLimiting(RateLimitingSetup.AuthLoginPolicy)]
     [HttpPost("LoginByCompany")]
     public async Task<IActionResult> LoginByCompany([FromBody] AuthRequest request)
@@ -71,6 +77,11 @@ public class AuthController : ControllerBase
             var refreshToken = await _jwtService.GenerateRefreshToken(company.Id);
 
             return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
+        }
+        catch (CompanyBlockedException ex)
+        {
+            _loginProtection.ClearLoginFailures(ip, request.Email);
+            return BuildCompanyBlockedResult(ex);
         }
         catch (Exception ex) when (ex is NotFoundException or UnauthorizedAccessException)
         {
@@ -109,6 +120,11 @@ public class AuthController : ControllerBase
             var refreshToken = await _jwtService.GenerateRefreshToken(user.Id);
 
             return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
+        }
+        catch (CompanyBlockedException ex)
+        {
+            _loginProtection.ClearLoginFailures(ip, request.Email);
+            return BuildCompanyBlockedResult(ex);
         }
         catch (Exception ex) when (ex is NotFoundException or UnauthorizedAccessException)
         {
@@ -168,7 +184,12 @@ public class AuthController : ControllerBase
             if (refreshToken == null || refreshToken.ExpiryDate < DateTime.UtcNow)
                 return Unauthorized("Invalid or expired refresh token");
 
-            var company = await _companyService.GetByIdAsync(refreshToken.UserId);
+            var company = await _companyRepository.GetByIdAsync(refreshToken.UserId);
+            if (company == null)
+                return Unauthorized("Company not found");
+            if (company.IsBlocked)
+                return BuildCompanyBlockedResult();
+
             var newAccess = _jwtService.GenerateAccessToken(refreshToken.UserId, company.Email, "Company", refreshToken.UserId, company.SubscriptionEnd);
 
             return Ok(new { AccessToken = newAccess });
@@ -192,7 +213,11 @@ public class AuthController : ControllerBase
 
             var user = await _userService.GetByIdAsync(refreshToken.UserId);
             var companyId = await _userService.GetCompanyIdByEmail(user.Email);
-            var company = await _companyService.GetByIdAsync(companyId);
+            var company = await _companyRepository.GetByIdAsync(companyId);
+            if (company == null)
+                return Unauthorized("Company not found");
+            if (company.IsBlocked)
+                return BuildCompanyBlockedResult();
 
             var newAccess = _jwtService.GenerateAccessToken(user.Id, user.Email, user.Role.ToString(), companyId, company.SubscriptionEnd);
 

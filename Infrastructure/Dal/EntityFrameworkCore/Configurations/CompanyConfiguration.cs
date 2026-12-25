@@ -28,5 +28,9 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(x => x.Password)
             .HasMaxLength(128)
             .IsRequired();
+
+        builder.Property(x => x.IsBlocked)
+            .HasDefaultValue(false)
+            .IsRequired();
     }
 }
