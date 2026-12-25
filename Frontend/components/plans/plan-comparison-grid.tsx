@@ -45,42 +45,42 @@ export function PlanComparisonGrid({ currentPlan, localeOverride, compact = fals
           <div
             key={plan.key}
             className={cn(
-              "surface-card hover-lift flex flex-col rounded-2xl border bg-card p-6",
+              "paper-stack hover-lift flex flex-col rounded-2xl border bg-white p-6",
               isCurrent
-                ? "border-emerald-500/70 bg-emerald-500/[0.04]"
+                ? "border-[var(--brand)] ring-1 ring-[var(--brand)]/20"
                 : isPopular
-                  ? "border-emerald-500/35"
-                  : "border-border/80",
+                  ? "border-[var(--brand-soft-border)]"
+                  : "border-[var(--rule)]",
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-xl font-semibold tracking-tight">{meta.name}</h3>
-                <p className="mt-1 text-sm leading-5 text-muted-foreground">{meta.tagline}</p>
+                <h3 className="font-display text-xl font-semibold tracking-tight text-[var(--ink)]">{meta.name}</h3>
+                <p className="mt-1 text-sm leading-5 text-[var(--ink-muted)]">{meta.tagline}</p>
               </div>
               {isCurrent ? (
-                <Badge className="shrink-0 bg-primary text-primary-foreground">{copy.currentPlanBadge}</Badge>
+                <Badge className="shrink-0 bg-[var(--brand)] text-white">{copy.currentPlanBadge}</Badge>
               ) : meta.badge ? (
-                <Badge variant="outline" className="shrink-0 border-emerald-500/35 text-emerald-300">
+                <Badge variant="outline" className="shrink-0 border-[var(--brand-soft-border)] bg-[var(--brand-soft)] text-[var(--brand)]">
                   {meta.badge}
                 </Badge>
               ) : null}
             </div>
 
-            <div className="mt-5 border-y border-border/70 py-4">
-              <p className="text-base font-semibold text-emerald-300">
+            <div className="mt-5 border-y border-[var(--rule)] py-4">
+              <p className="text-base font-semibold text-[var(--brand)]">
                 {isFree ? copy.priceFreeTrial : copy.priceByEmail}
               </p>
             </div>
 
-            <ul className="mt-5 flex-1 space-y-2.5 text-sm">
+            <ul className="mt-5 flex-1 divide-y divide-[var(--rule)]/70 text-sm">
               {rows.map((row) => (
-                <li key={row.label} className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-muted-foreground">
-                    <Check size={16} className="shrink-0 text-emerald-400" />
+                <li key={row.label} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <span className="flex items-center gap-2 text-[var(--ink-secondary)]">
+                    <Check size={15} className="shrink-0 text-[var(--brand)]" />
                     {row.label}
                   </span>
-                  <span className="font-medium tabular-nums text-foreground">{row.value}</span>
+                  <span className="font-semibold tabular-nums text-[var(--ink)]">{row.value}</span>
                 </li>
               ))}
             </ul>
@@ -96,7 +96,7 @@ export function PlanComparisonGrid({ currentPlan, localeOverride, compact = fals
               ) : (
                 <Button
                   className="w-full"
-                  variant={isFree ? "outline" : "default"}
+                  variant={isPopular || plan.id === Subscribes.Pro ? "default" : "outline"}
                   asChild
                 >
                   <a href={mailHref}>

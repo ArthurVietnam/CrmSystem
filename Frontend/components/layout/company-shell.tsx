@@ -27,17 +27,17 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading || !isAuthenticated || userType !== "company") {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="text-sm text-muted-foreground">{app.common.loading}</div>
+      <div className="flex h-screen items-center justify-center bg-[var(--surface-band)]">
+        <div className="text-sm text-[var(--ink-muted)]">{app.common.loading}</div>
       </div>
     )
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden bg-[var(--surface-band)]">
       <CompanySidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--rule)] bg-white/90 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2.5 lg:hidden">
             <Button
               variant="ghost"
@@ -49,7 +49,9 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
             </Button>
             <Link href="/" className="flex items-center gap-2" aria-label={app.common.brandName}>
               <BrandMark size="sm" />
-              <span className="text-sm font-semibold tracking-tight">{app.common.brandName}</span>
+              <span className="font-display text-sm font-semibold tracking-tight text-[var(--ink)]">
+                {app.common.brandName}
+              </span>
             </Link>
           </div>
           <div className="hidden lg:block" />

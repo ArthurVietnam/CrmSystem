@@ -28,18 +28,18 @@ export function CookieBanner() {
       role="dialog"
       aria-live="polite"
       aria-label={copy.title}
-      className="enter-rise surface-elevated fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-2xl border border-border/90 bg-card/95 p-4 backdrop-blur-md sm:p-5"
+      className="enter-rise ledger-shadow fixed inset-x-4 bottom-4 z-50 mx-auto max-w-2xl rounded-2xl border border-[var(--rule-strong)] bg-white/95 p-4 backdrop-blur-md sm:p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] text-[var(--brand)]">
             <Shield size={18} finish="duotone" />
           </span>
-          <div className="text-xs leading-5 text-muted-foreground sm:text-sm">
-            <p className="font-semibold text-foreground">{copy.title}</p>
+          <div className="text-xs leading-5 text-[var(--ink-secondary)] sm:text-sm">
+            <p className="font-semibold text-[var(--ink)]">{copy.title}</p>
             <p className="mt-1">
               {copy.description}{" "}
-              <Link href="/privacy" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+              <Link href="/privacy" className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]">
                 {copy.privacyLink}
               </Link>
               .

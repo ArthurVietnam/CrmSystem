@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input"
 import { clientsApi } from "@/lib/api/clients"
 import type { ClientReadDto, ClientCreateDto, ClientUpdateDto } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
-import { Plus, Search, Pencil, Trash2 } from "lucide-react"
+import { Plus } from "@tidiui/icons/react/plus"
+import { Search } from "@tidiui/icons/react/search"
+import { Pencil } from "@tidiui/icons/react/pencil"
+import { Trash } from "@tidiui/icons/react/trash"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ClientDialog } from "@/components/dialogs/client-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -110,14 +113,18 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="enter-rise space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">{app.clients.title}</h1>
-          <p className="text-pretty text-muted-foreground">{app.clients.companySubtitle}</p>
+          <h1 className="font-display text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+            {app.clients.title}
+          </h1>
+          <p className="mt-1 text-pretty text-sm text-[var(--ink-secondary)] sm:text-base">
+            {app.clients.companySubtitle}
+          </p>
         </div>
         <Button onClick={() => { setEditingClient(null); setDialogOpen(true) }}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus size={16} />
           {app.clients.addButton}
         </Button>
       </div>
@@ -130,7 +137,7 @@ export default function ClientsPage() {
         <CardContent>
           <div className="mb-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
               <Input
                 placeholder={app.clients.searchPlaceholder}
                 value={searchQuery}
@@ -151,7 +158,7 @@ export default function ClientsPage() {
               {searchQuery ? app.clients.emptySearch : app.clients.emptyList}
             </div>
           ) : (
-            <div className="rounded-md border">
+            <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -167,15 +174,15 @@ export default function ClientsPage() {
                     <TableRow key={client.Id}>
                       <TableCell className="font-medium">{client.Name}</TableCell>
                       <TableCell>{client.Email || "-"}</TableCell>
-                      <TableCell>{client.Phone || "-"}</TableCell>
+                      <TableCell className="tabular-nums">{client.Phone || "-"}</TableCell>
                       <TableCell>{client.Comment || "-"}</TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => { setEditingClient(client); setDialogOpen(true) }}>
-                            <Pencil className="h-4 w-4" />
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon-sm" onClick={() => { setEditingClient(client); setDialogOpen(true) }}>
+                            <Pencil size={15} />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => { setClientToDelete(client); setDeleteDialogOpen(true) }}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                          <Button variant="ghost" size="icon-sm" onClick={() => { setClientToDelete(client); setDeleteDialogOpen(true) }}>
+                            <Trash size={15} className="text-destructive" />
                           </Button>
                         </div>
                       </TableCell>

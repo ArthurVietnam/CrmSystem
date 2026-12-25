@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 }
@@ -72,7 +72,7 @@ export default async function RootLayout({
   return (
     <html
       lang={LOCALE_META[initialLocale].htmlLang}
-      className={`dark ${inter.variable} ${geologica.variable} ${onest.variable}`}
+      className={`${inter.variable} ${geologica.variable} ${onest.variable}`}
     >
       <body className="font-sans antialiased">
         <LanguageProvider initialLocale={initialLocale}>

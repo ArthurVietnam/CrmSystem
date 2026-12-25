@@ -46,22 +46,24 @@ export function UserShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading || !isAuthenticated || userType !== "user") {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="text-sm text-muted-foreground">{app.common.loading}</div>
+      <div className="flex h-screen items-center justify-center bg-[var(--surface-band)]">
+        <div className="text-sm text-[var(--ink-muted)]">{app.common.loading}</div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <div className="min-h-screen bg-[var(--surface-band)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link href="/" className="group flex items-center gap-2.5" aria-label={app.common.brandName}>
               <BrandMark size="sm" />
               <div>
-                <p className="text-base font-semibold leading-tight tracking-tight">{app.common.brandName}</p>
-                <p className="text-[11px] text-muted-foreground">{app.navUser.portalSubtitle}</p>
+                <p className="font-display text-base font-semibold leading-tight tracking-tight text-[var(--ink)]">
+                  {app.common.brandName}
+                </p>
+                <p className="text-[11px] text-[var(--ink-muted)]">{app.navUser.portalSubtitle}</p>
               </div>
             </Link>
             <div className="flex items-center gap-2.5">
@@ -86,13 +88,13 @@ export function UserShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "pressable flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium",
+                      "pressable flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border px-3 py-2 text-sm font-medium",
                       isActive
-                        ? "bg-emerald-500/12 text-emerald-300"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        ? "border-[var(--brand-soft-border)] bg-white text-[var(--brand)] shadow-xs"
+                        : "border-transparent text-[var(--ink-secondary)] hover:bg-white/70 hover:text-[var(--ink)]",
                     )}
                   >
-                    <span className={isActive ? "text-emerald-400" : "text-muted-foreground"}>
+                    <span className={isActive ? "text-[var(--brand)]" : "text-[var(--ink-muted)]"}>
                       {item.icon(isActive)}
                     </span>
                     {item.label}

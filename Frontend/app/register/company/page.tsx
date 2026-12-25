@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "@tidiui/icons/react/arrow-left"
 import { Loader2 } from "lucide-react"
-import { BrandMark } from "@/components/brand-mark"
-import { JiggiMail } from "@/components/icons/jiggicons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { BrandMark } from "@/components/brand-mark"
+import { JiggiMail } from "@/components/icons/jiggicons"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useToast } from "@/hooks/use-toast"
 import { authApi } from "@/lib/api/auth"
@@ -85,9 +85,9 @@ export default function CompanyRegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6">
+    <main className="workbench-grid flex min-h-screen flex-col bg-[var(--surface-band)] px-4 py-6 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--brand)]">
           <ArrowLeft size={16} />
           {app.common.backToHome}
         </Link>
@@ -97,12 +97,16 @@ export default function CompanyRegisterPage() {
       <div className="enter-rise mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
         <Link href="/" className="group mx-auto mb-7 flex w-fit items-center gap-2.5">
           <BrandMark size="lg" />
-          <span className="text-lg font-semibold tracking-tight">{app.common.brandName}</span>
+          <span className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
+            {app.common.brandName}
+          </span>
         </Link>
 
-        <Card className="surface-elevated border-border/80">
+        <Card className="ledger-shadow border-[var(--rule-strong)] bg-white">
           <CardHeader>
-            <CardTitle className="text-2xl tracking-tight">{app.auth.registerTitle}</CardTitle>
+            <CardTitle className="font-display text-2xl tracking-tight text-[var(--ink)]">
+              {app.auth.registerTitle}
+            </CardTitle>
             <CardDescription>{app.auth.registerSubtitle}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -153,29 +157,25 @@ export default function CompanyRegisterPage() {
                 />
                 <Label
                   htmlFor="accept-terms"
-                  className="cursor-pointer text-xs font-normal leading-5 text-muted-foreground"
+                  className="cursor-pointer text-xs font-normal leading-5 text-[var(--ink-secondary)]"
                 >
                   {legal.prefix}{" "}
-                  <Link href="/terms" target="_blank" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+                  <Link href="/terms" target="_blank" className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]">
                     {legal.termsLabel}
                   </Link>{" "}
                   {legal.middle}{" "}
-                  <Link href="/privacy" target="_blank" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
+                  <Link href="/privacy" target="_blank" className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]">
                     {legal.privacyLabel}
                   </Link>{" "}
                   {legal.suffix}
                 </Label>
               </div>
 
-              <p className="text-[11px] leading-4 text-muted-foreground">
+              <p className="text-[11px] leading-4 text-[var(--ink-muted)]">
                 {legalCopy.sensitiveDataHint}
               </p>
 
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isLoading || !acceptedTerms}
-              >
+              <Button type="submit" className="h-11 w-full font-semibold" disabled={isLoading || !acceptedTerms}>
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -186,23 +186,23 @@ export default function CompanyRegisterPage() {
                 )}
               </Button>
 
-              <p className="rounded-lg border border-border/70 bg-muted/40 p-3 text-center text-xs leading-5 text-muted-foreground">
+              <p className="rounded-lg border border-[var(--rule)] bg-[var(--surface-band)] p-3 text-center text-xs leading-5 text-[var(--ink-secondary)]">
                 {app.auth.afterTrialNote}{" "}
                 <a
                   href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.trial.emailSubject)}`}
-                  className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--brand)] hover:underline"
                 >
                   <JiggiMail className="h-3 w-3" />
                   {CONTACT_EMAIL}
                 </a>
-                <span className="mt-2 block text-[11px] leading-4 text-muted-foreground/90">
+                <span className="mt-2 block text-[11px] leading-4 text-[var(--ink-muted)]">
                   {legalCopy.betaNotice}
                 </span>
               </p>
 
-              <p className="text-center text-sm text-muted-foreground">
+              <p className="text-center text-sm text-[var(--ink-secondary)]">
                 {app.auth.alreadyHaveAccount}{" "}
-                <Link href="/login" className="font-medium text-emerald-400 hover:underline">
+                <Link href="/login" className="font-semibold text-[var(--brand)] hover:underline">
                   {app.auth.signInLink}
                 </Link>
               </p>

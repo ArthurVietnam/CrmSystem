@@ -169,7 +169,7 @@ export default function UsersPage() {
               {searchQuery ? app.users.emptySearch : app.users.emptyList}
             </div>
           ) : (
-            <div className="rounded-md border">
+            <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">
               <Table>
                 <TableHeader>
                   <TableRow>

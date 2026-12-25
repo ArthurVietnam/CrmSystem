@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Building2, Calendar, Crown, Mail } from "lucide-react"
+import { Building2, Crown } from "lucide-react"
+import { JiggiCalendar, JiggiMail } from "@/components/icons/jiggicons"
 import { companyApi } from "@/lib/api/company"
 import type { CompanyPlanReadDto, CompanyReadDto } from "@/lib/types/dtos"
 import { Subscribes } from "@/lib/types/dtos"
@@ -91,10 +92,14 @@ export default function CompanyProfilePage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="enter-rise space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-balance">{app.companyProfile.title}</h1>
-        <p className="text-pretty text-muted-foreground">{app.companyProfile.subtitle}</p>
+        <h1 className="font-display text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+          {app.companyProfile.title}
+        </h1>
+        <p className="mt-1 text-pretty text-sm text-[var(--ink-secondary)] sm:text-base">
+          {app.companyProfile.subtitle}
+        </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -118,7 +123,7 @@ export default function CompanyProfilePage() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">{plansCopy.currentPlanLabel}</span>
-              <Badge className="bg-emerald-500 text-zinc-950">{planMeta.name}</Badge>
+              <Badge className="bg-[var(--brand)] text-white">{planMeta.name}</Badge>
             </div>
           </CardContent>
         </Card>
@@ -127,7 +132,7 @@ export default function CompanyProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
+                <JiggiCalendar className="h-5 w-5 text-[var(--brand)]" />
                 {app.companyProfile.subscriptionTitle}
               </CardTitle>
             </CardHeader>
@@ -149,12 +154,12 @@ export default function CompanyProfilePage() {
                 </span>
               </div>
               <p className="pt-1 text-xs leading-5 text-muted-foreground">{app.companyProfile.renewNote}</p>
-              <Button variant="outline" className="mt-2 w-full bg-transparent" asChild>
+              <Button variant="outline" className="mt-2 w-full" asChild>
                 <a
                   href={mailHref}
                   onClick={() => trackEvent("contact_email_clicked", { location: "company_profile", expired: isExpired })}
                 >
-                  <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                  <JiggiMail className="h-4 w-4" />
                   {app.companyProfile.renewButton}
                 </a>
               </Button>
@@ -179,20 +184,20 @@ export default function CompanyProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Crown className="h-5 w-5 text-emerald-400" />
+              <Crown className="h-5 w-5 text-[var(--brand)]" />
               {plansCopy.usageTitle}
             </CardTitle>
             <CardDescription>{plansCopy.usageSubtitle}</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {usageRows.map((row) => {
               const pct = row.limit ? Math.min(100, Math.round((row.used / row.limit) * 100)) : 0
               const isNearLimit = row.limit !== null && row.used >= row.limit
               return (
-                <div key={row.label} className="space-y-2 rounded-xl border border-border/70 bg-background/50 p-4">
+                <div key={row.label} className="space-y-2 rounded-xl border border-[var(--rule)] bg-[var(--surface-band)]/60 p-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{row.label}</span>
-                    <span className={isNearLimit ? "font-semibold text-amber-400" : "font-semibold"}>
+                    <span className="text-[var(--ink-secondary)]">{row.label}</span>
+                    <span className={isNearLimit ? "font-semibold tabular-nums text-[#b45309]" : "font-semibold tabular-nums text-[var(--ink)]"}>
                       {row.used} / {row.limit ?? plansCopy.unlimited}
                     </span>
                   </div>

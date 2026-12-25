@@ -8,12 +8,12 @@ import { ArrowLeft } from "@tidiui/icons/react/arrow-left"
 import { CheckCircle } from "@tidiui/icons/react/check-circle"
 import { User } from "@tidiui/icons/react/user"
 import { Building2, Loader2 } from "lucide-react"
-import { BrandMark } from "@/components/brand-mark"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BrandMark } from "@/components/brand-mark"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/context/auth-context"
@@ -62,9 +62,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6">
+    <main className="workbench-grid flex min-h-screen flex-col bg-[var(--surface-band)] px-4 py-6 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--brand)]">
           <ArrowLeft size={16} />
           {app.common.backToHome}
         </Link>
@@ -74,16 +74,20 @@ export default function LoginPage() {
       <div className="enter-rise mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
         <Link href="/" className="group mx-auto mb-7 flex w-fit items-center gap-2.5">
           <BrandMark size="lg" />
-          <span className="text-lg font-semibold tracking-tight">{app.common.brandName}</span>
+          <span className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
+            {app.common.brandName}
+          </span>
         </Link>
 
-        <Card className="surface-elevated border-border/80">
+        <Card className="ledger-shadow border-[var(--rule-strong)] bg-white">
           <CardHeader>
-            <CardTitle className="text-2xl tracking-tight">{app.auth.loginTitle}</CardTitle>
+            <CardTitle className="font-display text-2xl tracking-tight text-[var(--ink)]">
+              {app.auth.loginTitle}
+            </CardTitle>
             <CardDescription>{app.auth.loginSubtitle}</CardDescription>
             {justRegistered && (
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">
-                <CheckCircle size={16} finish="duotone" className="mt-0.5 shrink-0 text-emerald-400" />
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] p-3 text-sm text-[var(--brand)]">
+                <CheckCircle size={16} finish="duotone" className="mt-0.5 shrink-0" />
                 <span>{app.auth.registeredBanner}</span>
               </div>
             )}
@@ -125,11 +129,7 @@ export default function LoginPage() {
                         disabled={isLoading}
                       />
                     </div>
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={isLoading}
-                    >
+                    <Button type="submit" className="h-11 w-full font-semibold" disabled={isLoading}>
                       {isLoading ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -140,9 +140,9 @@ export default function LoginPage() {
                       )}
                     </Button>
                     {type === "company" && (
-                      <p className="text-center text-sm text-muted-foreground">
+                      <p className="text-center text-sm text-[var(--ink-secondary)]">
                         {app.auth.newCompanyPrompt}{" "}
-                        <Link href="/register/company" className="font-medium text-emerald-400 hover:underline">
+                        <Link href="/register/company" className="font-semibold text-[var(--brand)] hover:underline">
                           {app.auth.createAccountLink}
                         </Link>
                       </p>

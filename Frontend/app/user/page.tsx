@@ -74,42 +74,42 @@ export default function UserDashboard() {
     {
       title: app.userDashboard.totalOrders,
       value: orders.length,
-      icon: <ShoppingCart size={18} finish="duotone" shape="roundy" className="text-emerald-400" />,
+      icon: <ShoppingCart size={18} finish="duotone" shape="roundy" className="text-[var(--brand)]" />,
     },
     {
       title: app.userDashboard.completedOrders,
       value: completedOrders,
-      icon: <CheckCircle size={18} finish="duotone" shape="roundy" className="text-emerald-400" />,
+      icon: <CheckCircle size={18} finish="duotone" shape="roundy" className="text-[var(--brand)]" />,
     },
     {
       title: app.userDashboard.pendingOrders,
       value: pendingOrders,
-      icon: <JiggiClock className="h-[18px] w-[18px] text-amber-300" />,
+      icon: <JiggiClock className="h-[18px] w-[18px] text-[#b45309]" />,
     },
     {
       title: app.userDashboard.upcomingAppointments,
       value: upcomingAppointments,
-      icon: <JiggiCalendar className="h-[18px] w-[18px] text-emerald-400" />,
+      icon: <JiggiCalendar className="h-[18px] w-[18px] text-[var(--brand)]" />,
     },
   ]
 
   return (
     <div className="enter-rise space-y-6">
       <div>
-        <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="font-display text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
           {app.userDashboard.title}
         </h1>
-        <p className="mt-1 text-pretty text-sm text-muted-foreground sm:text-base">
+        <p className="mt-1 text-pretty text-sm text-[var(--ink-secondary)] sm:text-base">
           {app.userDashboard.subtitle}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
-          <Card key={stat.title}>
+          <Card key={stat.title} className="border-[var(--rule)] bg-white">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/75 bg-background/60">
+              <CardTitle className="text-sm font-medium text-[var(--ink-secondary)]">{stat.title}</CardTitle>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--brand-soft-border)] bg-[var(--brand-soft)]">
                 {stat.icon}
               </span>
             </CardHeader>
@@ -117,7 +117,9 @@ export default function UserDashboard() {
               {isLoading ? (
                 <Skeleton className="h-8 w-16" />
               ) : (
-                <div className="text-2xl font-semibold tabular-nums tracking-tight">{stat.value}</div>
+                <div className="font-display text-2xl font-semibold tabular-nums tracking-tight text-[var(--ink)]">
+                  {stat.value}
+                </div>
               )}
             </CardContent>
           </Card>
@@ -125,9 +127,11 @@ export default function UserDashboard() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+        <Card className="border-[var(--rule)] bg-white">
           <CardHeader>
-            <CardTitle className="text-lg tracking-tight">{app.userDashboard.recentOrdersTitle}</CardTitle>
+            <CardTitle className="font-display text-lg tracking-tight text-[var(--ink)]">
+              {app.userDashboard.recentOrdersTitle}
+            </CardTitle>
             <CardDescription>{app.userDashboard.recentOrdersDesc}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -138,19 +142,23 @@ export default function UserDashboard() {
                 <Skeleton className="h-14 w-full" />
               </div>
             ) : recentOrders.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">{app.userDashboard.noOrders}</p>
+              <p className="py-6 text-center text-sm text-[var(--ink-muted)]">{app.userDashboard.noOrders}</p>
             ) : (
-              <div className="divide-y divide-border/60">
+              <div className="divide-y divide-[var(--rule)]">
                 {recentOrders.map((order) => (
                   <div key={order.Id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{order.Description || app.userDashboard.orderLabel}</p>
-                      <p className="text-xs tabular-nums text-muted-foreground">
+                      <p className="truncate font-medium text-[var(--ink)]">
+                        {order.Description || app.userDashboard.orderLabel}
+                      </p>
+                      <p className="text-xs tabular-nums text-[var(--ink-muted)]">
                         {new Date(order.Date).toLocaleDateString(intlLocale)}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="mb-1 text-sm font-medium tabular-nums">{order.Sum.toFixed(2)}</p>
+                      <p className="mb-1 text-sm font-semibold tabular-nums text-[var(--ink)]">
+                        {order.Sum.toFixed(2)}
+                      </p>
                       {getStatusBadge(order.Status)}
                     </div>
                   </div>
@@ -160,9 +168,11 @@ export default function UserDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-[var(--rule)] bg-white">
           <CardHeader>
-            <CardTitle className="text-lg tracking-tight">{app.userDashboard.upcomingTitle}</CardTitle>
+            <CardTitle className="font-display text-lg tracking-tight text-[var(--ink)]">
+              {app.userDashboard.upcomingTitle}
+            </CardTitle>
             <CardDescription>{app.userDashboard.upcomingDesc}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -173,14 +183,14 @@ export default function UserDashboard() {
                 <Skeleton className="h-14 w-full" />
               </div>
             ) : upcomingAppointmentsList.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">{app.userDashboard.noAppointments}</p>
+              <p className="py-6 text-center text-sm text-[var(--ink-muted)]">{app.userDashboard.noAppointments}</p>
             ) : (
-              <div className="divide-y divide-border/60">
+              <div className="divide-y divide-[var(--rule)]">
                 {upcomingAppointmentsList.map((appointment) => (
                   <div key={appointment.Id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
-                      <p className="font-medium">{app.userDashboard.appointmentLabel}</p>
-                      <p className="text-xs tabular-nums text-muted-foreground">
+                      <p className="font-medium text-[var(--ink)]">{app.userDashboard.appointmentLabel}</p>
+                      <p className="text-xs tabular-nums text-[var(--ink-muted)]">
                         {new Date(appointment.DateTime).toLocaleString(intlLocale)}
                       </p>
                     </div>

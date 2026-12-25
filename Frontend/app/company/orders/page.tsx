@@ -11,7 +11,10 @@ import { servicesApi } from "@/lib/api/services"
 import type { OrderReadDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
 import { StatusOfWork } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
-import { Plus, Search, Trash2, Eye } from "lucide-react"
+import { Plus } from "@tidiui/icons/react/plus"
+import { Search } from "@tidiui/icons/react/search"
+import { Trash } from "@tidiui/icons/react/trash"
+import { Eye } from "@tidiui/icons/react/eye"
 import { Skeleton } from "@/components/ui/skeleton"
 import { OrderDialog } from "@/components/dialogs/order-dialog"
 import { OrderDetailsDialog } from "@/components/dialogs/order-details-dialog"
@@ -153,14 +156,18 @@ export default function OrdersPage() {
   const getClientName = (clientId: string) => clients.find((c) => c.Id === clientId)?.Name || app.common.noClient
 
   return (
-    <div className="space-y-6">
+    <div className="enter-rise space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-balance">{app.orders.title}</h1>
-          <p className="text-pretty text-muted-foreground">{app.orders.companySubtitle}</p>
+          <h1 className="font-display text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+            {app.orders.title}
+          </h1>
+          <p className="mt-1 text-pretty text-sm text-[var(--ink-secondary)] sm:text-base">
+            {app.orders.companySubtitle}
+          </p>
         </div>
         <Button onClick={() => setDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus size={16} />
           {app.orders.createButton}
         </Button>
       </div>
@@ -173,7 +180,7 @@ export default function OrdersPage() {
         <CardContent>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
               <Input
                 placeholder={app.orders.searchPlaceholder}
                 value={searchQuery}
@@ -206,7 +213,7 @@ export default function OrdersPage() {
               {searchQuery || statusFilter !== "all" ? app.orders.emptyFilter : app.orders.emptyList}
             </div>
           ) : (
-            <div className="rounded-md border">
+            <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -222,10 +229,10 @@ export default function OrdersPage() {
                 <TableBody>
                   {filteredOrders.map((order) => (
                     <TableRow key={order.Id}>
-                      <TableCell className="font-medium">#{order.Id.slice(0, 8)}</TableCell>
+                      <TableCell className="font-semibold tabular-nums">#{order.Id.slice(0, 8)}</TableCell>
                       <TableCell>{getClientName(order.ClientId)}</TableCell>
                       <TableCell>{order.Description || "-"}</TableCell>
-                      <TableCell>{order.Sum.toFixed(2)}</TableCell>
+                      <TableCell className="font-semibold tabular-nums">{order.Sum.toFixed(2)}</TableCell>
                       <TableCell>
                         <Select
                           value={String(order.Status)}
@@ -242,14 +249,14 @@ export default function OrdersPage() {
                           </SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell>{new Date(order.Date).toLocaleDateString(intlLocale)}</TableCell>
+                      <TableCell className="tabular-nums">{new Date(order.Date).toLocaleDateString(intlLocale)}</TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
-                            <Eye className="h-4 w-4" />
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon-sm" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
+                            <Eye size={15} />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => { setOrderToDelete(order); setDeleteDialogOpen(true) }}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
+                          <Button variant="ghost" size="icon-sm" onClick={() => { setOrderToDelete(order); setDeleteDialogOpen(true) }}>
+                            <Trash size={15} className="text-destructive" />
                           </Button>
                         </div>
                       </TableCell>

@@ -271,14 +271,14 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
                 {CONTACT_EMAIL}
               </TrackedAnchor>
             </div>
-            <div className="flex flex-wrap gap-5">
-              <Link href={homeHref} className="hover:text-[var(--ink)]">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href={homeHref} className="whitespace-nowrap hover:text-[var(--ink)]">
                 {page.breadcrumbHome}
               </Link>
-              <Link href="/privacy" className="hover:text-[var(--ink)]">
+              <Link href="/privacy" className="whitespace-nowrap hover:text-[var(--ink)]">
                 {legal.privacyLinkLabel}
               </Link>
-              <Link href="/terms" className="hover:text-[var(--ink)]">
+              <Link href="/terms" className="whitespace-nowrap hover:text-[var(--ink)]">
                 {legal.termsLinkLabel}
               </Link>
             </div>

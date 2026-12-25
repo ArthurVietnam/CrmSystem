@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { reportsApi } from "@/lib/api/reports"
 import { useToast } from "@/hooks/use-toast"
-import { Download, FileSpreadsheet } from "lucide-react"
+import { FileText } from "@tidiui/icons/react/file-text"
+import { JiggiDownload } from "@/components/icons/jiggicons"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
 
@@ -52,16 +53,20 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="enter-rise space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-balance">{app.reports.title}</h1>
-        <p className="text-pretty text-muted-foreground">{app.reports.subtitle}</p>
+        <h1 className="font-display text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+          {app.reports.title}
+        </h1>
+        <p className="mt-1 text-pretty text-sm text-[var(--ink-secondary)] sm:text-base">
+          {app.reports.subtitle}
+        </p>
       </div>
 
-      <Card className="max-w-2xl">
+      <Card className="max-w-2xl border-[var(--rule)] bg-white">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileSpreadsheet className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 font-display">
+            <FileText size={20} finish="duotone" className="text-[var(--brand)]" />
             {app.reports.cardTitle}
           </CardTitle>
           <CardDescription>{app.reports.cardDesc}</CardDescription>
@@ -96,15 +101,15 @@ export default function ReportsPage() {
                 />
               </div>
             </div>
-            <Button type="submit" disabled={isDownloading} className="w-full">
+            <Button type="submit" disabled={isDownloading} className="h-11 w-full font-semibold">
               {isDownloading ? (
                 <>
-                  <Download className="mr-2 h-4 w-4 animate-pulse" />
+                  <JiggiDownload className="h-4 w-4 animate-pulse" />
                   {app.reports.downloading}
                 </>
               ) : (
                 <>
-                  <Download className="mr-2 h-4 w-4" />
+                  <JiggiDownload className="h-4 w-4" />
                   {app.reports.downloadButton}
                 </>
               )}

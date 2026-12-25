@@ -1,87 +1,109 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
   /* Motion tokens (Emil Kowalski design-engineering system) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Unified graphite & emerald surface system */
-  --background: oklch(0.115 0.006 165);
-  --foreground: oklch(0.96 0.004 160);
-  --card: oklch(0.155 0.007 165);
-  --card-foreground: oklch(0.96 0.004 160);
-  --popover: oklch(0.165 0.008 165);
-  --popover-foreground: oklch(0.96 0.004 160);
-  --primary: oklch(0.71 0.155 162);
-  --primary-foreground: oklch(0.14 0.025 165);
-  --secondary: oklch(0.22 0.009 165);
-  --secondary-foreground: oklch(0.95 0.004 160);
-  --muted: oklch(0.20 0.008 165);
-  --muted-foreground: oklch(0.70 0.01 160);
-  --accent: oklch(0.235 0.014 164);
-  --accent-foreground: oklch(0.96 0.004 160);
-  --destructive: oklch(0.58 0.21 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.25 0.009 165);
-  --input: oklch(0.24 0.009 165);
-  --ring: oklch(0.71 0.155 162);
-  --chart-1: oklch(0.71 0.155 162);
-  --chart-2: oklch(0.68 0.11 195);
-  --chart-3: oklch(0.76 0.14 145);
-  --chart-4: oklch(0.78 0.14 82);
-  --chart-5: oklch(0.66 0.16 25);
+  /* Unified Daylight Workbench world — chalk-white + mist-slate + deep river teal */
+  --brand: #0d5c63;
+  --brand-hover: #094449;
+  --brand-soft: #e6f2f3;
+  --brand-soft-border: #bdd9dc;
+  --brand-ink: #ffffff;
+  --brand-deep: #0b3f44;
+  --brand-on-deep: #e6f4f5;
+
+  --surface-canvas: #ffffff;
+  --surface-band: #f3f6f8;
+  --surface-paper: #ffffff;
+  --ink: #101920;
+  --ink-secondary: #42525e;
+  --ink-muted: #5a6a76;
+  --rule: #d9e1e6;
+  --rule-strong: #c2ced6;
+
+  /* Semantic shadcn tokens mapped directly to the Daylight Workbench world */
+  --background: var(--surface-canvas);
+  --foreground: var(--ink);
+  --card: var(--surface-paper);
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-band);
+  --secondary-foreground: var(--ink);
+  --muted: #edf1f4;
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand);
+  --destructive: #b43624;
+  --destructive-foreground: #ffffff;
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--brand);
+  --chart-1: #0d5c63;
+  --chart-2: #1e3a5f;
+  --chart-3: #115246;
+  --chart-4: #b45309;
+  --chart-5: #b43624;
   --radius: 0.625rem;
-  --sidebar: oklch(0.135 0.007 165);
-  --sidebar-foreground: oklch(0.95 0.004 160);
-  --sidebar-primary: oklch(0.71 0.155 162);
-  --sidebar-primary-foreground: oklch(0.14 0.025 165);
-  --sidebar-accent: oklch(0.21 0.012 164);
-  --sidebar-accent-foreground: oklch(0.96 0.004 160);
-  --sidebar-border: oklch(0.23 0.009 165);
-  --sidebar-ring: oklch(0.71 0.155 162);
+  --sidebar: var(--surface-band);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--brand);
 }
 
-.dark {
-  --background: oklch(0.115 0.006 165);
-  --foreground: oklch(0.96 0.004 160);
-  --card: oklch(0.155 0.007 165);
-  --card-foreground: oklch(0.96 0.004 160);
-  --popover: oklch(0.165 0.008 165);
-  --popover-foreground: oklch(0.96 0.004 160);
-  --primary: oklch(0.71 0.155 162);
-  --primary-foreground: oklch(0.14 0.025 165);
-  --secondary: oklch(0.22 0.009 165);
-  --secondary-foreground: oklch(0.95 0.004 160);
-  --muted: oklch(0.20 0.008 165);
-  --muted-foreground: oklch(0.70 0.01 160);
-  --accent: oklch(0.235 0.014 164);
-  --accent-foreground: oklch(0.96 0.004 160);
-  --destructive: oklch(0.58 0.21 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.25 0.009 165);
-  --input: oklch(0.24 0.009 165);
-  --ring: oklch(0.71 0.155 162);
-  --chart-1: oklch(0.71 0.155 162);
-  --chart-2: oklch(0.68 0.11 195);
-  --chart-3: oklch(0.76 0.14 145);
-  --chart-4: oklch(0.78 0.14 82);
-  --chart-5: oklch(0.66 0.16 25);
-  --sidebar: oklch(0.135 0.007 165);
-  --sidebar-foreground: oklch(0.95 0.004 160);
-  --sidebar-primary: oklch(0.71 0.155 162);
-  --sidebar-primary-foreground: oklch(0.14 0.025 165);
-  --sidebar-accent: oklch(0.21 0.012 164);
-  --sidebar-accent-foreground: oklch(0.96 0.004 160);
-  --sidebar-border: oklch(0.23 0.009 165);
-  --sidebar-ring: oklch(0.71 0.155 162);
+/* Domain-specific accents for standalone SEO landing pages */
+.landing-world[data-accent="mulberry"] {
+  --brand: #6d2e46;
+  --brand-hover: #532235;
+  --brand-soft: #f6ecef;
+  --brand-soft-border: #dfbcc8;
+  --brand-deep: #4e1f32;
+  --brand-on-deep: #f8ecf0;
+  --primary: var(--brand);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand);
+  --ring: var(--brand);
+}
+
+.landing-world[data-accent="cobalt"] {
+  --brand: #1e3a5f;
+  --brand-hover: #152b47;
+  --brand-soft: #ebf1f7;
+  --brand-soft-border: #bfcfe2;
+  --brand-deep: #152a45;
+  --brand-on-deep: #e8eff7;
+  --primary: var(--brand);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand);
+  --ring: var(--brand);
+}
+
+.landing-world[data-accent="pine"] {
+  --brand: #115246;
+  --brand-hover: #0c3d34;
+  --brand-soft: #e7f2ef;
+  --brand-soft-border: #b8d8d0;
+  --brand-deep: #0c3b32;
+  --brand-on-deep: #e7f4f1;
+  --primary: var(--brand);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand);
+  --ring: var(--brand);
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-onest), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-geologica), var(--font-onest), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -128,26 +150,32 @@
 
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-onest), var(--font-inter), system-ui, -apple-system, sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-geologica), var(--font-onest), system-ui, sans-serif;
+  }
+
   ::selection {
-    background-color: oklch(0.71 0.155 162 / 0.28);
-    color: oklch(0.98 0.004 160);
+    background-color: color-mix(in srgb, var(--brand) 18%, transparent);
+    color: var(--ink);
   }
 
   input,
   textarea {
-    caret-color: var(--primary);
+    caret-color: var(--brand);
   }
 
-  /* Subtle dark scrollbars matching surface palette */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -156,31 +184,53 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.28 0.009 165);
+    background: #c5cfd6;
     border: 2px solid transparent;
     background-clip: content-box;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.38 0.012 165);
+    background: #9eadb8;
     border: 2px solid transparent;
     background-clip: content-box;
   }
 }
 
-/* Intentional elevation shadow (offset + soft blur, no neon halo) */
-.surface-elevated {
+.font-display {
+  font-family: var(--font-geologica), var(--font-onest), system-ui, sans-serif;
+}
+
+.brand-tile {
+  background-color: var(--brand);
+  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--brand) 85%, #000 15%);
+  box-shadow: 0 2px 6px -2px rgba(16, 25, 32, 0.22);
+}
+
+/* Crisp offset elevation shadows (light paper aesthetic, zero neon halos) */
+.surface-elevated,
+.ledger-shadow {
   box-shadow:
-    0 1px 0 0 oklch(1 0 0 / 0.05) inset,
-    0 18px 40px -18px oklch(0 0 0 / 0.65),
-    0 4px 12px -4px oklch(0 0 0 / 0.4);
+    0 1px 2px rgba(16, 25, 32, 0.06),
+    0 18px 40px -22px rgba(16, 25, 32, 0.22),
+    0 4px 14px -6px rgba(16, 25, 32, 0.10);
 }
 
-.surface-card {
-  box-shadow: 0 1px 0 0 oklch(1 0 0 / 0.035) inset;
+.surface-card,
+.paper-stack {
+  box-shadow:
+    0 1px 0 0 #ffffff inset,
+    0 2px 6px -2px rgba(16, 25, 32, 0.05);
 }
 
-/* Tactile press feedback */
+.workbench-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 25, 32, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 25, 32, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Tactile press feedback (Emil Kowalski design-engineering system) */
 .pressable {
   transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -222,29 +272,29 @@
 }
 
 .enter-rise {
-  animation: enterRise 480ms var(--ease-out) both;
+  animation: enterRise 440ms var(--ease-out) both;
 }
 
 .enter-scale {
-  animation: enterScale 560ms var(--ease-out) both;
+  animation: enterScale 520ms var(--ease-out) both;
 }
 
 .enter-delay-1 {
-  animation-delay: 50ms;
+  animation-delay: 45ms;
 }
 
 .enter-delay-2 {
-  animation-delay: 100ms;
+  animation-delay: 90ms;
 }
 
 .enter-delay-3 {
-  animation-delay: 150ms;
+  animation-delay: 135ms;
 }
 
 /* Hover motion strictly gated for fine pointers (no sticky touch hovers) */
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
-    transition: transform 180ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+    transition: transform 180ms var(--ease-out), border-color 160ms ease, background-color 160ms ease, box-shadow 180ms ease;
   }
   .hover-lift:hover {
     transform: translateY(-2px);
@@ -266,7 +316,7 @@
   }
   .enter-rise,
   .enter-scale {
-    animation: fadeOnly 260ms ease both;
+    animation: fadeOnly 240ms ease both;
   }
   .pressable:active,
   .hover-lift:hover,
@@ -274,124 +324,4 @@
   .jiggi-nudge:hover {
     transform: none;
   }
-}
-
-/* ============================================================================
-   DAYLIGHT WORKBENCH WORLD — Scoped exclusively to public landing & SEO pages
-   Sharp chalk-white + cool mist-slate + deep river teal (domain-accented per page)
-   ============================================================================ */
-
-.landing-world {
-  --brand: #0d5c63;
-  --brand-hover: #094449;
-  --brand-soft: #e6f2f3;
-  --brand-soft-border: #bdd9dc;
-  --brand-ink: #ffffff;
-  --brand-deep: #0b3f44;
-  --brand-on-deep: #e6f4f5;
-
-  --surface-canvas: #ffffff;
-  --surface-band: #f3f6f8;
-  --surface-paper: #ffffff;
-  --ink: #101920;
-  --ink-secondary: #42525e;
-  --ink-muted: #5a6a76;
-  --rule: #d9e1e6;
-  --rule-strong: #c2ced6;
-
-  /* Map shadcn CSS tokens inside .landing-world so shared components auto-adapt */
-  --background: var(--surface-canvas);
-  --foreground: var(--ink);
-  --card: var(--surface-paper);
-  --card-foreground: var(--ink);
-  --popover: #ffffff;
-  --popover-foreground: var(--ink);
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-ink);
-  --secondary: var(--surface-band);
-  --secondary-foreground: var(--ink);
-  --muted: #edf1f4;
-  --muted-foreground: var(--ink-muted);
-  --accent: var(--brand-soft);
-  --accent-foreground: var(--brand);
-  --border: var(--rule);
-  --input: var(--rule-strong);
-  --ring: var(--brand);
-
-  color-scheme: light;
-  background-color: var(--surface-canvas);
-  color: var(--ink);
-  font-family: var(--font-onest), var(--font-inter), system-ui, -apple-system, sans-serif;
-}
-
-.landing-world[data-accent="mulberry"] {
-  --brand: #6d2e46;
-  --brand-hover: #532235;
-  --brand-soft: #f6ecef;
-  --brand-soft-border: #dfbcc8;
-  --brand-deep: #4e1f32;
-  --brand-on-deep: #f8ecf0;
-}
-
-.landing-world[data-accent="cobalt"] {
-  --brand: #1e3a5f;
-  --brand-hover: #152b47;
-  --brand-soft: #ebf1f7;
-  --brand-soft-border: #bfcfe2;
-  --brand-deep: #152a45;
-  --brand-on-deep: #e8eff7;
-}
-
-.landing-world[data-accent="pine"] {
-  --brand: #115246;
-  --brand-hover: #0c3d34;
-  --brand-soft: #e7f2ef;
-  --brand-soft-border: #b8d8d0;
-  --brand-deep: #0c3b32;
-  --brand-on-deep: #e7f4f1;
-}
-
-.landing-world .font-display {
-  font-family: var(--font-geologica), var(--font-onest), system-ui, sans-serif;
-}
-
-.landing-world ::selection {
-  background-color: color-mix(in srgb, var(--brand) 20%, transparent);
-  color: var(--ink);
-}
-
-.landing-world .ledger-shadow {
-  box-shadow:
-    0 1px 2px rgba(16, 25, 32, 0.06),
-    0 18px 40px -22px rgba(16, 25, 32, 0.24),
-    0 4px 14px -6px rgba(16, 25, 32, 0.12);
-}
-
-.landing-world .paper-stack {
-  box-shadow:
-    0 1px 0 0 #ffffff inset,
-    0 2px 6px -2px rgba(16, 25, 32, 0.06);
-}
-
-/* Faint architectural graph-grid only inside hero workbench preview area */
-.landing-world .workbench-grid {
-  background-image:
-    linear-gradient(to right, rgba(16, 25, 32, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 25, 32, 0.045) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.landing-world .brand-tile {
-  background-color: var(--brand);
-  color: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--brand) 85%, #000 15%);
-  box-shadow: 0 2px 6px -2px rgba(16, 25, 32, 0.25);
-}
-
-/* Crisp light scrollbar inside landing page */
-.landing-world ::-webkit-scrollbar-thumb {
-  background: #c5cfd6;
-}
-.landing-world ::-webkit-scrollbar-thumb:hover {
-  background: #9eadb8;
 }

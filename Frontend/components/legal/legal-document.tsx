@@ -4,9 +4,9 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "@tidiui/icons/react/arrow-left"
 import { Shield } from "@tidiui/icons/react/shield"
+import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiMail } from "@/components/icons/jiggicons"
-import { Button } from "@/components/ui/button"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import {
   CONSENT_EVENT_NAME,
@@ -45,12 +45,12 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
         : legal.cookieBanner.statusUnset
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <div className="min-h-screen bg-white text-[var(--ink)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={homeHref} className="group flex items-center gap-2.5" aria-label={app.common.brandName}>
             <BrandMark size="md" />
-            <span className="text-base font-semibold tracking-tight">{app.common.brandName}</span>
+            <span className="font-display text-base font-semibold tracking-tight">{app.common.brandName}</span>
           </Link>
           <div className="flex items-center gap-3">
             <LanguageSwitcher compact />
@@ -66,24 +66,28 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
 
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="enter-rise mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-medium text-emerald-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] px-3 py-1 text-xs font-semibold text-[var(--brand)]">
             <Shield size={14} finish="duotone" />
             <span>{doc.badge}</span>
           </div>
-          <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="font-display mt-4 text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
             {doc.pageTitle}
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-[var(--ink-muted)]">
             {doc.updatedLabel}: {doc.updatedDate}
           </p>
-          <p className="mt-6 max-w-[70ch] text-pretty text-base leading-7 text-muted-foreground">{doc.intro}</p>
+          <p className="mt-6 max-w-[70ch] text-pretty text-base leading-7 text-[var(--ink-secondary)]">
+            {doc.intro}
+          </p>
         </div>
 
-        <div className="divide-y divide-border/70 border-y border-border/70">
+        <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
           {doc.sections.map((section) => (
             <section key={section.title} className="py-7">
-              <h2 className="text-lg font-semibold tracking-tight">{section.title}</h2>
-              <div className="mt-3 max-w-[72ch] space-y-3 text-sm leading-7 text-muted-foreground sm:text-base">
+              <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
+                {section.title}
+              </h2>
+              <div className="mt-3 max-w-[72ch] space-y-3 text-sm leading-7 text-[var(--ink-secondary)] sm:text-[15px]">
                 {section.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
@@ -101,11 +105,13 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
 
         <div className="mt-8 space-y-6">
           {type === "privacy" && (
-            <section className="surface-card rounded-2xl border border-border/80 bg-card p-6">
-              <h2 className="text-lg font-semibold tracking-tight">{legal.cookieBanner.settingsLabel}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
+            <section className="rounded-2xl border border-[var(--rule)] bg-[var(--surface-band)] p-6">
+              <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
+                {legal.cookieBanner.settingsLabel}
+              </h2>
+              <p className="mt-2 text-sm text-[var(--ink-secondary)]">
                 {legal.cookieBanner.statusLabel}{" "}
-                <span className="font-medium text-foreground">{statusText}</span>
+                <span className="font-semibold text-[var(--ink)]">{statusText}</span>
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button
@@ -127,12 +133,14 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
             </section>
           )}
 
-          <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.04] p-6">
-            <h2 className="text-lg font-semibold tracking-tight">{doc.contactTitle}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{doc.contactText}</p>
+          <section className="rounded-2xl border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] p-6">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
+              {doc.contactTitle}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--ink-secondary)]">{doc.contactText}</p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)] hover:text-[var(--brand-hover)]"
             >
               <JiggiMail className="h-4 w-4" />
               {CONTACT_EMAIL}
@@ -140,12 +148,12 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
           </section>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-6 text-sm text-muted-foreground">
-          <Link href={homeHref} className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--rule)] pt-6 text-sm text-[var(--ink-secondary)]">
+          <Link href={homeHref} className="inline-flex items-center gap-1.5 hover:text-[var(--ink)]">
             <ArrowLeft size={16} />
             {legal.backHomeLabel}
           </Link>
-          <Link href={otherHref} className="font-medium text-emerald-400 hover:text-emerald-300">
+          <Link href={otherHref} className="font-semibold text-[var(--brand)] hover:text-[var(--brand-hover)]">
             {otherLabel}
           </Link>
         </div>
