@@ -1,6 +1,8 @@
 ﻿using Aplication.Exceptions;
+using Aplication.Interfaces.Repository;
 using Aplication.Services;
 using CrmPridnestrovye.Security;
+using CrmPridnestrovye.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.Dtos.CompanyDto;
@@ -15,20 +17,26 @@ public class AuthController : ControllerBase
     private readonly JwtService _jwtService;
     private readonly UserService _userService;
     private readonly CompanyService _companyService;
+    private readonly ICompanyRepository _companyRepository;
     private readonly ILoginProtectionService _loginProtection;
+    private readonly IAdminVerificationTicketService _tickets;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         JwtService jwtService,
         UserService userService,
         CompanyService companyService,
+        ICompanyRepository companyRepository,
         ILoginProtectionService loginProtection,
+        IAdminVerificationTicketService tickets,
         ILogger<AuthController> logger)
     {
         _jwtService = jwtService;
         _userService = userService;
         _companyService = companyService;
+        _companyRepository = companyRepository;
         _loginProtection = loginProtection;
+        _tickets = tickets;
         _logger = logger;
     }
 
@@ -122,7 +130,25 @@ public class AuthController : ControllerBase
     {
         try
         {
-            await _companyService.CreateAsync(request);
+            var created = await _companyService.CreateAsync(request);
+            try
+            {
+                var entity = await _companyRepository.GetByEmailAsync(request.Email);
+                var ip = ClientIpResolver.GetClientIp(HttpContext);
+                if (entity != null)
+                {
+                    await _tickets.CreateForCompanyAsync(
+                        entity.Id,
+                        entity.Name,
+                        entity.Location,
+                        entity.Email,
+                        ip);
+                }
+            }
+            catch (Exception ticketEx)
+            {
+                _logger.LogWarning(ticketEx, "Failed to create verification ticket for email {Email}", request.Email);
+            }
             return StatusCode(201);
         }
         catch (Exception ex)

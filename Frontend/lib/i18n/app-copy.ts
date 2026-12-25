@@ -84,7 +84,9 @@ export interface AppCopy {
     registerTitle: string
     registerSubtitle: string
     registerNamePlaceholder: string
+    registerLocationLabel: string
     registerLocationPlaceholder: string
+    registerLocationHint: string
     registerEmailPlaceholder: string
     registerButton: string
     registering: string
@@ -410,7 +412,10 @@ export const APP_COPY: Record<Locale, AppCopy> = {
       registerTitle: "Регистрация компании",
       registerSubtitle: "Создайте кабинет компании и получите 14 дней (2 недели) бесплатного доступа.",
       registerNamePlaceholder: "Например, Салон «Алиса»",
-      registerLocationPlaceholder: "Тирасполь / Бендеры / Рыбница",
+      registerLocationLabel: "Реальная локация точки / салона",
+      registerLocationPlaceholder: "г. Тирасполь, ул. 25 Октября, 100 — салон красоты",
+      registerLocationHint:
+        "Укажите реальный город и адрес торговой точки, салона, СТО или сервиса — заявки проверяются вручную.",
       registerEmailPlaceholder: "company@example.com",
       registerButton: "Зарегистрировать компанию",
       registering: "Регистрация...",
@@ -741,7 +746,10 @@ export const APP_COPY: Record<Locale, AppCopy> = {
       registerTitle: "Înregistrare companie",
       registerSubtitle: "Creează contul companiei și primești 14 zile (2 săptămâni) de acces gratuit.",
       registerNamePlaceholder: "Ex.: Salon Alice",
-      registerLocationPlaceholder: "Tiraspol / Bender / Rîbnița",
+      registerLocationLabel: "Locația reală a punctului / salonului",
+      registerLocationPlaceholder: "Tiraspol, str. 25 Octombrie 100 — salon",
+      registerLocationHint:
+        "Indică orașul și adresa reală a punctului comercial, salonului, service-ului auto sau atelierului — cererile sunt verificate manual.",
       registerEmailPlaceholder: "companie@exemplu.com",
       registerButton: "Înregistrează compania",
       registering: "Se înregistrează...",
@@ -1072,7 +1080,10 @@ export const APP_COPY: Record<Locale, AppCopy> = {
       registerTitle: "Register Company",
       registerSubtitle: "Create your company account and start your 14-day (2-week) free trial.",
       registerNamePlaceholder: "e.g. Alice Studio",
-      registerLocationPlaceholder: "Tiraspol / Bender / Rîbnița",
+      registerLocationLabel: "Real location of your shop / salon",
+      registerLocationPlaceholder: "Tiraspol, 25 October St. 100 — beauty salon",
+      registerLocationHint:
+        "Enter the real city and address of your retail point, salon, auto workshop, or office — new registrations are reviewed manually.",
       registerEmailPlaceholder: "company@example.com",
       registerButton: "Register Company",
       registering: "Registering...",

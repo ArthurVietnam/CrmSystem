@@ -97,15 +97,18 @@ public sealed class AdminApiKeyAttribute : Attribute, IAsyncActionFilter
 public class AdminController : ControllerBase
 {
     private readonly IAdminCompanyService _adminCompanyService;
+    private readonly IAdminVerificationTicketService _tickets;
     private readonly IAdminAuditLogService _auditLog;
     private readonly ILogger<AdminController> _logger;
 
     public AdminController(
         IAdminCompanyService adminCompanyService,
+        IAdminVerificationTicketService tickets,
         IAdminAuditLogService auditLog,
         ILogger<AdminController> logger)
     {
         _adminCompanyService = adminCompanyService;
+        _tickets = tickets;
         _auditLog = auditLog;
         _logger = logger;
     }
@@ -201,6 +204,36 @@ public class AdminController : ControllerBase
         {
             _logger.LogError(ex, "Admin delete failed for company {CompanyId}", id);
             return StatusCode(500, "Failed to delete company.");
+        }
+    }
+
+    [HttpGet("tickets")]
+    public async Task<IActionResult> GetTickets([FromQuery] string? status = null)
+    {
+        var tickets = await _tickets.GetAllAsync(status);
+        return Ok(tickets);
+    }
+
+    [HttpPost("tickets/{id:guid}/status")]
+    public async Task<IActionResult> UpdateTicketStatus([FromRoute] Guid id, [FromBody] AdminTicketUpdateRequestDto request)
+    {
+        try
+        {
+            var updated = await _tickets.UpdateStatusAsync(id, request.Status, request.Note, GetActor());
+            return Ok(updated);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Admin ticket update failed for ticket {TicketId}", id);
+            return StatusCode(500, "Failed to update verification ticket.");
         }
     }
 

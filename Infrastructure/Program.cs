@@ -91,6 +91,7 @@ builder.Services.AddScoped<VerificationService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IAdminAuditLogService, AdminAuditLogService>();
+builder.Services.AddSingleton<IAdminVerificationTicketService, AdminVerificationTicketService>();
 builder.Services.AddSingleton<ILoginProtectionService, LoginProtectionService>();
 builder.Services.AddCrmRateLimiting();
 builder.Services.AddScoped<IAdminCompanyService, AdminCompanyService>();

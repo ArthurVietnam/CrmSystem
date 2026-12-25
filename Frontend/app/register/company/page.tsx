@@ -123,7 +123,7 @@ export default function CompanyRegisterPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="location">{app.common.fields.location}</Label>
+                <Label htmlFor="location">{app.auth.registerLocationLabel}</Label>
                 <Input
                   id="location"
                   name="location"
@@ -131,6 +131,9 @@ export default function CompanyRegisterPage() {
                   required
                   disabled={isLoading}
                 />
+                <p className="text-[11px] leading-4 text-[var(--ink-muted)]">
+                  {app.auth.registerLocationHint}
+                </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">{app.common.fields.email}</Label>

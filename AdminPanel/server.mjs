@@ -198,6 +198,30 @@ const server = http.createServer(async (req, res) => {
       return json(res, result.status, result.data ?? [])
     }
 
+    if (req.method === "GET" && pathname === "/api/tickets") {
+      const status = urlObj.searchParams.get("status")
+      const query = status ? `?status=${encodeURIComponent(status)}` : ""
+      const result = await callBackend("GET", `/api/admin/tickets${query}`, undefined, session.actor)
+      return json(res, result.status, result.data ?? [])
+    }
+
+    const ticketStatusMatch = pathname.match(/^\/api\/tickets\/([0-9a-fA-F-]+)\/status$/)
+    if (req.method === "POST" && ticketStatusMatch) {
+      const body = await readBody(req)
+      const status = typeof body.status === "string" ? body.status.trim().toLowerCase() : ""
+      if (!["pending", "approved", "rejected"].includes(status)) {
+        return json(res, 400, { error: "Status must be pending, approved, or rejected." })
+      }
+      const note = typeof body.note === "string" ? body.note.slice(0, 500) : undefined
+      const result = await callBackend(
+        "POST",
+        `/api/admin/tickets/${ticketStatusMatch[1]}/status`,
+        { Status: status, Note: note },
+        session.actor,
+      )
+      return json(res, result.status, result.data ?? {})
+    }
+
     if (req.method === "GET" && pathname === "/api/audit") {
       const limit = Number(urlObj.searchParams.get("limit") || 100)
       const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(limit, 1), 500) : 100

@@ -37,3 +37,24 @@ public class AdminAuditEntryDto
     public string? TargetCompanyEmail { get; init; }
     public string Details { get; init; } = string.Empty;
 }
+
+public class AdminVerificationTicketDto
+{
+    public Guid Id { get; init; }
+    public Guid CompanyId { get; init; }
+    public string CompanyName { get; set; } = string.Empty;
+    public string Location { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string ClientIp { get; init; } = string.Empty;
+    public string Status { get; set; } = "pending";
+    public string? Note { get; set; }
+    public DateTime CreatedAtUtc { get; init; }
+    public DateTime? ReviewedAtUtc { get; set; }
+    public string? ReviewedBy { get; set; }
+}
+
+public class AdminTicketUpdateRequestDto
+{
+    public string Status { get; set; } = "pending";
+    public string? Note { get; set; }
+}
