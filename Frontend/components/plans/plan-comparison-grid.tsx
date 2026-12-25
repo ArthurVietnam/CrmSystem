@@ -1,6 +1,7 @@
 "use client"
 
-import { Check, Mail } from "lucide-react"
+import { Check } from "@tidiui/icons/react/check"
+import { JiggiMail } from "@/components/icons/jiggicons"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CONTACT_EMAIL, type Locale } from "@/lib/i18n/config"
@@ -44,30 +45,30 @@ export function PlanComparisonGrid({ currentPlan, localeOverride, compact = fals
           <div
             key={plan.key}
             className={cn(
-              "flex flex-col rounded-2xl border bg-card p-6 transition-colors",
+              "surface-card hover-lift flex flex-col rounded-2xl border bg-card p-6",
               isCurrent
-                ? "border-emerald-500/70 ring-1 ring-emerald-500/30"
+                ? "border-emerald-500/70 bg-emerald-500/[0.04]"
                 : isPopular
-                  ? "border-indigo-500/40"
+                  ? "border-emerald-500/35"
                   : "border-border/80",
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-xl font-semibold">{meta.name}</h3>
+                <h3 className="text-xl font-semibold tracking-tight">{meta.name}</h3>
                 <p className="mt-1 text-sm leading-5 text-muted-foreground">{meta.tagline}</p>
               </div>
               {isCurrent ? (
-                <Badge className="shrink-0 bg-emerald-500 text-zinc-950">{copy.currentPlanBadge}</Badge>
+                <Badge className="shrink-0 bg-primary text-primary-foreground">{copy.currentPlanBadge}</Badge>
               ) : meta.badge ? (
-                <Badge variant="outline" className="shrink-0">
+                <Badge variant="outline" className="shrink-0 border-emerald-500/35 text-emerald-300">
                   {meta.badge}
                 </Badge>
               ) : null}
             </div>
 
             <div className="mt-5 border-y border-border/70 py-4">
-              <p className="text-lg font-semibold text-emerald-300">
+              <p className="text-base font-semibold text-emerald-300">
                 {isFree ? copy.priceFreeTrial : copy.priceByEmail}
               </p>
             </div>
@@ -76,10 +77,10 @@ export function PlanComparisonGrid({ currentPlan, localeOverride, compact = fals
               {rows.map((row) => (
                 <li key={row.label} className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2 text-muted-foreground">
-                    <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                    <Check size={16} className="shrink-0 text-emerald-400" />
                     {row.label}
                   </span>
-                  <span className="font-medium text-foreground">{row.value}</span>
+                  <span className="font-medium tabular-nums text-foreground">{row.value}</span>
                 </li>
               ))}
             </ul>
@@ -88,23 +89,18 @@ export function PlanComparisonGrid({ currentPlan, localeOverride, compact = fals
               {isCurrent ? (
                 <Button variant="outline" className="w-full" asChild>
                   <a href={mailHref}>
-                    <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                    <JiggiMail className="h-4 w-4" />
                     {CONTACT_EMAIL}
                   </a>
                 </Button>
               ) : (
                 <Button
-                  className={cn(
-                    "w-full",
-                    isPopular || plan.id === Subscribes.Pro
-                      ? "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                      : "",
-                  )}
+                  className="w-full"
                   variant={isFree ? "outline" : "default"}
                   asChild
                 >
                   <a href={mailHref}>
-                    <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                    <JiggiMail className="h-4 w-4" />
                     {copy.contactToUpgrade}
                   </a>
                 </Button>

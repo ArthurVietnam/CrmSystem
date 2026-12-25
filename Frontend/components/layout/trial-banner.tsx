@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { AlertTriangle, Clock, Mail } from "lucide-react"
+import { AlertTriangle } from "@tidiui/icons/react/alert-triangle"
+import { JiggiClock, JiggiMail } from "@/components/icons/jiggicons"
 import { Button } from "@/components/ui/button"
 import { companyApi } from "@/lib/api/company"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -58,7 +59,7 @@ export function TrialBanner() {
     return (
       <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+          <AlertTriangle size={20} finish="duotone" className="mt-0.5 shrink-0 text-amber-400" />
           <div>
             <p className="font-semibold text-amber-200">
               {isFree ? app.trial.expiredTitle : `${planName} — ${app.companyProfile.statusExpired}`}
@@ -74,7 +75,7 @@ export function TrialBanner() {
           </Button>
           <Button size="sm" asChild className="bg-amber-500 text-zinc-950 hover:bg-amber-400">
             <a href={mailHref} onClick={() => trackEvent("trial_banner_email_clicked", { expired: true })}>
-              <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+              <JiggiMail className="h-4 w-4" />
               {app.trial.extendButton}
             </a>
           </Button>
@@ -86,7 +87,7 @@ export function TrialBanner() {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2.5 text-sm">
       <div className="flex flex-wrap items-center gap-2 text-emerald-200">
-        <Clock className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+        <JiggiClock className="h-4 w-4 shrink-0 text-emerald-400" />
         <span className="font-medium">{app.trial.activeTitle}</span>
         <span className="text-emerald-300/80">· {app.trial.daysLeft(daysLeft)}</span>
       </div>
@@ -102,7 +103,7 @@ export function TrialBanner() {
           onClick={() => trackEvent("trial_banner_email_clicked", { expired: false })}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300 hover:text-emerald-200"
         >
-          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+          <JiggiMail className="h-3.5 w-3.5" />
           {CONTACT_EMAIL}
         </a>
       </div>

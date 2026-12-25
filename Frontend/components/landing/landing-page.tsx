@@ -1,27 +1,29 @@
 import Link from "next/link"
+import { ArrowRight } from "@tidiui/icons/react/arrow-right"
+import { Check } from "@tidiui/icons/react/check"
+import { CheckCircle } from "@tidiui/icons/react/check-circle"
+import { Clipboard } from "@tidiui/icons/react/clipboard"
+import { FileText } from "@tidiui/icons/react/file-text"
+import { Scissors } from "@tidiui/icons/react/scissors"
+import { Users } from "@tidiui/icons/react/users"
+import { XCircle } from "@tidiui/icons/react/x-circle"
 import {
-  ArrowRight,
   Briefcase,
-  Building2,
-  CalendarCheck2,
   Car,
-  Check,
-  CheckCircle2,
-  ClipboardList,
-  FileSpreadsheet,
   GraduationCap,
   Hammer,
-  Mail,
-  MapPin,
-  Scissors,
-  Sparkles,
   Stethoscope,
   UserCog,
-  Users2,
   Wrench,
-  XCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { BrandMark } from "@/components/brand-mark"
+import {
+  JiggiCalendar,
+  JiggiDownload,
+  JiggiMail,
+  JiggiMap,
+} from "@/components/icons/jiggicons"
 import { LandingHeader } from "./landing-header"
 import { LandingHeroActions } from "./landing-hero-actions"
 import { LandingFaq } from "./landing-faq"
@@ -35,8 +37,24 @@ import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { buildLandingJsonLd } from "@/lib/seo"
 import { SEO_PAGES } from "@/lib/seo-pages"
 
-const featureIcons = [Users2, CalendarCheck2, ClipboardList, Briefcase, UserCog, FileSpreadsheet]
-const nicheIcons = [Scissors, Car, Wrench, Stethoscope, GraduationCap, Hammer]
+const featureIcons = [
+  () => <Users size={22} finish="duotone" shape="roundy" />,
+  () => <JiggiCalendar className="h-[22px] w-[22px] jiggi-nudge" />,
+  () => <Clipboard size={22} finish="duotone" shape="roundy" />,
+  () => <Briefcase className="h-5 w-5" aria-hidden="true" />,
+  () => <UserCog className="h-5 w-5" aria-hidden="true" />,
+  () => <JiggiDownload className="h-[22px] w-[22px] jiggi-nudge" />,
+]
+
+const nicheIcons = [
+  () => <Scissors size={20} finish="duotone" shape="roundy" />,
+  () => <Car className="h-5 w-5" aria-hidden="true" />,
+  () => <Wrench className="h-5 w-5" aria-hidden="true" />,
+  () => <Stethoscope className="h-5 w-5" aria-hidden="true" />,
+  () => <GraduationCap className="h-5 w-5" aria-hidden="true" />,
+  () => <Hammer className="h-5 w-5" aria-hidden="true" />,
+]
+
 const footerSeoLinks = [
   SEO_PAGES["crm-pmr"],
   SEO_PAGES["dlya-salona-krasoty"],
@@ -63,60 +81,49 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border/60">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[560px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(16,185,129,0.18),rgba(99,102,241,0.12)_45%,transparent_80%)]"
-          />
-
-          <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-24 lg:pt-20">
+        <section className="border-b border-border/60">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-16 lg:px-8 lg:pb-24 lg:pt-20">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <div className="enter-rise inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
                 <span>{copy.hero.badge}</span>
               </div>
 
-              <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl lg:leading-[1.06]">
+              <h1 className="enter-rise enter-delay-1 mt-6 text-balance text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
                 {copy.hero.title}{" "}
-                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
-                  {copy.hero.titleHighlight}
-                </span>
+                <span className="text-emerald-400">{copy.hero.titleHighlight}</span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              <p className="enter-rise enter-delay-2 mt-6 max-w-[60ch] text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                 {copy.hero.subtitle}
               </p>
 
               <LandingHeroActions copy={copy} />
 
-              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-muted-foreground">
+              <ul className="enter-rise enter-delay-3 mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-muted-foreground">
                 {copy.hero.trustItems.map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                    <CheckCircle size={16} finish="duotone" className="shrink-0 text-emerald-400" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Interactive-looking Workspace Preview */}
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-tr from-emerald-500/15 via-transparent to-indigo-500/15 blur-2xl"
-              />
-              <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/90 shadow-2xl shadow-black/40 backdrop-blur">
-                <div className="flex items-center justify-between border-b border-border/70 bg-muted/40 px-4 py-3">
+            {/* Workspace Preview */}
+            <div className="enter-scale enter-delay-2 relative">
+              <div className="surface-elevated overflow-hidden rounded-2xl border border-border/80 bg-card">
+                <div className="flex items-center justify-between border-b border-border/70 bg-muted/35 px-4 py-3">
                   <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
                   </div>
-                  <p className="truncate text-xs text-muted-foreground">{copy.preview.windowTitle}</p>
+                  <p className="truncate text-xs font-medium text-muted-foreground">{copy.preview.windowTitle}</p>
                   <span className="h-2.5 w-2.5" aria-hidden="true" />
                 </div>
 
-                <div className="grid sm:grid-cols-[128px_1fr]">
+                <div className="grid sm:grid-cols-[132px_1fr]">
                   <div className="hidden border-r border-border/60 bg-background/40 p-3 sm:block">
                     <ul className="space-y-1">
                       {copy.preview.sidebarItems.map((label, idx) => (
@@ -137,31 +144,31 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   <div className="space-y-4 p-4 sm:p-5">
                     <div className="grid grid-cols-2 gap-3">
                       {copy.preview.stats.map((stat) => (
-                        <div key={stat.label} className="rounded-xl border border-border/70 bg-background/60 p-3">
+                        <div key={stat.label} className="rounded-xl border border-border/60 bg-background/55 p-3">
                           <p className="text-[11px] text-muted-foreground">{stat.label}</p>
-                          <p className="mt-1 text-xl font-semibold tracking-tight">{stat.value}</p>
+                          <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{stat.value}</p>
                           <p className="mt-0.5 text-[11px] text-emerald-400">{stat.delta}</p>
                         </div>
                       ))}
                     </div>
 
-                    <div className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+                    <div className="rounded-xl border border-border/60 bg-background/55 p-3.5">
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <p className="text-xs font-medium text-foreground">{copy.preview.upcomingTitle}</p>
-                        <span className="hidden items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-300 sm:inline-flex">
-                          <FileSpreadsheet className="h-3 w-3" aria-hidden="true" />
+                        <span className="hidden items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300 sm:inline-flex">
+                          <FileText size={12} />
                           {copy.preview.exportBadge}
                         </span>
                       </div>
-                      <ul className="space-y-2">
+                      <ul className="divide-y divide-border/50">
                         {copy.preview.appointments.map((row, idx) => (
                           <li
                             key={row.client}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-card/70 px-3 py-2 text-xs"
+                            className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 text-xs"
                           >
                             <div className="min-w-0">
                               <p className="truncate font-medium">
-                                <span className="mr-2 font-mono text-emerald-400">{row.time}</span>
+                                <span className="mr-2 font-medium tabular-nums text-emerald-400">{row.time}</span>
                                 {row.client}
                               </p>
                               <p className="truncate text-[11px] text-muted-foreground">{row.service}</p>
@@ -169,10 +176,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
                             <span
                               className={
                                 idx === 2
-                                  ? "shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300"
+                                  ? "shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300"
                                   : idx === 1
-                                    ? "shrink-0 rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-300"
-                                    : "shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                    ? "shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-200"
+                                    : "shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                               }
                             >
                               {row.status}
@@ -188,13 +195,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* Before / After — Plain language comparison */}
+        {/* Before / After — Clean hairline editorial comparison */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-              {copy.painCompare.eyebrow}
-            </p>
-            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+          <div className="max-w-[65ch]">
+            <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
               {copy.painCompare.title}
             </h2>
             <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground">
@@ -202,25 +206,25 @@ export function LandingPage({ locale }: { locale: Locale }) {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-rose-500/20 bg-card/50 p-6 sm:p-8">
-              <h3 className="text-lg font-semibold text-rose-300">{copy.painCompare.beforeTitle}</h3>
-              <ul className="mt-5 space-y-3.5">
+          <div className="mt-10 grid overflow-hidden rounded-2xl border border-border/80 bg-card md:grid-cols-2 md:divide-x md:divide-border/70">
+            <div className="border-b border-border/70 p-6 sm:p-8 md:border-b-0">
+              <h3 className="text-base font-semibold text-rose-300 sm:text-lg">{copy.painCompare.beforeTitle}</h3>
+              <ul className="mt-5 divide-y divide-border/50">
                 {copy.painCompare.beforeItems.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-6 text-muted-foreground sm:text-base">
-                    <XCircle className="mt-1 h-5 w-5 shrink-0 text-rose-400/80" aria-hidden="true" />
+                  <li key={item} className="flex gap-3 py-3.5 first:pt-0 last:pb-0 text-sm leading-6 text-muted-foreground sm:text-base">
+                    <XCircle size={18} className="mt-1 shrink-0 text-rose-400/85" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.04] p-6 sm:p-8">
-              <h3 className="text-lg font-semibold text-emerald-300">{copy.painCompare.afterTitle}</h3>
-              <ul className="mt-5 space-y-3.5">
+            <div className="bg-emerald-500/[0.03] p-6 sm:p-8">
+              <h3 className="text-base font-semibold text-emerald-300 sm:text-lg">{copy.painCompare.afterTitle}</h3>
+              <ul className="mt-5 divide-y divide-emerald-500/15">
                 {copy.painCompare.afterItems.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-6 text-foreground/90 sm:text-base">
-                    <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
+                  <li key={item} className="flex gap-3 py-3.5 first:pt-0 last:pb-0 text-sm leading-6 text-foreground/95 sm:text-base">
+                    <CheckCircle size={18} finish="duotone" className="mt-1 shrink-0 text-emerald-400" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -229,31 +233,34 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* Features */}
+        {/* Features — Asymmetric bento rhythm */}
         <section id="features" className="scroll-mt-20 border-y border-border/60 bg-card/30">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-            <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                {copy.features.eyebrow}
-              </p>
-              <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+            <div className="max-w-[65ch]">
+              <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
                 {copy.features.title}
               </h2>
             </div>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-12">
               {copy.features.items.map((item, idx) => {
-                const Icon = featureIcons[idx] ?? ClipboardList
+                const renderIcon = featureIcons[idx] ?? featureIcons[2]
+                const spanClass =
+                  idx === 0 || idx === 5
+                    ? "lg:col-span-5"
+                    : idx === 1 || idx === 4
+                      ? "lg:col-span-4"
+                      : "lg:col-span-3"
                 return (
                   <article
                     key={item.title}
-                    className="rounded-2xl border border-border/70 bg-background/70 p-6 transition-colors hover:border-emerald-500/40"
+                    className={`group surface-card hover-lift rounded-2xl border border-border/75 bg-card p-6 hover:border-emerald-500/40 ${spanClass}`}
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+                      {renderIcon()}
                     </span>
-                    <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                    <h3 className="mt-5 text-lg font-semibold tracking-tight">{item.title}</h3>
+                    <p className="mt-2 max-w-[46ch] text-sm leading-6 text-muted-foreground">{item.description}</p>
                   </article>
                 )
               })}
@@ -263,11 +270,8 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* Who it's for (Niches) */}
         <section id="who-for" className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-              {copy.niches.eyebrow}
-            </p>
-            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+          <div className="max-w-[65ch]">
+            <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
               {copy.niches.title}
             </h2>
             <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground">
@@ -275,9 +279,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid divide-y divide-border/70 border-y border-border/70 md:grid-cols-2 md:divide-y-0">
             {copy.niches.items.map((niche, idx) => {
-              const Icon = nicheIcons[idx] ?? Briefcase
+              const renderIcon = nicheIcons[idx] ?? nicheIcons[2]
               const nicheHref =
                 locale === "ru" && idx === 0
                   ? "/dlya-salona-krasoty"
@@ -286,36 +290,39 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     : null
               const inner = (
                 <>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-300">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-card text-emerald-400">
+                    {renderIcon()}
                   </span>
-                  <div className="min-w-0">
-                    <h3 className={nicheHref ? "font-semibold group-hover:text-emerald-300" : "font-semibold"}>
-                      {niche.title}
-                    </h3>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className={nicheHref ? "font-semibold tracking-tight transition-colors group-hover:text-emerald-300" : "font-semibold tracking-tight"}>
+                        {niche.title}
+                      </h3>
+                      {nicheHref && (
+                        <ArrowRight
+                          size={16}
+                          className="shrink-0 text-emerald-400 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
+                        />
+                      )}
+                    </div>
                     <p className="mt-1 text-sm leading-6 text-muted-foreground">{niche.examples}</p>
-                    {nicheHref && (
-                      <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
-                        Подробнее
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </p>
-                    )}
                   </div>
                 </>
               )
+              const borderClass = "md:border-b md:border-border/70 md:odd:pr-8 md:even:pl-8 md:even:border-l md:[&:nth-last-child(-n+2)]:border-b-0"
               if (nicheHref) {
                 return (
                   <Link
                     key={niche.title}
                     href={nicheHref}
-                    className="group flex gap-4 rounded-2xl border border-border/70 bg-card/50 p-5 transition-colors hover:border-emerald-500/40"
+                    className={`group flex gap-4 py-6 transition-colors hover:bg-card/40 ${borderClass}`}
                   >
                     {inner}
                   </Link>
                 )
               }
               return (
-                <div key={niche.title} className="flex gap-4 rounded-2xl border border-border/70 bg-card/50 p-5">
+                <div key={niche.title} className={`flex gap-4 py-6 ${borderClass}`}>
                   {inner}
                 </div>
               )
@@ -326,40 +333,38 @@ export function LandingPage({ locale }: { locale: Locale }) {
         {/* How it works */}
         <section id="how-it-works" className="scroll-mt-20 border-y border-border/60 bg-card/30">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-            <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                {copy.howItWorks.eyebrow}
-              </p>
-              <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+            <div className="max-w-[65ch]">
+              <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
                 {copy.howItWorks.title}
               </h2>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <ol className="mt-10 grid gap-8 md:grid-cols-3">
               {copy.howItWorks.steps.map((s) => (
-                <div key={s.step} className="rounded-2xl border border-border/70 bg-background/70 p-6">
-                  <span className="font-mono text-sm font-semibold text-emerald-400">{s.step}</span>
-                  <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{s.description}</p>
-                </div>
+                <li key={s.step} className="border-t border-border/80 pt-5">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-emerald-500/35 bg-emerald-500/10 text-xs font-semibold tabular-nums text-emerald-300">
+                    {s.step}
+                  </span>
+                  <h3 className="mt-4 text-xl font-semibold tracking-tight">{s.title}</h3>
+                  <p className="mt-2 max-w-[42ch] text-sm leading-6 text-muted-foreground">{s.description}</p>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
         {/* Pridnestrovie Region */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card/90 to-emerald-950/30 p-7 sm:p-10 lg:p-12">
+          <div className="surface-card rounded-3xl border border-border/80 bg-card p-7 sm:p-10 lg:p-12">
             <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
               <div>
-                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  {copy.region.eyebrow}
-                </p>
-                <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                  <JiggiMap className="h-5 w-5" />
+                </div>
+                <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
                   {copy.region.title}
                 </h2>
-                <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground">
+                <p className="mt-4 max-w-[60ch] text-pretty text-base leading-7 text-muted-foreground">
                   {copy.region.subtitle}
                 </p>
                 <p className="mt-4 text-sm text-emerald-300/90">{copy.region.note}</p>
@@ -382,22 +387,19 @@ export function LandingPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        {/* 14-day Free Trial */}
+        {/* 14-day Free Trial & Plans */}
         <section id="trial" className="scroll-mt-20 border-y border-border/60 bg-card/30">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                  {copy.trial.eyebrow}
-                </p>
-                <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+                <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
                   {copy.trial.title}
                 </h2>
-                <p className="mt-4 text-pretty text-base leading-7 text-muted-foreground">
+                <p className="mt-4 max-w-[52ch] text-pretty text-base leading-7 text-muted-foreground">
                   {copy.trial.subtitle}
                 </p>
 
-                <div className="mt-8 rounded-2xl border border-border/80 bg-background/70 p-5">
+                <div className="mt-8 rounded-2xl border border-border/80 bg-card p-5">
                   <p className="text-sm font-semibold">{copy.trial.afterTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{copy.trial.afterText}</p>
                   <TrackedAnchor
@@ -406,22 +408,22 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     eventProps={{ location: "trial_info", locale }}
                     className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-400 transition-colors hover:text-emerald-300"
                   >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <JiggiMail className="h-4 w-4" />
                     {copy.trial.emailCta}
                   </TrackedAnchor>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-emerald-500/40 bg-card p-7 shadow-2xl shadow-emerald-950/30 sm:p-9">
+              <div className="surface-elevated rounded-3xl border border-emerald-500/35 bg-card p-7 sm:p-9">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <span className="inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+                    <span className="inline-flex rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
                       {copy.trial.cardBadge}
                     </span>
-                    <h3 className="mt-3 text-2xl font-semibold">{copy.trial.cardTitle}</h3>
+                    <h3 className="mt-3 text-2xl font-semibold tracking-tight">{copy.trial.cardTitle}</h3>
                   </div>
                   <div className="text-left sm:text-right">
-                    <p className="text-4xl font-semibold tracking-tight">{copy.trial.priceValue}</p>
+                    <p className="text-4xl font-semibold tabular-nums tracking-tight">{copy.trial.priceValue}</p>
                     <p className="text-sm text-muted-foreground">{copy.trial.priceSub}</p>
                   </div>
                 </div>
@@ -429,25 +431,21 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 <ul className="mt-8 grid gap-3.5 sm:grid-cols-2">
                   {copy.trial.included.map((item) => (
                     <li key={item} className="flex gap-3 text-sm leading-6">
-                      <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                      <Check size={16} className="mt-1 shrink-0 text-emerald-400" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Button
-                    size="lg"
-                    asChild
-                    className="h-12 flex-1 bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                  >
+                  <Button size="lg" asChild className="h-12 flex-1">
                     <TrackedLink
                       href="/register/company"
                       eventName="landing_cta_clicked"
                       eventProps={{ location: "trial_card", target: "register", locale }}
                     >
                       {copy.trial.cta}
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                      <ArrowRight size={18} />
                     </TrackedLink>
                   </Button>
                   <Button size="lg" variant="outline" asChild className="h-12">
@@ -456,7 +454,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                       eventName="contact_email_clicked"
                       eventProps={{ location: "trial_card", locale }}
                     >
-                      <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                      <JiggiMail className="h-4 w-4" />
                       {CONTACT_EMAIL}
                     </TrackedAnchor>
                   </Button>
@@ -476,18 +474,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* FAQ */}
         <section id="faq" className="scroll-mt-20 mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-              {copy.faq.eyebrow}
-            </p>
-            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-              {copy.faq.title}
-            </h2>
-          </div>
-
-          <div className="mt-10">
-            <LandingFaq items={copy.faq.items} />
-          </div>
+          <h2 className="mb-8 text-balance text-center text-3xl font-semibold tracking-tight sm:text-4xl">
+            {copy.faq.title}
+          </h2>
+          <LandingFaq items={copy.faq.items} />
         </section>
       </main>
 
@@ -495,24 +485,22 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <footer className="border-t border-border/70 bg-card/40">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-500 text-white">
-                <Building2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="text-base font-semibold">{copy.brandName}</span>
+            <div className="group flex items-center gap-2.5">
+              <BrandMark size="md" />
+              <span className="text-base font-semibold tracking-tight">{copy.brandName}</span>
             </div>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">{copy.footer.tagline}</p>
+            <p className="mt-3 max-w-[30ch] text-sm leading-6 text-muted-foreground">{copy.footer.tagline}</p>
           </div>
 
           <div>
             <p className="text-sm font-semibold">{copy.footer.productTitle}</p>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li><a href="#features" className="hover:text-foreground">{copy.nav.features}</a></li>
-              <li><a href="#who-for" className="hover:text-foreground">{copy.nav.whoFor}</a></li>
-              <li><a href="#trial" className="hover:text-foreground">{copy.nav.trial}</a></li>
-              <li><a href="#faq" className="hover:text-foreground">{copy.nav.faq}</a></li>
-              <li><Link href="/login" className="hover:text-foreground">{copy.nav.login}</Link></li>
-              <li><Link href="/register/company" className="hover:text-foreground">{copy.nav.register}</Link></li>
+              <li><a href="#features" className="transition-colors hover:text-foreground">{copy.nav.features}</a></li>
+              <li><a href="#who-for" className="transition-colors hover:text-foreground">{copy.nav.whoFor}</a></li>
+              <li><a href="#trial" className="transition-colors hover:text-foreground">{copy.nav.trial}</a></li>
+              <li><a href="#faq" className="transition-colors hover:text-foreground">{copy.nav.faq}</a></li>
+              <li><Link href="/login" className="transition-colors hover:text-foreground">{copy.nav.login}</Link></li>
+              <li><Link href="/register/company" className="transition-colors hover:text-foreground">{copy.nav.register}</Link></li>
             </ul>
           </div>
 
@@ -523,9 +511,9 @@ export function LandingPage({ locale }: { locale: Locale }) {
               href={mailHref}
               eventName="contact_email_clicked"
               eventProps={{ location: "footer", locale }}
-              className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300"
+              className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-emerald-400 transition-colors hover:text-emerald-300"
             >
-              <Mail className="h-4 w-4" aria-hidden="true" />
+              <JiggiMail className="h-4 w-4" />
               {CONTACT_EMAIL}
             </TrackedAnchor>
           </div>
@@ -540,7 +528,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                     className={
                       code === locale
                         ? "font-medium text-emerald-400"
-                        : "hover:text-foreground"
+                        : "transition-colors hover:text-foreground"
                     }
                   >
                     {LOCALE_META[code].shortLabel} — {LOCALE_META[code].nativeName}
@@ -573,10 +561,10 @@ export function LandingPage({ locale }: { locale: Locale }) {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <p>{copy.footer.rights}</p>
-                <Link href="/privacy" className="hover:text-foreground">
+                <Link href="/privacy" className="transition-colors hover:text-foreground">
                   {legal.privacyLinkLabel}
                 </Link>
-                <Link href="/terms" className="hover:text-foreground">
+                <Link href="/terms" className="transition-colors hover:text-foreground">
                   {legal.termsLinkLabel}
                 </Link>
               </div>

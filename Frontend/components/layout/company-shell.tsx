@@ -1,8 +1,12 @@
 "use client"
 
 import type React from "react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { Menu } from "@tidiui/icons/react/menu"
+import { Button } from "@/components/ui/button"
+import { BrandMark } from "@/components/brand-mark"
 import { useAuth } from "@/lib/context/auth-context"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { CompanySidebar } from "@/components/layout/company-sidebar"
@@ -13,6 +17,7 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, userType, isLoading } = useAuth()
   const { app } = useLanguage()
   const router = useRouter()
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || userType !== "company")) {
@@ -22,20 +27,35 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading || !isAuthenticated || userType !== "company") {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-muted-foreground">{app.common.loading}</div>
+      <div className="flex h-screen items-center justify-center bg-background">
+        <div className="text-sm text-muted-foreground">{app.common.loading}</div>
       </div>
     )
   }
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <CompanySidebar />
-      <main className="flex-1 overflow-y-auto bg-background">
-        <div className="flex justify-end border-b border-border/60 px-6 py-2.5">
+    <div className="flex h-screen overflow-hidden bg-background">
+      <CompanySidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Open menu"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu size={20} />
+            </Button>
+            <Link href="/" className="flex items-center gap-2" aria-label={app.common.brandName}>
+              <BrandMark size="sm" />
+              <span className="text-sm font-semibold tracking-tight">{app.common.brandName}</span>
+            </Link>
+          </div>
+          <div className="hidden lg:block" />
           <LanguageSwitcher compact />
-        </div>
-        <div className="container mx-auto p-6">
+        </header>
+        <div className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           <TrialBanner />
           {children}
         </div>

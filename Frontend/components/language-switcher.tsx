@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Globe } from "lucide-react"
+import { JiggiGlobe } from "@/components/icons/jiggicons"
 import { cn } from "@/lib/utils"
 import { LOCALES, LOCALE_META, type Locale } from "@/lib/i18n/config"
 import { useLanguage } from "@/lib/i18n/language-context"
@@ -44,7 +44,7 @@ export function LanguageSwitcher({
         className,
       )}
     >
-      {!compact && <Globe className="ml-2 mr-1 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+      {!compact && <JiggiGlobe className="ml-2 mr-1 h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
       {LOCALES.map((code) => {
         const meta = LOCALE_META[code]
         const isActive = current === code
@@ -57,7 +57,7 @@ export function LanguageSwitcher({
             aria-label={meta.nativeName}
             title={meta.nativeName}
             className={cn(
-              "rounded-full px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "pressable rounded-full px-2.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isActive
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",

@@ -4,7 +4,10 @@ import type React from "react"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Building2, Loader2, Mail } from "lucide-react"
+import { ArrowLeft } from "@tidiui/icons/react/arrow-left"
+import { Loader2 } from "lucide-react"
+import { BrandMark } from "@/components/brand-mark"
+import { JiggiMail } from "@/components/icons/jiggicons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -84,24 +87,22 @@ export default function CompanyRegisterPage() {
   return (
     <main className="flex min-h-screen flex-col bg-background px-4 py-6 sm:px-6">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeft size={16} />
           {app.common.backToHome}
         </Link>
         <LanguageSwitcher compact />
       </div>
 
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
-        <Link href="/" className="mx-auto mb-7 flex w-fit items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-500 text-white">
-            <Building2 className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-semibold">{app.common.brandName}</span>
+      <div className="enter-rise mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
+        <Link href="/" className="group mx-auto mb-7 flex w-fit items-center gap-2.5">
+          <BrandMark size="lg" />
+          <span className="text-lg font-semibold tracking-tight">{app.common.brandName}</span>
         </Link>
 
-        <Card>
+        <Card className="surface-elevated border-border/80">
           <CardHeader>
-            <CardTitle className="text-2xl">{app.auth.registerTitle}</CardTitle>
+            <CardTitle className="text-2xl tracking-tight">{app.auth.registerTitle}</CardTitle>
             <CardDescription>{app.auth.registerSubtitle}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -172,7 +173,7 @@ export default function CompanyRegisterPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                className="w-full"
                 disabled={isLoading || !acceptedTerms}
               >
                 {isLoading ? (
@@ -191,7 +192,7 @@ export default function CompanyRegisterPage() {
                   href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.trial.emailSubject)}`}
                   className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:underline"
                 >
-                  <Mail className="h-3 w-3" aria-hidden="true" />
+                  <JiggiMail className="h-3 w-3" />
                   {CONTACT_EMAIL}
                 </a>
                 <span className="mt-2 block text-[11px] leading-4 text-muted-foreground/90">

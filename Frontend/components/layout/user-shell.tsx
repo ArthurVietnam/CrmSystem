@@ -2,16 +2,25 @@
 
 import type React from "react"
 import { useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { Calendar, Home, LogOut, ShoppingCart, User, Users, Wrench } from "lucide-react"
+import { Home } from "@tidiui/icons/react/home"
+import { LogOut } from "@tidiui/icons/react/log-out"
+import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
+import { User } from "@tidiui/icons/react/user"
+import { Users } from "@tidiui/icons/react/users"
+import { Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { BrandMark } from "@/components/brand-mark"
+import { JiggiCalendar } from "@/components/icons/jiggicons"
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { useAuth } from "@/lib/context/auth-context"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { cn } from "@/lib/utils"
 
 export function UserShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
+  const pathname = usePathname()
   const { isAuthenticated, userType, logout, isLoading } = useAuth()
   const { app } = useLanguage()
 
@@ -27,59 +36,69 @@ export function UserShell({ children }: { children: React.ReactNode }) {
   }
 
   const navItems = [
-    { href: "/user", label: app.navUser.dashboard, icon: Home },
-    { href: "/user/orders", label: app.navUser.orders, icon: ShoppingCart },
-    { href: "/user/appointments", label: app.navUser.appointments, icon: Calendar },
-    { href: "/user/clients", label: app.navUser.clients, icon: Users },
-    { href: "/user/services", label: app.navUser.services, icon: Wrench },
-    { href: "/user/profile", label: app.navUser.profile, icon: User },
+    { href: "/user", label: app.navUser.dashboard, icon: (active: boolean) => <Home size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/orders", label: app.navUser.orders, icon: (active: boolean) => <ShoppingCart size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/appointments", label: app.navUser.appointments, icon: () => <JiggiCalendar className="h-4 w-4" /> },
+    { href: "/user/clients", label: app.navUser.clients, icon: (active: boolean) => <Users size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/services", label: app.navUser.services, icon: () => <Wrench className="h-4 w-4" aria-hidden="true" /> },
+    { href: "/user/profile", label: app.navUser.profile, icon: (active: boolean) => <User size={16} finish={active ? "duotone" : "outline"} /> },
   ]
 
   if (isLoading || !isAuthenticated || userType !== "user") {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-muted-foreground">{app.common.loading}</div>
+      <div className="flex h-screen items-center justify-center bg-background">
+        <div className="text-sm text-muted-foreground">{app.common.loading}</div>
       </div>
     )
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/70">
-        <div className="container mx-auto px-4 py-4">
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2.5" aria-label={app.common.brandName}>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-zinc-950">
-                <User className="h-5 w-5" />
-              </div>
+            <Link href="/" className="group flex items-center gap-2.5" aria-label={app.common.brandName}>
+              <BrandMark size="sm" />
               <div>
-                <p className="text-lg font-bold leading-tight">{app.common.brandName}</p>
-                <p className="text-xs text-muted-foreground">{app.navUser.portalSubtitle}</p>
+                <p className="text-base font-semibold leading-tight tracking-tight">{app.common.brandName}</p>
+                <p className="text-[11px] text-muted-foreground">{app.navUser.portalSubtitle}</p>
               </div>
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <LanguageSwitcher compact />
               <Button variant="outline" size="sm" onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                {app.common.logout}
+                <LogOut size={16} />
+                <span className="hidden sm:inline">{app.common.logout}</span>
               </Button>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="flex flex-col gap-6 md:flex-row">
-          <aside className="w-full shrink-0 md:w-60">
-            <nav className="flex gap-1 overflow-x-auto md:flex-col md:space-y-1">
-              {navItems.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  <Button variant="ghost" className="w-full justify-start whitespace-nowrap">
-                    <item.icon className="mr-2 h-4 w-4" />
+          <aside className="w-full shrink-0 md:w-56">
+            <nav className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:space-y-0.5 md:pb-0">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "pressable flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium",
+                      isActive
+                        ? "bg-emerald-500/12 text-emerald-300"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    <span className={isActive ? "text-emerald-400" : "text-muted-foreground"}>
+                      {item.icon(isActive)}
+                    </span>
                     {item.label}
-                  </Button>
-                </Link>
-              ))}
+                  </Link>
+                )
+              })}
             </nav>
           </aside>
 
