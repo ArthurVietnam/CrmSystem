@@ -15,14 +15,14 @@ export function LandingHeroActions({ copy }: { copy: LandingCopy }) {
 
   if (!isLoading && isAuthenticated) {
     return (
-      <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button size="lg" asChild className="h-12 px-7 text-base font-medium">
+      <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
           <Link
             href={dashboardHref}
             onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "dashboard", locale })}
           >
             {copy.hero.ctaDashboard}
-            <ArrowRight size={18} />
+            <ArrowRight size={17} />
           </Link>
         </Button>
       </div>
@@ -30,24 +30,23 @@ export function LandingHeroActions({ copy }: { copy: LandingCopy }) {
   }
 
   return (
-    <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-3 sm:flex-row">
-      <Button size="lg" asChild className="h-12 px-7 text-base font-medium">
+    <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+      <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
         <Link
           href="/register/company"
           onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "register", locale })}
         >
           {copy.hero.ctaPrimary}
-          <ArrowRight size={18} />
+          <ArrowRight size={17} />
         </Link>
       </Button>
-      <Button size="lg" variant="outline" asChild className="h-12 border-border/80 bg-card/60 px-7 text-base">
-        <Link
-          href="/login"
-          onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "login", locale })}
-        >
-          {copy.hero.ctaSecondary}
-        </Link>
-      </Button>
+      <Link
+        href="/login"
+        onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "login", locale })}
+        className="pressable inline-flex h-12 items-center justify-center rounded-md px-3 text-[15px] font-medium text-[var(--ink-secondary)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--brand)] hover:decoration-[var(--brand)]"
+      >
+        {copy.hero.ctaSecondary}
+      </Link>
     </div>
   )
 }

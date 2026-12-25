@@ -1,19 +1,28 @@
 import Link from "next/link"
 import { ArrowRight } from "@tidiui/icons/react/arrow-right"
-import { CheckCircle } from "@tidiui/icons/react/check-circle"
 import { ChevronRight } from "@tidiui/icons/react/chevron-right"
-import { XCircle } from "@tidiui/icons/react/x-circle"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiMail } from "@/components/icons/jiggicons"
 import { LandingFaq } from "./landing-faq"
+import { LandingPlans } from "./landing-plans"
+import { InteractiveLedger, type LedgerRow } from "./interactive-ledger"
+import { BeforeAfterSpread } from "./before-after-switch"
 import { TrackedAnchor, TrackedLink } from "./tracked-links"
-import { PlanComparisonGrid } from "@/components/plans/plan-comparison-grid"
 import { LocaleSync, LanguageSwitcher } from "@/components/language-switcher"
 import { CONTACT_EMAIL, LOCALE_META } from "@/lib/i18n/config"
 import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { SEO_PAGES, buildSeoPageJsonLd, type SeoPageSlug } from "@/lib/seo-pages"
+
+const SLUG_ACCENT: Record<SeoPageSlug, "teal" | "mulberry" | "cobalt" | "pine"> = {
+  "crm-pmr": "teal",
+  "dlya-salona-krasoty": "mulberry",
+  "dlya-avtoservisa": "cobalt",
+  "ro-crm-pridnestrovie": "pine",
+}
+
+const SLUG_TIME_FALLBACK = ["10:00", "12:30", "15:00", "17:15"]
 
 export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
   const page = SEO_PAGES[slug]
@@ -22,25 +31,42 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
   const homeHref = LOCALE_META[page.locale].landingPath
   const jsonLd = buildSeoPageJsonLd(slug)
   const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(page.meta.title)}`
+  const accent = SLUG_ACCENT[slug]
+
+  const ledgerRows: LedgerRow[] = page.preview.rows.map((row, idx) => {
+    const primaryTime = row.primary.match(/^(\d{1,2}:\d{2})\s*·\s*(.+)$/)
+    const extractedTime =
+      primaryTime?.[1] ?? row.meta.match(/\d{1,2}:\d{2}/)?.[0] ?? SLUG_TIME_FALLBACK[idx] ?? "14:00"
+    const cleanPrimary = primaryTime ? primaryTime[2] : row.primary
+    return {
+      id: `${slug}-row-${idx}`,
+      time: extractedTime,
+      primary: cleanPrimary,
+      secondary: row.secondary,
+      status: row.tone === "emerald" ? "done" : row.tone === "indigo" ? "in_progress" : "scheduled",
+    }
+  })
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+    <div className="landing-world min-h-screen overflow-x-clip" data-accent={accent}>
       <LocaleSync locale={page.locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href={homeHref} className="group flex shrink-0 items-center gap-2.5" aria-label="DniestrCRM">
-            <BrandMark size="md" />
-            <span className="text-base font-semibold tracking-tight sm:text-lg">DniestrCRM</span>
+            <BrandMark size="md" tone="landing" />
+            <span className="font-display text-base font-semibold tracking-tight text-[var(--ink)] sm:text-lg">
+              DniestrCRM
+            </span>
           </Link>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             <LanguageSwitcher mode="route" activeLocale={page.locale} compact />
-            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+            <Button variant="ghost" size="sm" asChild className="hidden text-[var(--ink-secondary)] sm:inline-flex">
               <Link href="/login">{page.hero.secondaryCta}</Link>
             </Button>
             <Button size="sm" asChild>
@@ -53,7 +79,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
                 <span className="sm:hidden">
                   {page.locale === "ro" ? "14 zile" : page.locale === "en" ? "14 days" : "14 дн."}
                 </span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </TrackedLink>
             </Button>
           </div>
@@ -61,162 +87,109 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="border-b border-border/60">
+        {/* Hero — Domain-accented Daylight Split + Interactive Ledger */}
+        <section className="border-b border-[var(--rule)] bg-white">
           <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pb-24 lg:pt-12">
-            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-              <Link href={homeHref} className="transition-colors hover:text-foreground">
+            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] sm:text-sm">
+              <Link href={homeHref} className="hover:text-[var(--brand)]">
                 {page.breadcrumbHome}
               </Link>
               <ChevronRight size={14} />
-              <span className="text-foreground">{page.breadcrumbCurrent}</span>
+              <span className="text-[var(--ink)]">{page.breadcrumbCurrent}</span>
             </nav>
 
-            <div className="grid gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+            <div className="grid gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-14">
               <div>
-                <div className="enter-rise inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-xs font-medium text-emerald-300 sm:text-sm">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                <p className="enter-rise inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--brand)]" aria-hidden="true" />
                   <span>{page.hero.badge}</span>
-                </div>
+                </p>
 
-                <h1 className="enter-rise enter-delay-1 mt-6 text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:leading-[1.08]">
+                <h1 className="font-display enter-rise enter-delay-1 mt-5 text-balance text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
                   {page.hero.title}{" "}
-                  <span className="text-emerald-400">{page.hero.titleHighlight}</span>
+                  <span className="text-[var(--brand)]">{page.hero.titleHighlight}</span>
                 </h1>
 
-                <p className="enter-rise enter-delay-2 mt-6 max-w-[60ch] text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                <p className="enter-rise enter-delay-2 mt-6 max-w-[56ch] text-pretty text-base leading-7 text-[var(--ink-secondary)] sm:text-[1.06rem] sm:leading-8">
                   {page.hero.subtitle}
                 </p>
 
-                <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Button size="lg" asChild className="h-12 px-7 text-base font-medium">
+                <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
                     <TrackedLink
                       href="/register/company"
                       eventName="landing_cta_clicked"
                       eventProps={{ location: `seo_${slug}_hero`, target: "register", locale: page.locale }}
                     >
                       {page.hero.primaryCta}
-                      <ArrowRight size={18} />
+                      <ArrowRight size={17} />
                     </TrackedLink>
                   </Button>
-                  <Button size="lg" variant="outline" asChild className="h-12 bg-card/60 px-7 text-base">
-                    <Link href="/login">{page.hero.secondaryCta}</Link>
-                  </Button>
+                  <Link
+                    href="/login"
+                    className="pressable inline-flex h-12 items-center justify-center rounded-md px-3 text-[15px] font-medium text-[var(--ink-secondary)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--brand)] hover:decoration-[var(--brand)]"
+                  >
+                    {page.hero.secondaryCta}
+                  </Link>
                 </div>
               </div>
 
-              {/* Domain-specific Preview Card */}
-              <div className="enter-scale enter-delay-2 surface-elevated overflow-hidden rounded-2xl border border-border/80 bg-card">
-                <div className="flex items-center justify-between border-b border-border/70 bg-muted/35 px-4 py-3">
-                  <p className="text-xs font-medium text-foreground">{page.preview.title}</p>
-                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                    {page.preview.badge}
-                  </span>
-                </div>
-
-                <div className="space-y-4 p-4 sm:p-5">
-                  <div className="grid grid-cols-3 gap-3">
-                    {page.preview.stats.map((stat) => (
-                      <div key={stat.label} className="rounded-xl border border-border/60 bg-background/55 p-3">
-                        <p className="text-[11px] text-muted-foreground">{stat.label}</p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{stat.value}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="rounded-xl border border-border/60 bg-background/55 p-3.5">
-                    <p className="mb-3 text-xs font-medium text-foreground">{page.preview.rowsTitle}</p>
-                    <ul className="divide-y divide-border/50">
-                      {page.preview.rows.map((row) => (
-                        <li
-                          key={row.primary + row.secondary}
-                          className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-medium">{row.primary}</p>
-                            <p className="truncate text-[11px] text-muted-foreground">
-                              {row.secondary} · {row.meta}
-                            </p>
-                          </div>
-                          <span
-                            className={
-                              row.tone === "emerald"
-                                ? "shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300"
-                                : row.tone === "indigo"
-                                  ? "shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-200"
-                                  : "shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-                            }
-                          >
-                            {row.status}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {page.preview.summaryLabel && page.preview.summaryValue && (
-                      <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3 text-sm">
-                        <span className="text-muted-foreground">{page.preview.summaryLabel}</span>
-                        <span className="font-semibold tabular-nums text-emerald-400">{page.preview.summaryValue}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
+              <div className="enter-scale enter-delay-2">
+                <InteractiveLedger
+                  title={page.preview.title}
+                  dateLabel={page.preview.badge}
+                  rows={ledgerRows}
+                  stats={page.preview.stats}
+                  locale={page.locale}
+                  surfaceId={`seo_${slug}`}
+                  summaryLabel={page.preview.summaryLabel}
+                  summaryValue={page.preview.summaryValue}
+                />
               </div>
             </div>
           </div>
         </section>
 
         {/* Compare */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-[65ch]">
-            <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-              {page.compare.title}
-            </h2>
-            <p className="mt-4 text-base leading-7 text-muted-foreground">{page.compare.subtitle}</p>
-          </div>
-
-          <div className="mt-10 grid overflow-hidden rounded-2xl border border-border/80 bg-card md:grid-cols-2 md:divide-x md:divide-border/70">
-            <div className="border-b border-border/70 p-6 sm:p-8 md:border-b-0">
-              <h3 className="text-base font-semibold text-rose-300 sm:text-lg">{page.compare.leftTitle}</h3>
-              <ul className="mt-5 divide-y divide-border/50">
-                {page.compare.leftItems.map((item) => (
-                  <li key={item} className="flex gap-3 py-3.5 first:pt-0 last:pb-0 text-sm leading-6 text-muted-foreground sm:text-base">
-                    <XCircle size={18} className="mt-1 shrink-0 text-rose-400/85" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+        <section className="border-b border-[var(--rule)] bg-[var(--surface-band)]">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+            <div className="max-w-[62ch]">
+              <h2 className="font-display text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
+                {page.compare.title}
+              </h2>
+              <p className="mt-4 text-base leading-7 text-[var(--ink-secondary)]">{page.compare.subtitle}</p>
             </div>
 
-            <div className="bg-emerald-500/[0.03] p-6 sm:p-8">
-              <h3 className="text-base font-semibold text-emerald-300 sm:text-lg">{page.compare.rightTitle}</h3>
-              <ul className="mt-5 divide-y divide-emerald-500/15">
-                {page.compare.rightItems.map((item) => (
-                  <li key={item} className="flex gap-3 py-3.5 first:pt-0 last:pb-0 text-sm leading-6 text-foreground/95 sm:text-base">
-                    <CheckCircle size={18} finish="duotone" className="mt-1 shrink-0 text-emerald-400" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="mt-10">
+              <BeforeAfterSpread
+                beforeTitle={page.compare.leftTitle}
+                beforeItems={page.compare.leftItems}
+                afterTitle={page.compare.rightTitle}
+                afterItems={page.compare.rightItems}
+              />
             </div>
           </div>
         </section>
 
-        {/* Workflows */}
-        <section className="border-y border-border/60 bg-card/30">
+        {/* Workflows — Crisp open-rule 2-column layout */}
+        <section className="border-b border-[var(--rule)] bg-white">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-            <h2 className="max-w-[65ch] text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="font-display max-w-[60ch] text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
               {page.workflows.title}
             </h2>
 
-            <div className="mt-10 grid divide-y divide-border/70 border-y border-border/70 sm:grid-cols-2 sm:divide-y-0">
+            <div className="mt-10 grid divide-y divide-[var(--rule)] border-y border-[var(--rule)] sm:grid-cols-2 sm:divide-y-0">
               {page.workflows.items.map((item) => (
                 <article
                   key={item.title}
-                  className="py-6 sm:border-b sm:border-border/70 sm:odd:pr-8 sm:even:border-l sm:even:pl-8 sm:[&:nth-last-child(-n+2)]:border-b-0"
+                  className="py-6 sm:border-b sm:border-[var(--rule)] sm:odd:pr-8 sm:even:border-l sm:even:pl-8 sm:[&:nth-last-child(-n+2)]:border-b-0"
                 >
-                  <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
-                  <p className="mt-2 max-w-[48ch] text-sm leading-6 text-muted-foreground">{item.description}</p>
+                  <h3 className="font-display text-lg font-semibold tracking-tight text-[var(--ink)]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 max-w-[48ch] text-sm leading-6 text-[var(--ink-secondary)] sm:text-[15px]">
+                    {item.description}
+                  </p>
                 </article>
               ))}
             </div>
@@ -224,18 +197,24 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
         </section>
 
         {/* Plans */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="mb-8 max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight">{plansCopy.sectionTitle}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">{plansCopy.sectionSubtitle}</p>
+        <section className="border-b border-[var(--rule)] bg-[var(--surface-band)]">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+            <div className="mb-8 max-w-2xl">
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)]">
+                {plansCopy.sectionTitle}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--ink-secondary)] sm:text-base">
+                {plansCopy.sectionSubtitle}
+              </p>
+            </div>
+            <LandingPlans locale={page.locale} />
           </div>
-          <PlanComparisonGrid localeOverride={page.locale} compact />
         </section>
 
         {/* FAQ */}
-        <section className="border-y border-border/60 bg-card/30">
+        <section className="border-b border-[var(--rule)] bg-white">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-            <h2 className="mb-8 text-center text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="font-display mb-8 text-center text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
               {page.faq.title}
             </h2>
             <LandingFaq items={page.faq.items} />
@@ -243,31 +222,42 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
         </section>
 
         {/* Related */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-semibold tracking-tight">{page.relatedTitle}</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            {page.relatedSlugs.map((relSlug) => {
-              const rel = SEO_PAGES[relSlug]
-              return (
-                <Link
-                  key={relSlug}
-                  href={rel.path}
-                  className="group surface-card hover-lift rounded-2xl border border-border/75 bg-card p-5 hover:border-emerald-500/40"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold group-hover:text-emerald-300">{rel.navLabel}</p>
-                    <ArrowRight size={16} className="shrink-0 text-emerald-400 transition-transform duration-150 group-hover:translate-x-0.5" />
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{rel.meta.description}</p>
-                </Link>
-              )
-            })}
+        <section className="bg-[var(--surface-band)]">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--ink)]">
+              {page.relatedTitle}
+            </h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              {page.relatedSlugs.map((relSlug) => {
+                const rel = SEO_PAGES[relSlug]
+                return (
+                  <Link
+                    key={relSlug}
+                    href={rel.path}
+                    className="group paper-stack hover-lift rounded-2xl border border-[var(--rule)] bg-white p-5 hover:border-[var(--brand)]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-display font-semibold text-[var(--ink)] group-hover:text-[var(--brand)]">
+                        {rel.navLabel}
+                      </p>
+                      <ArrowRight
+                        size={16}
+                        className="shrink-0 text-[var(--brand)] transition-transform duration-150 group-hover:translate-x-1"
+                      />
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-sm text-[var(--ink-secondary)]">
+                      {rel.meta.description}
+                    </p>
+                  </Link>
+                )
+              })}
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border/70 bg-card/40">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-8">
+      <footer className="border-t border-[var(--rule)] bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-[var(--ink-secondary)] sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p>{page.footerNote}</p>
@@ -275,25 +265,25 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
                 href={mailHref}
                 eventName="contact_email_clicked"
                 eventProps={{ location: `seo_${slug}_footer`, locale: page.locale }}
-                className="mt-1 inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300"
+                className="mt-1 inline-flex items-center gap-1.5 font-semibold text-[var(--brand)] hover:text-[var(--brand-hover)]"
               >
                 <JiggiMail className="h-3.5 w-3.5" />
                 {CONTACT_EMAIL}
               </TrackedAnchor>
             </div>
             <div className="flex flex-wrap gap-5">
-              <Link href={homeHref} className="transition-colors hover:text-foreground">
+              <Link href={homeHref} className="hover:text-[var(--ink)]">
                 {page.breadcrumbHome}
               </Link>
-              <Link href="/privacy" className="transition-colors hover:text-foreground">
+              <Link href="/privacy" className="hover:text-[var(--ink)]">
                 {legal.privacyLinkLabel}
               </Link>
-              <Link href="/terms" className="transition-colors hover:text-foreground">
+              <Link href="/terms" className="hover:text-[var(--ink)]">
                 {legal.termsLinkLabel}
               </Link>
             </div>
           </div>
-          <p className="border-t border-border/50 pt-3 text-xs leading-5 text-muted-foreground/85">
+          <p className="border-t border-[var(--rule)] pt-3 text-xs leading-5 text-[var(--ink-muted)]">
             {legal.betaNotice}
           </p>
         </div>

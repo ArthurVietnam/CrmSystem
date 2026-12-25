@@ -16,7 +16,7 @@ export function LandingFaq({ items }: { items: FaqItem[] }) {
     <Accordion
       type="single"
       collapsible
-      className="w-full divide-y divide-border/70 border-y border-border/70"
+      className="w-full divide-y divide-[var(--rule)] border-y border-[var(--rule)]"
       onValueChange={(value) => {
         if (!value) return
         const idx = Number(value.replace("faq-", ""))
@@ -28,10 +28,10 @@ export function LandingFaq({ items }: { items: FaqItem[] }) {
     >
       {items.map((item, idx) => (
         <AccordionItem key={item.question} value={`faq-${idx}`} className="border-0">
-          <AccordionTrigger className="py-5 text-left text-base font-medium transition-colors duration-150 hover:text-emerald-300 hover:no-underline sm:text-lg">
+          <AccordionTrigger className="font-display py-5 text-left text-base font-semibold text-[var(--ink)] transition-colors duration-150 hover:text-[var(--brand)] hover:no-underline sm:text-lg">
             {item.question}
           </AccordionTrigger>
-          <AccordionContent className="max-w-[68ch] pb-6 text-sm leading-7 text-muted-foreground sm:text-base">
+          <AccordionContent className="max-w-[68ch] pb-6 text-sm leading-7 text-[var(--ink-secondary)] sm:text-[15px]">
             {item.answer}
           </AccordionContent>
         </AccordionItem>

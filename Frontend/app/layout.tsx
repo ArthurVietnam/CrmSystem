@@ -1,7 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { cookies, headers } from "next/headers"
-import { Inter } from "next/font/google"
+import { Geologica, Inter, Onest } from "next/font/google"
 import { Suspense } from "react"
 import "./globals.css"
 import { AuthProvider } from "@/lib/context/auth-context"
@@ -15,6 +15,18 @@ import { LANDING_COPY } from "@/lib/i18n/landing-copy"
 const inter = Inter({
   subsets: ["latin", "latin-ext", "cyrillic"],
   variable: "--font-inter",
+  display: "swap",
+})
+
+const geologica = Geologica({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-geologica",
+  display: "swap",
+})
+
+const onest = Onest({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-onest",
   display: "swap",
 })
 
@@ -58,7 +70,10 @@ export default async function RootLayout({
   )
 
   return (
-    <html lang={LOCALE_META[initialLocale].htmlLang} className={`dark ${inter.variable}`}>
+    <html
+      lang={LOCALE_META[initialLocale].htmlLang}
+      className={`dark ${inter.variable} ${geologica.variable} ${onest.variable}`}
+    >
       <body className="font-sans antialiased">
         <LanguageProvider initialLocale={initialLocale}>
           <Suspense fallback={null}>

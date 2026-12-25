@@ -275,3 +275,123 @@
     transform: none;
   }
 }
+
+/* ============================================================================
+   DAYLIGHT WORKBENCH WORLD — Scoped exclusively to public landing & SEO pages
+   Sharp chalk-white + cool mist-slate + deep river teal (domain-accented per page)
+   ============================================================================ */
+
+.landing-world {
+  --brand: #0d5c63;
+  --brand-hover: #094449;
+  --brand-soft: #e6f2f3;
+  --brand-soft-border: #bdd9dc;
+  --brand-ink: #ffffff;
+  --brand-deep: #0b3f44;
+  --brand-on-deep: #e6f4f5;
+
+  --surface-canvas: #ffffff;
+  --surface-band: #f3f6f8;
+  --surface-paper: #ffffff;
+  --ink: #101920;
+  --ink-secondary: #42525e;
+  --ink-muted: #5a6a76;
+  --rule: #d9e1e6;
+  --rule-strong: #c2ced6;
+
+  /* Map shadcn CSS tokens inside .landing-world so shared components auto-adapt */
+  --background: var(--surface-canvas);
+  --foreground: var(--ink);
+  --card: var(--surface-paper);
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-band);
+  --secondary-foreground: var(--ink);
+  --muted: #edf1f4;
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand);
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--brand);
+
+  color-scheme: light;
+  background-color: var(--surface-canvas);
+  color: var(--ink);
+  font-family: var(--font-onest), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+.landing-world[data-accent="mulberry"] {
+  --brand: #6d2e46;
+  --brand-hover: #532235;
+  --brand-soft: #f6ecef;
+  --brand-soft-border: #dfbcc8;
+  --brand-deep: #4e1f32;
+  --brand-on-deep: #f8ecf0;
+}
+
+.landing-world[data-accent="cobalt"] {
+  --brand: #1e3a5f;
+  --brand-hover: #152b47;
+  --brand-soft: #ebf1f7;
+  --brand-soft-border: #bfcfe2;
+  --brand-deep: #152a45;
+  --brand-on-deep: #e8eff7;
+}
+
+.landing-world[data-accent="pine"] {
+  --brand: #115246;
+  --brand-hover: #0c3d34;
+  --brand-soft: #e7f2ef;
+  --brand-soft-border: #b8d8d0;
+  --brand-deep: #0c3b32;
+  --brand-on-deep: #e7f4f1;
+}
+
+.landing-world .font-display {
+  font-family: var(--font-geologica), var(--font-onest), system-ui, sans-serif;
+}
+
+.landing-world ::selection {
+  background-color: color-mix(in srgb, var(--brand) 20%, transparent);
+  color: var(--ink);
+}
+
+.landing-world .ledger-shadow {
+  box-shadow:
+    0 1px 2px rgba(16, 25, 32, 0.06),
+    0 18px 40px -22px rgba(16, 25, 32, 0.24),
+    0 4px 14px -6px rgba(16, 25, 32, 0.12);
+}
+
+.landing-world .paper-stack {
+  box-shadow:
+    0 1px 0 0 #ffffff inset,
+    0 2px 6px -2px rgba(16, 25, 32, 0.06);
+}
+
+/* Faint architectural graph-grid only inside hero workbench preview area */
+.landing-world .workbench-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 25, 32, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 25, 32, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.landing-world .brand-tile {
+  background-color: var(--brand);
+  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--brand) 85%, #000 15%);
+  box-shadow: 0 2px 6px -2px rgba(16, 25, 32, 0.25);
+}
+
+/* Crisp light scrollbar inside landing page */
+.landing-world ::-webkit-scrollbar-thumb {
+  background: #c5cfd6;
+}
+.landing-world ::-webkit-scrollbar-thumb:hover {
+  background: #9eadb8;
+}
