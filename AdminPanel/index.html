@@ -555,7 +555,8 @@
     window.deleteFromTicket = async (id) => {
       const t = state.tickets.find((x) => x.Id === id)
       if (!t) return
-      await window.deleteCompany(t.CompanyId, t.CompanyName)
+      const company = state.companies.find((x) => x.Id === t.CompanyId)
+      await window.deleteCompany(t.CompanyId, company?.Name || t.CompanyName)
     }
 
     window.setCompanyPlan = async (id, value) => {
@@ -657,15 +658,26 @@
       }
     }
 
+    function normalizeCompanyName(s) {
+      return String(s ?? "")
+        .normalize("NFC")
+        .replace(/[\u00A0\u200B-\u200D\uFEFF]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase()
+    }
+
     window.deleteCompany = async (id, name) => {
-      const typed = prompt(`ВНИМАНИЕ: полное удаление компании "${name}" и всех её клиентов, заказов, записей и сотрудников!\nДля подтверждения введите название компании:`)
-      if (typed !== name) {
-        if (typed !== null) flash("Удаление отменено: название не совпало", true)
+      const expected = String(name ?? "").trim()
+      const typed = prompt(`ВНИМАНИЕ: полное удаление компании "${expected}" и всех её клиентов, заказов, записей и сотрудников!\nДля подтверждения введите название компании:`)
+      if (typed === null) return
+      if (normalizeCompanyName(typed) !== normalizeCompanyName(expected)) {
+        flash(`Удаление отменено: ожидалось «${expected}», введено «${typed.trim()}»`, true)
         return
       }
       try {
         await api(`/api/companies/${encodeURIComponent(id)}`, { method: "DELETE" })
-        flash(`Компания "${name}" полностью удалена`)
+        flash(`Компания "${expected}" полностью удалена`)
         await loadAll()
       } catch (e) {
         flash(e.message, true)
