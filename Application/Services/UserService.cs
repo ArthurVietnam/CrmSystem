@@ -41,42 +41,53 @@ public class UserService
         return _mapper.Map<UserReadDto>(entity);
     }
 
-    public async Task UpdateRoleAsync(Guid userId, UserRole role)
+    public async Task UpdateRoleAsync(Guid userId, Guid companyId, UserRole role)
     {
-        var user = await _repository.GetByIdAsync(userId) ??
-                   throw new NotFoundException("User Not Found");
-        
+        var user = await _repository.GetByIdAsync(userId);
+        if (user == null || user.CompanyId != companyId)
+            throw new NotFoundException("User Not Found");
+
         user.UpdateRole(role);
         await _repository.UpdateAsync(user);
     }
 
-    public async Task<UserReadDto> GetByIdAsync(Guid id)
+    public async Task<UserReadDto> GetByIdAsync(Guid id, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(id) 
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("User not found");
+        return _mapper.Map<UserReadDto>(entity);
+    }
+
+    public async Task<UserReadDto> GetByIdForAuthAsync(Guid id)
+    {
+        var entity = await _repository.GetByIdAsync(id)
             ?? throw new NotFoundException("User not found");
         return _mapper.Map<UserReadDto>(entity);
     }
 
-    public async Task UpdateAsync(UserUpdateDto dto,Guid companyId)
+    public async Task UpdateAsync(UserUpdateDto dto, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(dto.Id) 
-            ?? throw new NotFoundException("User not found");
+        var entity = await _repository.GetByIdAsync(dto.Id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("User not found");
 
-        if (!string.IsNullOrEmpty(dto.Email) && 
-            await _repository.IsEmailUniqueAsync(dto.Email,companyId))
+        if (!string.IsNullOrEmpty(dto.Email) &&
+            !string.Equals(dto.Email, entity.Email, StringComparison.OrdinalIgnoreCase) &&
+            !await _repository.IsEmailUniqueAsync(dto.Email, companyId))
         {
             throw new Exception("Email already registered");
         }
 
         _mapper.Map(dto, entity);
-        entity.UpdateCId(companyId);
         await _repository.UpdateAsync(entity);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(id) 
-            ?? throw new NotFoundException("User not found");
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("User not found");
         await _repository.DeleteAsync(entity);
     }
 
@@ -86,11 +97,12 @@ public class UserService
         return _mapper.Map<IReadOnlyList<UserReadDto>>(entities);
     }
 
-    public async Task UpdatePasswordAsync(Guid userId, string newPassword)
+    public async Task UpdatePasswordAsync(Guid userId, Guid companyId, string newPassword)
     {
-        var entity = await _repository.GetByIdAsync(userId) 
-            ?? throw new NotFoundException("User not found");
-        
+        var entity = await _repository.GetByIdAsync(userId);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("User not found");
+
         entity.Password = PasswordHasher.Hash(newPassword);
         await _repository.UpdateAsync(entity);
     }

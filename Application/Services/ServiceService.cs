@@ -28,27 +28,29 @@ public class ServiceService
         return _mapper.Map<ServiceReadDto>(entity);
     }
 
-    public async Task<ServiceReadDto?> GetByIdAsync(Guid id)
+    public async Task<ServiceReadDto?> GetByIdAsync(Guid id, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(id) 
-                     ?? throw new NotFoundException("Service not found");
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Service not found");
         return _mapper.Map<ServiceReadDto>(entity);
     }
 
-    public async Task UpdateAsync(ServiceUpdateDto dto,Guid companyId)
+    public async Task UpdateAsync(ServiceUpdateDto dto, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(dto.Id) 
-                     ?? throw new NotFoundException("Service not found");
-        
+        var entity = await _repository.GetByIdAsync(dto.Id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Service not found");
+
         _mapper.Map(dto, entity);
-        entity.UpdateCId(companyId);
         await _repository.UpdateAsync(entity);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(id) 
-                     ?? throw new NotFoundException("Service not found");
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Service not found");
         await _repository.DeleteAsync(entity);
     }
 
@@ -70,13 +72,13 @@ public class ServiceService
         return _mapper.Map<IReadOnlyList<ServiceReadDto>>(services);
     }
 
-    public async Task<IReadOnlyList<ServiceReadDto>> GetServicesByDateRangeAsync(DateTime start, DateTime end,Guid companyId)
+    public async Task<IReadOnlyList<ServiceReadDto>> GetServicesByDateRangeAsync(DateTime start, DateTime end, Guid companyId)
     {
-        var services = await _repository.GetAllAsync();
+        var services = await _repository.GetByCompanyAsync(companyId);
         var filteredServices = services
             .Where(s => s.Appointments.Any(a => a.Date >= start && a.Date <= end && a.CompanyId == companyId))
             .ToList();
-        
+
         return _mapper.Map<IReadOnlyList<ServiceReadDto>>(filteredServices);
     }
 }

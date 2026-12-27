@@ -1,6 +1,8 @@
 using Aplication.Attributes.Authorization;
+using Aplication.Exceptions;
 using Aplication.Services;
 using CrmPridnestrovye.Caching;
+using CrmPridnestrovye.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Dtos.AppointmentDto;
@@ -39,7 +41,7 @@ public class AppointmentController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while getting all appointments.");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch appointments.");
         }
     }
 
@@ -47,20 +49,26 @@ public class AppointmentController : ControllerBase
     [HttpGet("Get/{id}")]
     public async Task<IActionResult> GetById([FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var cacheKey = $"appointments:{id}";
+            var cacheKey = $"appointments:{companyId}:{id}";
             var cached = await _cacheService.GetAsync<AppointmentReadDto>(cacheKey);
             if (cached != null) return Ok(cached);
 
-            var appointment = await _appointmentService.GetByIdAsync(id);
+            var appointment = await _appointmentService.GetByIdAsync(id, companyId);
             await _cacheService.SetAsync(cacheKey, appointment);
             return Ok(appointment);
         }
+        catch (NotFoundException)
+        {
+            return NotFound("Appointment not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while getting appointment {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while getting appointment {AppointmentId}", id);
+            return StatusCode(500, "Failed to fetch appointment.");
         }
     }
 
@@ -68,22 +76,26 @@ public class AppointmentController : ControllerBase
     [HttpPost("Create")]
     public async Task<IActionResult> Create([FromBody] AppointmentCreateDto dto)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             var created = await _appointmentService.CreateAsync(dto, companyId);
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
-        catch (Aplication.Exceptions.PlanLimitException ex)
+        catch (PlanLimitException ex)
         {
             return StatusCode(403, ex.ToPayload());
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Client not found");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating appointment.");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to create appointment.");
         }
     }
 
@@ -91,18 +103,24 @@ public class AppointmentController : ControllerBase
     [HttpPost("AddService")]
     public async Task<IActionResult> AddService([FromBody] AppointmentServiceCreateDto dto)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            await _appointmentService.AddServiceToAppointmentAsync(dto);
+            await _appointmentService.AddServiceToAppointmentAsync(dto, companyId);
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
-            await _cacheService.RemoveAsync($"appointments:{dto.AppointmentId}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:{dto.AppointmentId}");
+            await _cacheService.RemoveAsync($"appointmentservices:appointment:{companyId}:{dto.AppointmentId}");
             return Ok();
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Appointment or service not found");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while adding service to appointment.");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to add service to appointment.");
         }
     }
 
@@ -110,19 +128,23 @@ public class AppointmentController : ControllerBase
     [HttpPut("Update/{id}")]
     public async Task<IActionResult> Update([FromBody] AppointmentUpdateDto dto, [FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             await _appointmentService.UpdateAsync(dto, companyId, id);
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
-            await _cacheService.RemoveAsync($"appointments:{id}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:{id}");
             return Ok();
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Appointment not found");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating appointment {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating appointment {AppointmentId}", id);
+            return StatusCode(500, "Failed to update appointment.");
         }
     }
 
@@ -130,18 +152,23 @@ public class AppointmentController : ControllerBase
     [HttpDelete("Delete/{id}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            await _appointmentService.DeleteAsync(id);
+            await _appointmentService.DeleteAsync(id, companyId);
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
-            await _cacheService.RemoveAsync($"appointments:{id}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:{id}");
             return Ok();
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Appointment not found");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while deleting appointment {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while deleting appointment {AppointmentId}", id);
+            return StatusCode(500, "Failed to delete appointment.");
         }
     }
 
@@ -149,18 +176,23 @@ public class AppointmentController : ControllerBase
     [HttpPut("UpdateStatus/{id}")]
     public async Task<IActionResult> UpdateStatus([FromRoute] Guid id, [FromQuery] StatusOfWork status)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            await _appointmentService.UpdateStatusAsync(id, status);
-            await _cacheService.RemoveAsync($"appointments:{id}");
+            await _appointmentService.UpdateStatusAsync(id, companyId, status);
+            await _cacheService.RemoveAsync($"appointments:{companyId}:{id}");
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
             return Ok();
         }
+        catch (NotFoundException)
+        {
+            return NotFound("Appointment not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating status for appointment {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating status for appointment {AppointmentId}", id);
+            return StatusCode(500, "Failed to update appointment status.");
         }
     }
 
@@ -168,10 +200,10 @@ public class AppointmentController : ControllerBase
     [HttpGet("ByDate")]
     public async Task<IActionResult> GetByDate([FromQuery] DateTime date)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             var cacheKey = $"appointments:date:{companyId}:{date.Date:yyyyMMdd}";
             var cached = await _cacheService.GetAsync<IReadOnlyList<AppointmentReadDto>>(cacheKey);
             if (cached != null) return Ok(cached);
@@ -183,7 +215,7 @@ public class AppointmentController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while getting appointments by date");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch appointments.");
         }
     }
 
@@ -191,10 +223,10 @@ public class AppointmentController : ControllerBase
     [HttpGet("ByStatus")]
     public async Task<IActionResult> GetByStatus([FromQuery] StatusOfWork status)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             var cacheKey = $"appointments:status:{companyId}:{status}";
             var cached = await _cacheService.GetAsync<IReadOnlyList<AppointmentReadDto>>(cacheKey);
             if (cached != null) return Ok(cached);
@@ -206,7 +238,7 @@ public class AppointmentController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while getting appointments by status");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch appointments.");
         }
     }
 
@@ -214,15 +246,21 @@ public class AppointmentController : ControllerBase
     [HttpGet("ByClient/{clientId}")]
     public async Task<IActionResult> GetByClient([FromRoute] Guid clientId)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var result = await _appointmentService.GetByClientAsync(clientId);
+            var result = await _appointmentService.GetByClientAsync(clientId, companyId);
             return Ok(result);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Client not found");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while getting appointments for client {clientId}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while getting appointments for client {ClientId}", clientId);
+            return StatusCode(500, "Failed to fetch appointments.");
         }
     }
 
@@ -230,10 +268,10 @@ public class AppointmentController : ControllerBase
     [HttpGet("GetByCompany")]
     public async Task<IActionResult> GetByCompany()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             var cacheKey = $"appointments:{companyId}:all";
             var cached = await _cacheService.GetAsync<IReadOnlyList<AppointmentReadDto>>(cacheKey);
             if (cached != null) return Ok(cached);
@@ -245,7 +283,7 @@ public class AppointmentController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while fetching appointments for company");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch appointments.");
         }
     }
 }

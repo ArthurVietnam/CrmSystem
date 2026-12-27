@@ -11,16 +11,29 @@ const POSTHOG_UI_HOST = POSTHOG_HOST.includes("us.i.posthog.com")
 
 let isInitialized = false
 
+export function isWorkspacePath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false
+  return (
+    pathname === "/company" ||
+    pathname.startsWith("/company/") ||
+    pathname === "/user" ||
+    pathname.startsWith("/user/")
+  )
+}
+
 export function isPostHogConfigured(): boolean {
   return Boolean(POSTHOG_KEY)
 }
 
-export function initPostHog(): boolean {
+export function initPostHog(pathname?: string | null): boolean {
   if (typeof window === "undefined" || !POSTHOG_KEY) return false
   if (getAnalyticsConsent() !== "granted") return false
 
+  const inWorkspace = isWorkspacePath(pathname ?? window.location.pathname)
+
   if (isInitialized) {
     posthog.opt_in_capturing()
+    syncPostHogPrivacy(pathname ?? window.location.pathname)
     return true
   }
 
@@ -30,15 +43,29 @@ export function initPostHog(): boolean {
     person_profiles: "identified_only",
     capture_pageview: false,
     capture_pageleave: true,
-    autocapture: true,
+    autocapture: !inWorkspace,
+    disable_session_recording: true,
     session_recording: {
       maskAllInputs: true,
+      maskTextSelector: "*",
     },
     persistence: "localStorage+cookie",
   })
 
   isInitialized = true
   return true
+}
+
+export function syncPostHogPrivacy(pathname: string | null | undefined): void {
+  if (!isInitialized) return
+  const inWorkspace = isWorkspacePath(pathname)
+  posthog.set_config({
+    autocapture: !inWorkspace,
+    disable_session_recording: true,
+  })
+  if (typeof posthog.stopSessionRecording === "function") {
+    posthog.stopSessionRecording()
+  }
 }
 
 export function disablePostHog(): void {

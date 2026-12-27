@@ -2,7 +2,7 @@
 using Aplication.Exceptions;
 using Aplication.Services;
 using CrmPridnestrovye.Caching;
-using Microsoft.AspNetCore.Cors;
+using CrmPridnestrovye.Security;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Dtos.ServiceDto;
 
@@ -10,7 +10,6 @@ namespace CrmPridnestrovye.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-
 public class ServiceController : ControllerBase
 {
     private readonly ServiceService _serviceService;
@@ -28,46 +27,53 @@ public class ServiceController : ControllerBase
     [HttpPost("Create")]
     public async Task<IActionResult> Create([FromBody] ServiceCreateDto dto)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
-            var result = await _serviceService.CreateAsync(dto,companyId);
+            var result = await _serviceService.CreateAsync(dto, companyId);
             await _cacheService.RemoveAsync($"services:{companyId}:all");
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
-        catch (Aplication.Exceptions.PlanLimitException ex)
+        catch (PlanLimitException ex)
         {
             return StatusCode(403, ex.ToPayload());
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating service");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to create service.");
         }
     }
 
     [AuthorizeNoSub]
     [HttpGet("Get/{id}")]
-    public async Task<IActionResult> GetById([FromRoute]Guid id)
+    public async Task<IActionResult> GetById([FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var cached = await _cacheService.GetAsync<ServiceReadDto>($"services:{id}");
+            var cacheKey = $"services:{companyId}:{id}";
+            var cached = await _cacheService.GetAsync<ServiceReadDto>(cacheKey);
             if (cached != null)
                 return Ok(cached);
 
-            var result = await _serviceService.GetByIdAsync(id);
+            var result = await _serviceService.GetByIdAsync(id, companyId);
             if (result == null)
                 return NotFound();
 
-            await _cacheService.SetAsync($"services:{id}", result);
+            await _cacheService.SetAsync(cacheKey, result);
             return Ok(result);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Service not found");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while fetching service {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while fetching service {ServiceId}", id);
+            return StatusCode(500, "Failed to fetch service.");
         }
     }
 
@@ -75,35 +81,47 @@ public class ServiceController : ControllerBase
     [HttpPut("Update")]
     public async Task<IActionResult> Update([FromBody] ServiceUpdateDto dto)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            await _serviceService.UpdateAsync(dto,companyId);
-            await _cacheService.RemoveAsync($"services:{dto.Id}");
+            await _serviceService.UpdateAsync(dto, companyId);
+            await _cacheService.RemoveAsync($"services:{companyId}:{dto.Id}");
             await _cacheService.RemoveAsync($"services:{companyId}:all");
             return Ok();
         }
+        catch (NotFoundException)
+        {
+            return NotFound("Service not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating service {dto.Id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating service {ServiceId}", dto.Id);
+            return StatusCode(500, "Failed to update service.");
         }
     }
 
     [AuthorizeByUser]
     [HttpDelete("Delete/{id}")]
-    public async Task<IActionResult> Delete([FromRoute]Guid id)
+    public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            await _serviceService.DeleteAsync(id);
-            await _cacheService.RemoveAsync($"services:{id}");
+            await _serviceService.DeleteAsync(id, companyId);
+            await _cacheService.RemoveAsync($"services:{companyId}:{id}");
+            await _cacheService.RemoveAsync($"services:{companyId}:all");
             return Ok();
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Service not found");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while deleting service {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while deleting service {ServiceId}", id);
+            return StatusCode(500, "Failed to delete service.");
         }
     }
 
@@ -111,23 +129,24 @@ public class ServiceController : ControllerBase
     [HttpGet("Popular")]
     public async Task<IActionResult> GetPopular([FromQuery] int count = 5)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
-            var cacheKey = $"services:popular:{companyId}:{count}";
+            var safeCount = Math.Clamp(count, 1, 100);
+            var cacheKey = $"services:popular:{companyId}:{safeCount}";
             var cached = await _cacheService.GetAsync<IEnumerable<ServiceReadDto>>(cacheKey);
             if (cached != null)
                 return Ok(cached);
 
-            var result = await _serviceService.GetPopularServicesAsync(companyId, count);
+            var result = await _serviceService.GetPopularServicesAsync(companyId, safeCount);
             await _cacheService.SetAsync(cacheKey, result, 5);
             return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while fetching popular services for company");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while fetching popular services for company");
+            return StatusCode(500, "Failed to fetch popular services.");
         }
     }
 
@@ -135,23 +154,24 @@ public class ServiceController : ControllerBase
     [HttpGet("Search")]
     public async Task<IActionResult> Search([FromQuery] string term)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
-            var cacheKey = $"services:search:{companyId}:{term.ToLower()}";
+            var safeTerm = (term ?? string.Empty).Trim();
+            var cacheKey = $"services:search:{companyId}:{safeTerm.ToLowerInvariant()}";
             var cached = await _cacheService.GetAsync<IEnumerable<ServiceReadDto>>(cacheKey);
             if (cached != null)
                 return Ok(cached);
 
-            var result = await _serviceService.SearchAsync(term, companyId);
+            var result = await _serviceService.SearchAsync(safeTerm, companyId);
             await _cacheService.SetAsync(cacheKey, result, 5);
             return Ok(result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while searching services");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to search services.");
         }
     }
 
@@ -159,10 +179,10 @@ public class ServiceController : ControllerBase
     [HttpGet("GetByCompany")]
     public async Task<IActionResult> GetByCompany()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             var cacheKey = $"services:{companyId}:all";
             var cached = await _cacheService.GetAsync<IEnumerable<ServiceReadDto>>(cacheKey);
             if (cached != null)
@@ -174,8 +194,8 @@ public class ServiceController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while fetching services by company");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while fetching services by company");
+            return StatusCode(500, "Failed to fetch services.");
         }
     }
 
@@ -183,17 +203,17 @@ public class ServiceController : ControllerBase
     [HttpGet("GetByDateRange")]
     public async Task<IActionResult> GetByDateRange([FromQuery] DateTime start, [FromQuery] DateTime end)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-
             var result = await _serviceService.GetServicesByDateRangeAsync(start, end, companyId);
             return Ok(result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while fetching services by date range");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch services.");
         }
     }
 }

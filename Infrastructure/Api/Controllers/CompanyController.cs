@@ -112,11 +112,13 @@ public class CompanyController : ControllerBase
     }
     
 
-    [AuthorizeNoSub]
+    [AuthorizeByCompany]
     [EnableRateLimiting(RateLimitingSetup.EmailCodePolicy)]
     [HttpPost("ResendCode")]
-    public async Task<IActionResult> ResendCode([FromQuery] Guid companyId)
+    public async Task<IActionResult> ResendCode()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
             await _verificationService.ResendCodeAsync(companyId);
@@ -125,24 +127,26 @@ public class CompanyController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while resend code to company");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to resend verification code.");
         }
     }
-    
-    [AuthorizeNoSub]
+
+    [AuthorizeByCompany]
     [EnableRateLimiting(RateLimitingSetup.EmailCodePolicy)]
     [HttpPost("ConfirmCode")]
-    public async Task<IActionResult> ConfirmCode([FromQuery] Guid companyId,[FromQuery] string code)
+    public async Task<IActionResult> ConfirmCode([FromQuery] string code)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            await _verificationService.CheckCodeValidityAsync(companyId,code);
+            await _verificationService.CheckCodeValidityAsync(companyId, code);
             return Ok();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while confirm code to company");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to confirm verification code.");
         }
     }
     
@@ -151,17 +155,17 @@ public class CompanyController : ControllerBase
     [HttpPut("Update")]
     public async Task<IActionResult> Update([FromBody] CompanyUpdateDto request)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            
-            await _companyService.UpdateAsync(request,companyId);
+            await _companyService.UpdateAsync(request, companyId);
             return Ok();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating company with id {request.Email}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating company");
+            return StatusCode(500, "Failed to update company.");
         }
     }
 

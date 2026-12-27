@@ -46,27 +46,29 @@ public class ClientService
         return _mapper.Map<IReadOnlyList<ClientReadDto>>(entities);
     }
 
-    public async Task<ClientReadDto?> GetByIdAsync(Guid id)
+    public async Task<ClientReadDto?> GetByIdAsync(Guid id, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(id)
-                     ?? throw new NotFoundException("Client not found");
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Client not found");
         return _mapper.Map<ClientReadDto>(entity);
     }
 
-    public async Task UpdateAsync(ClientUpdateDto dto,Guid companyId,Guid clientId)
+    public async Task UpdateAsync(ClientUpdateDto dto, Guid companyId, Guid clientId)
     {
-        var entity = await _repository.GetByIdAsync(clientId)
-                     ?? throw new NotFoundException("Client not found");
+        var entity = await _repository.GetByIdAsync(clientId);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Client not found");
 
         _mapper.Map(dto, entity);
-        entity.UpdateCId(companyId);
         await _repository.UpdateAsync(entity);
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, Guid companyId)
     {
-        var entity = await _repository.GetByIdAsync(id)
-                     ?? throw new NotFoundException("Client not found");
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Client not found");
         await _repository.DeleteAsync(entity);
     }
 }

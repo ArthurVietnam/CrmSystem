@@ -23,7 +23,7 @@ export const usersApi = {
   },
 
   async delete(id: string): Promise<void> {
-    return apiClient.delete(`/api/User/Delete?id=${id}`)
+    return apiClient.delete(`/api/User/Delete/${id}`)
   },
 
   async getByCompany(): Promise<UserReadDto[]> {

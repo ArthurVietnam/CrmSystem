@@ -73,6 +73,9 @@ public class VerificationService
             return false;
         }
 
+        // Single-use: invalidate the code immediately before granting the bonus days.
+        await _repository.InvalidateOldCodesAsync(companyId);
+
         company.ExtendSubscriptionByDays(7);
         await _companyRepository.UpdateAsync(company);
         return true;

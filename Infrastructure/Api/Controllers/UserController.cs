@@ -3,7 +3,7 @@ using Aplication.Attributes.Authorization;
 using Aplication.Exceptions;
 using Aplication.Services;
 using CrmPridnestrovye.Caching;
-using Microsoft.AspNetCore.Cors;
+using CrmPridnestrovye.Security;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Dtos.UserDto;
 using Shared.Enums;
@@ -12,7 +12,6 @@ namespace CrmPridnestrovye.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-
 public class UserController : ControllerBase
 {
     private readonly UserService _userService;
@@ -30,48 +29,54 @@ public class UserController : ControllerBase
     [HttpPost("UserCreate")]
     public async Task<IActionResult> UserCreate([FromBody] UserCreateDto dto)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            
-            var user = await _userService.CreateAsync(dto,companyId);
+            var user = await _userService.CreateAsync(dto, companyId);
             await _cacheService.RemoveAsync($"users:{companyId}:all");
             return CreatedAtAction(
-                actionName: nameof(UserController.GetById),
+                actionName: nameof(GetById),
                 controllerName: "User",
                 routeValues: new { id = user.Id },
                 value: user);
         }
-        catch (Aplication.Exceptions.PlanLimitException ex)
+        catch (PlanLimitException ex)
         {
             return StatusCode(403, ex.ToPayload());
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating user");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to create user.");
         }
     }
 
     [AuthorizeNoSub]
     [HttpGet("Get/{id}")]
-    public async Task<IActionResult> GetById([FromRoute]Guid id)
+    public async Task<IActionResult> GetById([FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var cacheKey = $"users:{id}";
+            var cacheKey = $"users:{companyId}:{id}";
             var cached = await _cacheService.GetAsync<UserReadDto>(cacheKey);
             if (cached != null)
                 return Ok(cached);
 
-            var user = await _userService.GetByIdAsync(id);
+            var user = await _userService.GetByIdAsync(id, companyId);
             await _cacheService.SetAsync(cacheKey, user);
             return Ok(user);
         }
+        catch (NotFoundException)
+        {
+            return NotFound("User not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while fetching user with id {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while fetching user with id {UserId}", id);
+            return StatusCode(500, "Failed to fetch user.");
         }
     }
 
@@ -79,37 +84,47 @@ public class UserController : ControllerBase
     [HttpPut("Update")]
     public async Task<IActionResult> Update([FromBody] UserUpdateDto dto)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
             await _userService.UpdateAsync(dto, companyId);
-            await _cacheService.RemoveAsync($"users:{dto.Id}");
+            await _cacheService.RemoveAsync($"users:{companyId}:{dto.Id}");
             await _cacheService.RemoveAsync($"users:{companyId}:all");
             return Ok();
         }
+        catch (NotFoundException)
+        {
+            return NotFound("User not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating user with id {dto.Id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating user with id {UserId}", dto.Id);
+            return StatusCode(500, "Failed to update user.");
         }
     }
 
     [AuthorizeByCompany]
     [HttpDelete("Delete/{id}")]
-    public async Task<IActionResult> Delete([FromQuery] Guid id)
+    public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            await _userService.DeleteAsync(id);
-            await _cacheService.RemoveAsync($"users:{id}");
+            await _userService.DeleteAsync(id, companyId);
+            await _cacheService.RemoveAsync($"users:{companyId}:{id}");
             await _cacheService.RemoveAsync($"users:{companyId}:all");
             return Ok();
         }
+        catch (NotFoundException)
+        {
+            return NotFound("User not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while deleting user with id {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while deleting user with id {UserId}", id);
+            return StatusCode(500, "Failed to delete user.");
         }
     }
 
@@ -117,9 +132,10 @@ public class UserController : ControllerBase
     [HttpGet("GetByCompany")]
     public async Task<IActionResult> GetByCompany()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
             var cacheKey = $"users:{companyId}:all";
             var cached = await _cacheService.GetAsync<IReadOnlyList<UserReadDto>>(cacheKey);
             if (cached != null)
@@ -131,44 +147,55 @@ public class UserController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while fetching users for company");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while fetching users for company");
+            return StatusCode(500, "Failed to fetch users.");
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeByCompany]
     [HttpPut("UpdatePassword/{userId}")]
-    public async Task<IActionResult> UpdatePassword([FromRoute]Guid userId, [FromQuery] string newPassword)
+    public async Task<IActionResult> UpdatePassword([FromRoute] Guid userId, [FromBody] UserUpdatePasswordDto request)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            await _userService.UpdatePasswordAsync(userId, newPassword);
-            await _cacheService.RemoveAsync($"users:{userId}");
+            await _userService.UpdatePasswordAsync(userId, companyId, request.NewPassword);
+            await _cacheService.RemoveAsync($"users:{companyId}:{userId}");
             return Ok();
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("User not found");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating password for user {userId}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating password for user {UserId}", userId);
+            return StatusCode(500, "Failed to update password.");
         }
     }
-    
-    [AuthorizeByUser]
+
+    [AuthorizeByCompany]
     [HttpPut("UpdateRole/{id}")]
-    public async Task<IActionResult> UpdateStatus([FromRoute]Guid id,[FromQuery] UserRole role)
+    public async Task<IActionResult> UpdateStatus([FromRoute] Guid id, [FromQuery] UserRole role)
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
-            await _userService.UpdateRoleAsync(id, role);
-            await _cacheService.RemoveAsync($"users:{id}");
+            await _userService.UpdateRoleAsync(id, companyId, role);
+            await _cacheService.RemoveAsync($"users:{companyId}:{id}");
             await _cacheService.RemoveAsync($"users:{companyId}:all");
             return Ok();
         }
+        catch (NotFoundException)
+        {
+            return NotFound("User not found");
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while updating role of user with id {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while updating role of user with id {UserId}", id);
+            return StatusCode(500, "Failed to update user role.");
         }
     }
 
@@ -176,30 +203,32 @@ public class UserController : ControllerBase
     [HttpGet("GetMyProfile")]
     public async Task<IActionResult> GetMyProfile()
     {
+        if (!User.TryGetCompanyId(out var companyId) || !User.TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var role = User.FindFirst(ClaimTypes.Role)?.Value;
+        if (role != "User")
+            return Forbid();
+
         try
         {
-            var role = User.FindFirst(ClaimTypes.Role).Value.ToString() ??
-                       throw new Exception("User has no role");
-            if (role != "User")
-            {
-                throw new Exception("User dont have \"User\" role");
-            }
-            
-            var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
-            
-            var cacheKey = $"users:{userId}";
+            var cacheKey = $"users:{companyId}:{userId}";
             var cached = await _cacheService.GetAsync<UserReadDto>(cacheKey);
             if (cached != null)
                 return Ok(cached);
 
-            var user = await _userService.GetByIdAsync(userId);
+            var user = await _userService.GetByIdAsync(userId, companyId);
             await _cacheService.SetAsync(cacheKey, user);
             return Ok(user);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("User not found");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while getting user profile");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch user profile.");
         }
     }
 }

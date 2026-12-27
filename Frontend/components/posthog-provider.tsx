@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 import { CONSENT_EVENT_NAME, getAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics/consent"
-import { capturePageview, disablePostHog, identifyFromToken, initPostHog } from "@/lib/analytics/posthog"
+import { capturePageview, disablePostHog, identifyFromToken, initPostHog, syncPostHogPrivacy } from "@/lib/analytics/posthog"
 import { apiClient } from "@/lib/api/client"
 import { useLanguage } from "@/lib/i18n/language-context"
 
@@ -23,14 +23,14 @@ export function PostHogProvider() {
   }, [])
 
   useEffect(() => {
-    if (getAnalyticsConsent() === "granted" && initPostHog()) {
+    if (getAnalyticsConsent() === "granted" && initPostHog(pathname)) {
       syncIdentity()
     }
 
     const handleConsentChange = (event: Event) => {
       const custom = event as CustomEvent<AnalyticsConsent>
       if (custom.detail === "granted") {
-        if (initPostHog()) {
+        if (initPostHog(pathname)) {
           syncIdentity()
           if (pathname) {
             const query = searchParams?.toString()
@@ -51,6 +51,7 @@ export function PostHogProvider() {
 
   useEffect(() => {
     if (!pathname || getAnalyticsConsent() !== "granted") return
+    syncPostHogPrivacy(pathname)
     const query = searchParams?.toString()
     const url = `${window.location.origin}${pathname}${query ? `?${query}` : ""}`
     if (lastUrlRef.current === url) return

@@ -211,7 +211,7 @@ public class AuthController : ControllerBase
             if (refreshToken == null || refreshToken.ExpiryDate < DateTime.UtcNow)
                 return Unauthorized("Invalid or expired refresh token");
 
-            var user = await _userService.GetByIdAsync(refreshToken.UserId);
+            var user = await _userService.GetByIdForAuthAsync(refreshToken.UserId);
             var companyId = await _userService.GetCompanyIdByEmail(user.Email);
             var company = await _companyRepository.GetByIdAsync(companyId);
             if (company == null)
