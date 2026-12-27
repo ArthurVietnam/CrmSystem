@@ -106,10 +106,14 @@ builder.Services.AddDataProtection()
 
 #region Mappers
 
-builder.Services.AddAutoMapper(typeof(AppointmentProfile), typeof(AppointmentServiceProfile), typeof(ClientProfile));
-builder.Services.AddAutoMapper(typeof(CompanyProfile), typeof(OrderProfile));
-builder.Services.AddAutoMapper(typeof(OrderServiceProfile), typeof(ServiceProfile));
-builder.Services.AddAutoMapper(typeof(UserProfile),typeof(VerificationCodeProfile));
+builder.Services.AddAutoMapper(cfg =>
+{
+    var licenseKey = builder.Configuration["AutoMapper:LicenseKey"];
+    if (!string.IsNullOrWhiteSpace(licenseKey))
+    {
+        cfg.LicenseKey = licenseKey;
+    }
+}, typeof(AppointmentProfile).Assembly);
 
 #endregion
 
@@ -148,11 +152,30 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
+var configuredOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+var allowedOrigins = configuredOrigins.Length > 0
+    ? configuredOrigins
+    : new[]
+    {
+        "https://muntyandev.ru",
+        "https://www.muntyandev.ru",
+        "https://dniestrcrm.ru",
+        "https://www.dniestrcrm.ru",
+    };
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("Dev", builder =>
+    options.AddPolicy("Dev", policy =>
     {
-        builder.AllowAnyOrigin()
+        policy.AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+
+    options.AddPolicy("Prod", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
             .AllowAnyMethod()
             .AllowAnyHeader();
     });
@@ -194,7 +217,7 @@ using (var scope = app.Services.CreateScope())
 
 app.UseRouting();
 
-app.UseCors("Dev");
+app.UseCors(app.Environment.IsDevelopment() ? "Dev" : "Prod");
 
 app.UseRateLimiter();
 

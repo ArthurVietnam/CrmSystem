@@ -13,6 +13,61 @@ const SESSION_TTL_MS = 12 * 60 * 60 * 1000
 
 const indexHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8")
 const sessions = new Map()
+const loginAttempts = new Map()
+const MAX_SESSIONS = 100
+const MAX_LOGIN_ENTRIES = 1000
+const LOGIN_MAX_FAILURES = 5
+const LOGIN_WINDOW_MS = 15 * 60 * 1000
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000
+
+function cleanupMaps(now = Date.now()) {
+  for (const [k, s] of sessions) {
+    if (now > s.expiresAt) sessions.delete(k)
+  }
+  for (const [ip, entry] of loginAttempts) {
+    if (now > entry.expiresAt) loginAttempts.delete(ip)
+  }
+}
+
+function getClientIp(req) {
+  return req.socket.remoteAddress || "unknown"
+}
+
+function checkLoginLockout(ip) {
+  const now = Date.now()
+  const entry = loginAttempts.get(ip)
+  if (!entry || !entry.lockedUntil || now >= entry.lockedUntil) {
+    return { locked: false, retryAfterSeconds: 0 }
+  }
+  return {
+    locked: true,
+    retryAfterSeconds: Math.max(1, Math.ceil((entry.lockedUntil - now) / 1000)),
+  }
+}
+
+function recordLoginFailure(ip) {
+  const now = Date.now()
+  cleanupMaps(now)
+  let entry = loginAttempts.get(ip)
+  if (!entry || now > entry.expiresAt) {
+    entry = { count: 0, lockedUntil: 0, expiresAt: now + LOGIN_WINDOW_MS }
+  }
+  entry.count += 1
+  if (entry.count >= LOGIN_MAX_FAILURES) {
+    entry.lockedUntil = now + LOGIN_LOCKOUT_MS
+    entry.expiresAt = entry.lockedUntil
+  }
+  if (!loginAttempts.has(ip) && loginAttempts.size >= MAX_LOGIN_ENTRIES) {
+    const oldest = loginAttempts.keys().next().value
+    if (oldest) loginAttempts.delete(oldest)
+  }
+  loginAttempts.set(ip, entry)
+  return checkLoginLockout(ip)
+}
+
+function isSecureRequest(req) {
+  return Boolean(req.socket.encrypted) || String(req.headers["x-forwarded-proto"] || "").toLowerCase() === "https"
+}
 
 function isConfigured() {
   return ADMIN_API_KEY.length >= 16
@@ -152,16 +207,42 @@ const server = http.createServer(async (req, res) => {
       if (!isConfigured()) {
         return json(res, 503, { error: "ADMIN_API_KEY is not configured (minimum 16 characters)." })
       }
+      const ip = getClientIp(req)
+      const lockout = checkLoginLockout(ip)
+      if (lockout.locked) {
+        return json(
+          res,
+          429,
+          { error: `Too many failed attempts. Retry in ${lockout.retryAfterSeconds}s.` },
+          { "Retry-After": String(lockout.retryAfterSeconds) },
+        )
+      }
       const body = await readBody(req)
       const provided = typeof body.key === "string" ? body.key.trim() : ""
       if (!constantTimeEquals(provided, ADMIN_API_KEY)) {
+        const nextLock = recordLoginFailure(ip)
+        if (nextLock.locked) {
+          return json(
+            res,
+            429,
+            { error: `Too many failed attempts. Retry in ${nextLock.retryAfterSeconds}s.` },
+            { "Retry-After": String(nextLock.retryAfterSeconds) },
+          )
+        }
         return json(res, 401, { error: "Invalid admin key." })
+      }
+      loginAttempts.delete(ip)
+      cleanupMaps()
+      if (sessions.size >= MAX_SESSIONS) {
+        const oldest = sessions.keys().next().value
+        if (oldest) sessions.delete(oldest)
       }
       const token = crypto.randomBytes(32).toString("hex")
       sessions.set(token, {
-        actor: req.socket.remoteAddress || "tailscale-admin",
+        actor: ip,
         expiresAt: Date.now() + SESSION_TTL_MS,
       })
+      const secureFlag = isSecureRequest(req) ? "; Secure" : ""
       return json(
         res,
         200,
@@ -169,7 +250,7 @@ const server = http.createServer(async (req, res) => {
         {
           "Set-Cookie": `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${Math.floor(
             SESSION_TTL_MS / 1000,
-          )}`,
+          )}${secureFlag}`,
         },
       )
     }
