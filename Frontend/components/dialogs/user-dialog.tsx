@@ -113,7 +113,7 @@ export function UserDialog({ open, onOpenChange, user, onSubmit }: UserDialogPro
             <Label htmlFor="password">
               {app.common.fields.password} {user && app.users.passwordKeepHint}
             </Label>
-            <Input id="password" name="password" type="password" required={!user} disabled={isLoading} />
+            <Input id="password" name="password" type="password" minLength={8} maxLength={72} required={!user} disabled={isLoading} />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>

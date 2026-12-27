@@ -148,7 +148,7 @@ export default function CompanyRegisterPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">{app.common.fields.password}</Label>
-                <Input id="password" name="password" type="password" required disabled={isLoading} />
+                <Input id="password" name="password" type="password" minLength={8} maxLength={72} required disabled={isLoading} />
               </div>
 
               <div className="flex items-start gap-2.5 pt-1">
