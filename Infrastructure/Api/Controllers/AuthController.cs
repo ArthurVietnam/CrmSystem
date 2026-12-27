@@ -170,16 +170,19 @@ public class AuthController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while creating company");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to create company.");
         }
     }
 
     [EnableRateLimiting(RateLimitingSetup.AuthRefreshPolicy)]
-    [HttpGet("CompanyRefresh")]
-    public async Task<IActionResult> CompanyRefresh([FromQuery] RefreshRequest request)
+    [HttpPost("CompanyRefresh")]
+    public async Task<IActionResult> CompanyRefresh([FromBody] RefreshRequest request)
     {
         try
         {
+            if (string.IsNullOrWhiteSpace(request?.Token))
+                return Unauthorized("Invalid or expired refresh token");
+
             var refreshToken = await _jwtService.GetRefreshTokenAsync(request.Token);
             if (refreshToken == null || refreshToken.ExpiryDate < DateTime.UtcNow)
                 return Unauthorized("Invalid or expired refresh token");
@@ -191,8 +194,9 @@ public class AuthController : ControllerBase
                 return BuildCompanyBlockedResult();
 
             var newAccess = _jwtService.GenerateAccessToken(refreshToken.UserId, company.Email, "Company", refreshToken.UserId, company.SubscriptionEnd);
+            var newRefresh = await _jwtService.GenerateRefreshToken(refreshToken.UserId);
 
-            return Ok(new { AccessToken = newAccess });
+            return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });
         }
         catch (Exception ex)
         {
@@ -202,11 +206,14 @@ public class AuthController : ControllerBase
     }
 
     [EnableRateLimiting(RateLimitingSetup.AuthRefreshPolicy)]
-    [HttpGet("UserRefresh")]
-    public async Task<IActionResult> UserRefresh([FromQuery] RefreshRequest request)
+    [HttpPost("UserRefresh")]
+    public async Task<IActionResult> UserRefresh([FromBody] RefreshRequest request)
     {
         try
         {
+            if (string.IsNullOrWhiteSpace(request?.Token))
+                return Unauthorized("Invalid or expired refresh token");
+
             var refreshToken = await _jwtService.GetRefreshTokenAsync(request.Token);
             if (refreshToken == null || refreshToken.ExpiryDate < DateTime.UtcNow)
                 return Unauthorized("Invalid or expired refresh token");
@@ -220,8 +227,9 @@ public class AuthController : ControllerBase
                 return BuildCompanyBlockedResult();
 
             var newAccess = _jwtService.GenerateAccessToken(user.Id, user.Email, user.Role.ToString(), companyId, company.SubscriptionEnd);
+            var newRefresh = await _jwtService.GenerateRefreshToken(user.Id);
 
-            return Ok(new { AccessToken = newAccess });
+            return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });
         }
         catch (Exception ex)
         {

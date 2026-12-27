@@ -203,8 +203,8 @@ public class CompanyController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while deleting company with id {id}");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while deleting company with id {CompanyId}", id);
+            return StatusCode(500, "Failed to delete company.");
         }
     }
 
@@ -212,33 +212,35 @@ public class CompanyController : ControllerBase
     [HttpGet("GetStatistics")]
     public async Task<IActionResult> GetStatistics()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
             var companyStatistics = await _companyService.GetStatistics(companyId);
             return Ok(companyStatistics);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while get statistics company");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while getting company statistics");
+            return StatusCode(500, "Failed to fetch statistics.");
         }
     }
-    
+
     [AuthorizeNoSub]
     [HttpGet("GetMyCompany")]
     public async Task<IActionResult> GetMyCompany()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
             var company = await _companyService.GetByIdAsync(companyId);
             return Ok(company);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error while get my company");
-            return StatusCode(500, ex.Message);
+            _logger.LogError(ex, "Error while getting current company");
+            return StatusCode(500, "Failed to fetch company.");
         }
     }
 
@@ -246,16 +248,17 @@ public class CompanyController : ControllerBase
     [HttpGet("GetMyPlan")]
     public async Task<IActionResult> GetMyPlan()
     {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
         try
         {
-            var companyId = Guid.Parse(User.FindFirst("companyId").Value);
             var plan = await _planLimitService.GetMyPlanAsync(companyId);
             return Ok(plan);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while getting company plan");
-            return StatusCode(500, ex.Message);
+            return StatusCode(500, "Failed to fetch company plan.");
         }
     }
 }

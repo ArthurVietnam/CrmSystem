@@ -25,10 +25,12 @@ class ApiClient {
     const authType = typeof window !== "undefined" ? localStorage.getItem("authType") : "company"
     const refreshEndpoint = authType === "company" ? "/api/Auth/CompanyRefresh" : "/api/Auth/UserRefresh"
 
-    const refreshUrl = `${API_BASE_URL}${refreshEndpoint}?Token=${encodeURIComponent(refreshToken)}`
+    const refreshUrl = `${API_BASE_URL}${refreshEndpoint}`
 
     this.refreshPromise = fetch(refreshUrl, {
-      method: "GET",
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ Token: refreshToken }),
     })
       .then(async (response) => {
         if (!response.ok) {
@@ -36,14 +38,14 @@ class ApiClient {
           throw new Error("Failed to refresh token")
         }
 
-        const data = (await response.json()) as { AccessToken?: string }
+        const data = (await response.json()) as { AccessToken?: string; RefreshToken?: string }
         if (!data.AccessToken) {
           this.logout()
           throw new Error("Refresh response did not contain an access token")
         }
 
-        // The backend returns only a new access token. The refresh token remains valid.
-        this.setTokens(data.AccessToken, undefined, authType || "company")
+        // Persist rotated refresh token when returned by the backend.
+        this.setTokens(data.AccessToken, data.RefreshToken, authType || "company")
         return data.AccessToken
       })
       .finally(() => {

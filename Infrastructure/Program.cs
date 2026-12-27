@@ -129,6 +129,13 @@ builder.Services.AddStackExchangeRedisCache(options =>
 
 #region Auth
 
+var jwtSecret = builder.Configuration["JwtSettings:Secret"]
+                ?? Environment.GetEnvironmentVariable("JwtSettings__Secret");
+if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
+{
+    throw new InvalidOperationException("JwtSettings:Secret must be configured with at least 32 characters.");
+}
+
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 builder.Services.AddAuthentication(options =>
     {
@@ -145,10 +152,7 @@ builder.Services.AddAuthentication(options =>
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JwtSettings__Secret") ??
-                    throw new Exception("Failed to get keyword"))
-            )
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
     });
 
@@ -195,7 +199,26 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler(errorApp =>
+    {
+        errorApp.Run(async context =>
+        {
+            var feature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+            if (feature?.Error != null)
+            {
+                var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("GlobalExceptionHandler");
+                logger.LogError(feature.Error, "Unhandled exception (traceId={TraceId})", context.TraceIdentifier);
+            }
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                code = "INTERNAL_ERROR",
+                traceId = context.TraceIdentifier,
+                message = "Internal server error."
+            });
+        });
+    });
     app.UseHsts();
 }
 

@@ -100,6 +100,15 @@ public class PlanLimitService
             throw new PlanLimitException("appointments_per_month", count, limits.MaxAppointmentsPerMonth.Value, company.Subscribe);
     }
 
+    public async Task EnsureCanExportReportsAsync(Guid companyId)
+    {
+        var company = await _companyRepository.GetByIdAsync(companyId)
+                      ?? throw new NotFoundException("Company not found");
+        var limits = SubscriptionPlanCatalog.GetLimits(company.Subscribe);
+        if (!limits.AllowExcelReports)
+            throw new PlanLimitException("excel_reports", 0, 0, company.Subscribe);
+    }
+
     public async Task<CompanyPlanReadDto> GetMyPlanAsync(Guid companyId)
     {
         var company = await _companyRepository.GetByIdAsync(companyId)
