@@ -7,7 +7,7 @@ import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
 import { Users } from "@tidiui/icons/react/users"
 import { Grid } from "@tidiui/icons/react/grid"
 import { X } from "@tidiui/icons/react/x"
-import { BarChart3, Building2, Crown, UserCog } from "lucide-react"
+import { BarChart3, Building2, Calculator, Crown, UserCog } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +17,7 @@ import { useSubscription } from "@/lib/context/subscription-context"
 import { useAuth } from "@/lib/context/auth-context"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { PLANS_COPY, getPlanKey } from "@/lib/i18n/plans-copy"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { Subscribes } from "@/lib/types/dtos"
 
 interface CompanySidebarProps {
@@ -33,6 +34,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
 
   const navigation = [
     { name: app.navCompany.dashboard, href: "/company/dashboard", icon: (active: boolean) => <Grid size={18} finish={active ? "duotone" : "outline"} /> },
+    { name: POS_COPY[locale].navLabel, href: "/company/pos", icon: () => <Calculator className="h-[18px] w-[18px]" aria-hidden="true" /> },
     { name: app.navCompany.clients, href: "/company/clients", icon: (active: boolean) => <Users size={18} finish={active ? "duotone" : "outline"} /> },
     { name: app.navCompany.users, href: "/company/users", icon: () => <UserCog className="h-[18px] w-[18px]" aria-hidden="true" /> },
     { name: app.navCompany.orders, href: "/company/orders", icon: (active: boolean) => <ShoppingCart size={18} finish={active ? "duotone" : "outline"} /> },

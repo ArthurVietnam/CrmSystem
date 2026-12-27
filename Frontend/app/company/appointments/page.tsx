@@ -1,23 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { CalendarIcon, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { appointmentsApi } from "@/lib/api/appointments"
-import { clientsApi } from "@/lib/api/clients"
-import { servicesApi } from "@/lib/api/services"
-import type {
-  AppointmentReadDto,
-  AppointmentCreateDto,
-  AppointmentUpdateDto,
-  ClientReadDto,
-  ServiceReadDto,
-} from "@/lib/types/dtos"
-import { useToast } from "@/hooks/use-toast"
-import { Plus, Search, Pencil, Trash2, CalendarIcon } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -31,11 +19,27 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
+import { AppointmentDetailsDialog } from "@/components/dialogs/appointment-details-dialog"
+import { appointmentsApi } from "@/lib/api/appointments"
+import { appointmentServicesApi } from "@/lib/api/appointment-services"
+import { clientsApi } from "@/lib/api/clients"
+import { servicesApi } from "@/lib/api/services"
+import { useToast } from "@/hooks/use-toast"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
+import type {
+  AppointmentCreateDto,
+  AppointmentReadDto,
+  AppointmentServiceCreateDto,
+  AppointmentUpdateDto,
+  ClientReadDto,
+  ServiceReadDto,
+} from "@/lib/types/dtos"
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<AppointmentReadDto[]>([])
@@ -47,10 +51,13 @@ export default function AppointmentsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingAppointment, setEditingAppointment] = useState<AppointmentReadDto | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [viewingAppointment, setViewingAppointment] = useState<AppointmentReadDto | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const posCopy = POS_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -62,12 +69,13 @@ export default function AppointmentsPage() {
     let filtered = appointments
 
     if (searchQuery) {
+      const q = searchQuery.toLowerCase()
       filtered = filtered.filter((appointment) => {
         const client = clients.find((c) => c.Id === appointment.ClientId)
-        const service = services.find((s) => s.Id === appointment.ServiceId)
         return (
-          client?.Name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          service?.ServiceName.toLowerCase().includes(searchQuery.toLowerCase())
+          client?.Name.toLowerCase().includes(q) ||
+          appointment.Comment?.toLowerCase().includes(q) ||
+          appointment.Id.toLowerCase().includes(q)
         )
       })
     }
@@ -77,7 +85,7 @@ export default function AppointmentsPage() {
     }
 
     setFilteredAppointments(filtered)
-  }, [searchQuery, statusFilter, appointments, clients, services])
+  }, [searchQuery, statusFilter, appointments, clients])
 
   const loadData = async () => {
     try {
@@ -97,29 +105,38 @@ export default function AppointmentsPage() {
     }
   }
 
-  const handleCreate = async (data: AppointmentCreateDto) => {
+  const handleCreate = async (
+    data: AppointmentCreateDto,
+    selectedServices: Omit<AppointmentServiceCreateDto, "AppointmentId">[],
+  ) => {
     try {
-      await appointmentsApi.create(data)
-      trackEvent("appointment_created", { portal: "company" })
+      const created = await appointmentsApi.create(data)
+      for (const item of selectedServices) {
+        await appointmentServicesApi.create({
+          AppointmentId: created.Id,
+          ServiceId: item.ServiceId,
+          Count: item.Count,
+        })
+      }
+      trackEvent("appointment_created", { portal: "company", services_count: selectedServices.length })
       toast({ title: app.common.success, description: app.appointments.createSuccess })
       loadData()
-      setDialogOpen(false)
     } catch (error) {
       toast({
         title: app.common.error,
         description: formatActionError(error, app.appointments.createError, locale),
         variant: "destructive",
       })
+      throw error
     }
   }
 
   const handleUpdate = async (data: AppointmentUpdateDto) => {
     if (!editingAppointment) return
     try {
-      await appointmentsApi.update(Number(editingAppointment.Id), data)
+      await appointmentsApi.update(editingAppointment.Id, data)
       toast({ title: app.common.success, description: app.appointments.updateSuccess })
       loadData()
-      setDialogOpen(false)
       setEditingAppointment(null)
     } catch {
       toast({ title: app.common.error, description: app.appointments.updateError, variant: "destructive" })
@@ -139,7 +156,7 @@ export default function AppointmentsPage() {
   const handleDelete = async () => {
     if (!appointmentToDelete) return
     try {
-      await appointmentsApi.delete(Number(appointmentToDelete.Id))
+      await appointmentsApi.delete(appointmentToDelete.Id)
       toast({ title: app.common.success, description: app.appointments.deleteSuccess })
       loadData()
       setDeleteDialogOpen(false)
@@ -169,6 +186,9 @@ export default function AppointmentsPage() {
     return <Badge variant={variants[status] || "outline"}>{getStatusText(status)}</Badge>
   }
 
+  const getClientName = (clientId: string) =>
+    clients.find((c) => c.Id === clientId)?.Name || app.common.unknownClient
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -176,7 +196,15 @@ export default function AppointmentsPage() {
           <h1 className="text-3xl font-bold text-balance">{app.appointments.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.appointments.companySubtitle}</p>
         </div>
-        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingAppointment(null); setDialogOpen(true) }}>
+        <Button
+          disabled={isExpired}
+          title={lockTitle}
+          onClick={() => {
+            if (isExpired) return
+            setEditingAppointment(null)
+            setDialogOpen(true)
+          }}
+        >
           <Plus className="mr-2 h-4 w-4" />
           {app.appointments.createButton}
         </Button>
@@ -228,71 +256,88 @@ export default function AppointmentsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{app.common.fields.client}</TableHead>
-                    <TableHead>{app.common.fields.service}</TableHead>
                     <TableHead>{app.common.fields.dateTime}</TableHead>
+                    <TableHead>{posCopy.sumCol}</TableHead>
                     <TableHead>{app.common.fields.comment}</TableHead>
                     <TableHead>{app.common.fields.status}</TableHead>
                     <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredAppointments.map((appointment) => {
-                    const client = clients.find((c) => c.Id === appointment.ClientId)
-                    const service = services.find((s) => s.Id === appointment.ServiceId)
-
-                    return (
-                      <TableRow key={appointment.Id}>
-                        <TableCell className="font-medium">{client?.Name || app.common.unknownClient}</TableCell>
-                        <TableCell>{service?.ServiceName || app.common.unknownService}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                            {new Date(appointment.DateTime).toLocaleString(intlLocale)}
-                          </div>
-                        </TableCell>
-                        <TableCell>{appointment.Comment || "-"}</TableCell>
-                        <TableCell>
-                          <Select
-                            value={String(appointment.Status)}
-                            disabled={isExpired}
-                            onValueChange={(value) => { if (!isExpired) handleStatusChange(appointment.Id, Number(value)) }}
+                  {filteredAppointments.map((appointment) => (
+                    <TableRow key={appointment.Id}>
+                      <TableCell className="font-medium">{getClientName(appointment.ClientId)}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 tabular-nums">
+                          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                          {new Date(appointment.DateTime).toLocaleString(intlLocale)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-semibold tabular-nums">
+                        {(appointment.Sum ?? 0).toFixed(2)} {posCopy.currency}
+                      </TableCell>
+                      <TableCell>{appointment.Comment || "-"}</TableCell>
+                      <TableCell>
+                        <Select
+                          value={String(appointment.Status)}
+                          disabled={isExpired}
+                          onValueChange={(value) => {
+                            if (!isExpired) handleStatusChange(appointment.Id, Number(value))
+                          }}
+                        >
+                          <SelectTrigger className="w-[160px]" title={lockTitle}>
+                            <SelectValue>{getStatusBadge(appointment.Status)}</SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="0">{app.common.statuses.scheduled}</SelectItem>
+                            <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
+                            <SelectItem value="2">{app.common.statuses.done}</SelectItem>
+                            <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setViewingAppointment(appointment)
+                              setDetailsOpen(true)
+                            }}
                           >
-                            <SelectTrigger className="w-[160px]" title={lockTitle}>
-                              <SelectValue>{getStatusBadge(appointment.Status)}</SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="0">{app.common.statuses.scheduled}</SelectItem>
-                              <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
-                              <SelectItem value="2">{app.common.statuses.done}</SelectItem>
-                              <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={isExpired}
-                              title={lockTitle}
-                              onClick={() => { if (isExpired) return; setEditingAppointment(appointment); setDialogOpen(true) }}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={isExpired}
-                              title={lockTitle}
-                              onClick={() => { if (isExpired) return; setAppointmentToDelete(appointment); setDeleteDialogOpen(true) }}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={isExpired}
+                            title={lockTitle}
+                            onClick={() => {
+                              if (isExpired) return
+                              setEditingAppointment(appointment)
+                              setDialogOpen(true)
+                            }}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={isExpired}
+                            title={lockTitle}
+                            onClick={() => {
+                              if (isExpired) return
+                              setAppointmentToDelete(appointment)
+                              setDeleteDialogOpen(true)
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>
@@ -302,15 +347,24 @@ export default function AppointmentsPage() {
 
       <AppointmentDialog
         open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open)
+          if (!open) setEditingAppointment(null)
+        }}
         appointment={editingAppointment}
         clients={clients}
         services={services}
-        onSubmit={(data) =>
-          editingAppointment
-            ? handleUpdate(data as AppointmentUpdateDto)
-            : handleCreate(data as AppointmentCreateDto)
-        }
+        onCreate={handleCreate}
+        onUpdate={handleUpdate}
+        onServicesChanged={loadData}
+      />
+
+      <AppointmentDetailsDialog
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        appointment={viewingAppointment}
+        clientName={viewingAppointment ? getClientName(viewingAppointment.ClientId) : ""}
+        services={services}
       />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
@@ -319,7 +373,7 @@ export default function AppointmentsPage() {
             <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
             <AlertDialogDescription>
               {app.appointments.deleteConfirm(
-                clients.find((c) => c.Id === appointmentToDelete?.ClientId)?.Name || app.common.unknownClient,
+                appointmentToDelete ? getClientName(appointmentToDelete.ClientId) : app.common.unknownClient,
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>

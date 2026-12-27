@@ -1,23 +1,26 @@
 "use client"
 
-import type React from "react"
-import { useState } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useEffect, useState } from "react"
+import { Loader2, Plus, Trash2 } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { ServiceBuilder, type BuilderSubmitPayload } from "@/components/pos/service-builder"
+import { appointmentServicesApi } from "@/lib/api/appointment-services"
+import { useLanguage } from "@/lib/i18n/language-context"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
 import type {
-  AppointmentReadDto,
   AppointmentCreateDto,
+  AppointmentReadDto,
+  AppointmentServiceCreateDto,
+  AppointmentServiceReadDto,
   AppointmentUpdateDto,
   ClientReadDto,
   ServiceReadDto,
 } from "@/lib/types/dtos"
-import { StatusOfWork } from "@/lib/types/dtos"
-import { Loader2 } from "lucide-react"
-import { useLanguage } from "@/lib/i18n/language-context"
 
 interface AppointmentDialogProps {
   open: boolean
@@ -25,7 +28,19 @@ interface AppointmentDialogProps {
   appointment: AppointmentReadDto | null
   clients: ClientReadDto[]
   services: ServiceReadDto[]
-  onSubmit: (data: AppointmentCreateDto | AppointmentUpdateDto) => Promise<void>
+  onCreate: (
+    data: AppointmentCreateDto,
+    selectedServices: Omit<AppointmentServiceCreateDto, "AppointmentId">[],
+  ) => Promise<void>
+  onUpdate: (data: AppointmentUpdateDto) => Promise<void>
+  onServicesChanged?: () => void
+}
+
+function toLocalDateTimeInput(iso?: string): string {
+  const date = iso ? new Date(iso) : new Date()
+  if (Number.isNaN(date.getTime())) return ""
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
+  return date.toISOString().slice(0, 16)
 }
 
 export function AppointmentDialog({
@@ -34,146 +49,274 @@ export function AppointmentDialog({
   appointment,
   clients,
   services,
-  onSubmit,
+  onCreate,
+  onUpdate,
+  onServicesChanged,
 }: AppointmentDialogProps) {
+  const { app, locale } = useLanguage()
+  const copy = POS_COPY[locale]
+
   const [isLoading, setIsLoading] = useState(false)
-  const { app } = useLanguage()
+  const [sessionKey, setSessionKey] = useState(0)
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setIsLoading(true)
+  // Edit mode state
+  const [editDateTime, setEditDateTime] = useState("")
+  const [editComment, setEditComment] = useState("")
+  const [existingItems, setExistingItems] = useState<AppointmentServiceReadDto[]>([])
+  const [itemsLoading, setItemsLoading] = useState(false)
+  const [newServiceId, setNewServiceId] = useState("")
+  const [newServiceCount, setNewServiceCount] = useState(1)
 
-    const formData = new FormData(e.currentTarget)
+  useEffect(() => {
+    if (!open || !appointment) return
+    setEditDateTime(toLocalDateTimeInput(appointment.DateTime))
+    setEditComment(appointment.Comment || "")
+    setNewServiceId("")
+    setNewServiceCount(1)
+    loadAppointmentServices(appointment.Id)
+  }, [open, appointment])
 
-    const data = appointment
-      ? ({
-          DateTime: formData.get("dateTime") ? new Date(formData.get("dateTime") as string).toISOString() : undefined,
-          Comment: (formData.get("comment") as string) || undefined,
-        } as AppointmentUpdateDto)
-      : ({
-          ClientId: formData.get("clientId") as string,
-          ServiceId: formData.get("serviceId") as string,
-          DateTime: new Date(formData.get("dateTime") as string).toISOString(),
-          Comment: (formData.get("comment") as string) || undefined,
-          Status: Number(formData.get("status")) as StatusOfWork,
-        } as AppointmentCreateDto)
-
+  const loadAppointmentServices = async (appointmentId: string) => {
+    setItemsLoading(true)
     try {
-      await onSubmit(data)
+      const data = await appointmentServicesApi.getByAppointment(appointmentId)
+      setExistingItems(data)
+    } catch {
+      setExistingItems([])
+    } finally {
+      setItemsLoading(false)
+    }
+  }
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setSessionKey((k) => k + 1)
+    }
+    onOpenChange(nextOpen)
+  }
+
+  const handleCreateSubmit = async (payload: BuilderSubmitPayload) => {
+    if (!payload.clientId || !payload.dateTimeIso) return
+    setIsLoading(true)
+    try {
+      await onCreate(
+        {
+          ClientId: payload.clientId,
+          DateTime: payload.dateTimeIso,
+          Comment: payload.note,
+        },
+        payload.items.map((item) => ({
+          ServiceId: item.serviceId,
+          Count: item.count,
+        })),
+      )
+      setSessionKey((k) => k + 1)
+      onOpenChange(false)
+    } catch {
+      // Parent handles toast notification
     } finally {
       setIsLoading(false)
     }
   }
 
+  const handleUpdateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!appointment) return
+    setIsLoading(true)
+    try {
+      await onUpdate({
+        DateTime: editDateTime ? new Date(editDateTime).toISOString() : undefined,
+        Comment: editComment.trim() || undefined,
+      })
+      onOpenChange(false)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleAddServiceToExisting = async () => {
+    if (!appointment || !newServiceId) return
+    setItemsLoading(true)
+    try {
+      await appointmentServicesApi.create({
+        AppointmentId: appointment.Id,
+        ServiceId: newServiceId,
+        Count: Math.max(1, newServiceCount),
+      })
+      setNewServiceId("")
+      setNewServiceCount(1)
+      await loadAppointmentServices(appointment.Id)
+      onServicesChanged?.()
+    } finally {
+      setItemsLoading(false)
+    }
+  }
+
+  const handleRemoveExistingService = async (itemId: string) => {
+    if (!appointment) return
+    setItemsLoading(true)
+    try {
+      await appointmentServicesApi.delete(itemId)
+      await loadAppointmentServices(appointment.Id)
+      onServicesChanged?.()
+    } finally {
+      setItemsLoading(false)
+    }
+  }
+
+  const resolveServiceName = (item: AppointmentServiceReadDto): string => {
+    if (item.ServiceId) {
+      const byId = services.find((s) => s.Id === item.ServiceId)
+      if (byId) return byId.ServiceName
+    }
+    const byPrice = services.find((s) => Math.abs(s.Price - item.Price) < 0.01)
+    return byPrice?.ServiceName || app.common.unknownService
+  }
+
+  if (!appointment) {
+    return (
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent className="max-h-[92vh] w-[96vw] max-w-5xl overflow-y-auto p-4 sm:p-6">
+          <DialogHeader className="pb-1">
+            <DialogTitle className="font-display text-xl font-semibold text-[var(--ink)]">
+              {copy.appointmentDialogCreateTitle}
+            </DialogTitle>
+          </DialogHeader>
+
+          <ServiceBuilder
+            key={`appointment-dialog-${sessionKey}`}
+            mode="appointment"
+            clients={clients}
+            services={services}
+            compactCatalog
+            isSubmitting={isLoading}
+            onSubmit={handleCreateSubmit}
+            onCancel={() => handleOpenChange(false)}
+            cancelLabel={app.common.cancel}
+          />
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  const clientName = clients.find((c) => c.Id === appointment.ClientId)?.Name || app.common.unknownClient
+  const totalSum = existingItems.reduce((sum, item) => sum + item.TotalPrice, 0)
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{appointment ? app.appointments.dialogEditTitle : app.appointments.dialogAddTitle}</DialogTitle>
-          <DialogDescription>
-            {appointment ? app.appointments.dialogEditDesc : app.appointments.dialogAddDesc}
-          </DialogDescription>
+          <DialogTitle className="font-display text-xl font-semibold text-[var(--ink)]">
+            {copy.appointmentDialogEditTitle}
+          </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {!appointment && (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="clientId">{app.common.fields.client}</Label>
-                <Select name="clientId" required disabled={isLoading}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={app.appointments.selectClientPlaceholder} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map((client) => (
-                      <SelectItem key={client.Id} value={client.Id}>
-                        {client.Name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="serviceId">{app.common.fields.service}</Label>
-                <Select name="serviceId" required disabled={isLoading}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={app.appointments.selectServicePlaceholder} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {services.map((service) => (
-                      <SelectItem key={service.Id} value={service.Id}>
-                        {service.ServiceName} - {service.Price.toFixed(2)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="status">{app.common.fields.status}</Label>
-                <Select name="status" defaultValue={String(StatusOfWork.Sheduled)} required disabled={isLoading}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={String(StatusOfWork.Sheduled)}>{app.common.statuses.scheduled}</SelectItem>
-                    <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
-                    <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
-                    <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </>
-          )}
-
-          {appointment && (
-            <div className="space-y-2 rounded-md bg-muted p-3">
-              <p className="text-sm font-medium">
-                {app.common.fields.client}:{" "}
-                {clients.find((c) => c.Id === appointment.ClientId)?.Name || app.common.unknown}
-              </p>
-              <p className="text-sm font-medium">
-                {app.common.fields.service}:{" "}
-                {services.find((s) => s.Id === appointment.ServiceId)?.ServiceName || app.common.unknown}
-              </p>
-            </div>
-          )}
+        <form onSubmit={handleUpdateSubmit} className="space-y-4">
+          <div className="rounded-lg border border-[var(--rule)] bg-[var(--surface-band)] px-3.5 py-2.5 text-sm">
+            <span className="text-[var(--ink-secondary)]">{app.common.fields.client}: </span>
+            <span className="font-semibold text-[var(--ink)]">{clientName}</span>
+          </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dateTime">
-              {app.common.fields.dateTime}
-              {appointment && ` ${app.common.optional}`}
-            </Label>
+            <Label htmlFor="edit-datetime">{app.common.fields.dateTime}</Label>
             <Input
-              id="dateTime"
-              name="dateTime"
+              id="edit-datetime"
               type="datetime-local"
-              defaultValue={
-                appointment?.DateTime
-                  ? new Date(appointment.DateTime).toISOString().slice(0, 16)
-                  : new Date().toISOString().slice(0, 16)
-              }
-              required={!appointment}
+              value={editDateTime}
+              onChange={(e) => setEditDateTime(e.target.value)}
               disabled={isLoading}
+              className="tabular-nums"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="comment">
-              {app.common.fields.comment} {app.common.optional}
-            </Label>
+            <Label htmlFor="edit-comment">{app.common.fields.comment}</Label>
             <Textarea
-              id="comment"
-              name="comment"
+              id="edit-comment"
+              rows={2}
+              value={editComment}
+              onChange={(e) => setEditComment(e.target.value)}
               placeholder={app.appointments.commentPlaceholder}
-              defaultValue={appointment?.Comment}
               disabled={isLoading}
-              rows={3}
             />
+          </div>
+
+          {/* Manage services directly in edit modal */}
+          <div className="space-y-3 rounded-xl border border-[var(--rule)] p-3.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-sm font-semibold text-[var(--ink)]">{copy.servicesInAppointment}</Label>
+              <span className="text-sm font-semibold tabular-nums text-[var(--brand)]">
+                {totalSum.toFixed(2)} {copy.currency}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Select value={newServiceId} onValueChange={setNewServiceId} disabled={itemsLoading || isLoading}>
+                <SelectTrigger className="min-w-[180px] flex-1 bg-white">
+                  <SelectValue placeholder={copy.addServiceToAppointment} />
+                </SelectTrigger>
+                <SelectContent>
+                  {services.map((s) => (
+                    <SelectItem key={s.Id} value={s.Id}>
+                      {s.ServiceName} · {s.Price.toFixed(2)} {copy.currency}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                type="number"
+                min={1}
+                value={newServiceCount}
+                onChange={(e) => setNewServiceCount(Math.max(1, Number(e.target.value) || 1))}
+                className="w-20 bg-white tabular-nums"
+                disabled={itemsLoading || isLoading}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleAddServiceToExisting}
+                disabled={!newServiceId || itemsLoading || isLoading}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {itemsLoading ? (
+              <div className="flex justify-center py-4">
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--ink-muted)]" />
+              </div>
+            ) : existingItems.length === 0 ? (
+              <p className="py-2 text-center text-xs text-[var(--ink-muted)]">{copy.noServicesInAppointment}</p>
+            ) : (
+              <ul className="divide-y divide-[var(--rule)]">
+                {existingItems.map((item) => (
+                  <li key={item.Id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-[var(--ink)]">{resolveServiceName(item)}</p>
+                      <p className="text-xs tabular-nums text-[var(--ink-muted)]">
+                        {item.Price.toFixed(2)} × {item.Count}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-semibold tabular-nums text-[var(--ink)]">
+                      {item.TotalPrice.toFixed(2)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExistingService(item.Id)}
+                      disabled={itemsLoading || isLoading}
+                      className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--destructive)]"
+                      aria-label="Remove service"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isLoading}>
               {app.common.cancel}
             </Button>
             <Button type="submit" disabled={isLoading}>
@@ -182,10 +325,8 @@ export function AppointmentDialog({
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   {app.common.saving}
                 </>
-              ) : appointment ? (
-                app.common.update
               ) : (
-                app.common.create
+                app.common.update
               )}
             </Button>
           </div>

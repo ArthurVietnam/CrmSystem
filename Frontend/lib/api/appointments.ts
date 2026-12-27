@@ -10,7 +10,7 @@ export const appointmentsApi = {
     return apiClient.get<AppointmentReadDto[]>("/api/Appointment/GetByCompany")
   },
 
-  async getById(id: number): Promise<AppointmentReadDto> {
+  async getById(id: string): Promise<AppointmentReadDto> {
     return apiClient.get<AppointmentReadDto>(`/api/Appointment/Get/${id}`)
   },
 
@@ -18,32 +18,24 @@ export const appointmentsApi = {
     return apiClient.post<AppointmentReadDto>("/api/Appointment/Create", data)
   },
 
-  async update(id: number, data: AppointmentUpdateDto): Promise<AppointmentReadDto> {
-    return apiClient.put<AppointmentReadDto>(`/api/Appointment/Update/${id}`, data)
+  async update(id: string, data: AppointmentUpdateDto): Promise<void> {
+    return apiClient.put<void>(`/api/Appointment/Update/${id}`, data)
   },
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     return apiClient.delete(`/api/Appointment/Delete/${id}`)
-  },
-
-  async complete(id: number): Promise<void> {
-    return apiClient.put(`/api/Appointment/Complete/${id}`)
   },
 
   async getByDate(date: string): Promise<AppointmentReadDto[]> {
     return apiClient.get<AppointmentReadDto[]>(`/api/Appointment/ByDate?date=${date}`)
   },
 
-  async getByStatus(status: string): Promise<AppointmentReadDto[]> {
+  async getByStatus(status: number): Promise<AppointmentReadDto[]> {
     return apiClient.get<AppointmentReadDto[]>(`/api/Appointment/ByStatus?status=${status}`)
   },
 
-  async getByClient(clientId: number): Promise<AppointmentReadDto[]> {
+  async getByClient(clientId: string): Promise<AppointmentReadDto[]> {
     return apiClient.get<AppointmentReadDto[]>(`/api/Appointment/ByClient/${clientId}`)
-  },
-
-  async getByService(serviceId: number): Promise<AppointmentReadDto[]> {
-    return apiClient.get<AppointmentReadDto[]>(`/api/Appointment/ByService/${serviceId}`)
   },
 
   async updateStatus(id: string, status: number): Promise<void> {

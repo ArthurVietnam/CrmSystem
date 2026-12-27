@@ -171,23 +171,42 @@ export interface OrderServiceUpdateDto {
 export interface AppointmentReadDto {
   Id: string
   ClientId: string
-  ServiceId: string
+  ServiceId?: string
   DateTime: string
   Comment?: string
   Status: StatusOfWork
+  Sum: number
 }
 
 export interface AppointmentCreateDto {
   ClientId: string
-  ServiceId: string
   DateTime: string
   Comment?: string
-  Status: StatusOfWork
 }
 
 export interface AppointmentUpdateDto {
   DateTime?: string
   Comment?: string
+}
+
+export interface AppointmentServiceReadDto {
+  Id: string
+  AppointmentId: string
+  ServiceId?: string
+  Count: number
+  Price: number
+  TotalPrice: number
+}
+
+export interface AppointmentServiceCreateDto {
+  AppointmentId: string
+  ServiceId: string
+  Count: number
+}
+
+export interface AppointmentServiceUpdateDto {
+  Id: string
+  Count?: number
 }
 
 // Statistics DTOs

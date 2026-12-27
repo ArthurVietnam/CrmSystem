@@ -9,7 +9,7 @@ import { LogOut } from "@tidiui/icons/react/log-out"
 import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
 import { User } from "@tidiui/icons/react/user"
 import { Users } from "@tidiui/icons/react/users"
-import { Wrench } from "lucide-react"
+import { Calculator, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiCalendar } from "@/components/icons/jiggicons"
@@ -18,13 +18,14 @@ import { useAuth } from "@/lib/context/auth-context"
 import { SubscriptionProvider } from "@/lib/context/subscription-context"
 import { TrialBanner } from "@/components/layout/trial-banner"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { cn } from "@/lib/utils"
 
 export function UserShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const { isAuthenticated, userType, logout, isLoading } = useAuth()
-  const { app } = useLanguage()
+  const { app, locale } = useLanguage()
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || userType !== "user")) {
@@ -39,6 +40,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/user", label: app.navUser.dashboard, icon: (active: boolean) => <Home size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/pos", label: POS_COPY[locale].navLabel, icon: () => <Calculator className="h-4 w-4" aria-hidden="true" /> },
     { href: "/user/orders", label: app.navUser.orders, icon: (active: boolean) => <ShoppingCart size={16} finish={active ? "duotone" : "outline"} /> },
     { href: "/user/appointments", label: app.navUser.appointments, icon: () => <JiggiCalendar className="h-4 w-4" /> },
     { href: "/user/clients", label: app.navUser.clients, icon: (active: boolean) => <Users size={16} finish={active ? "duotone" : "outline"} /> },
