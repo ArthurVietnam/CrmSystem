@@ -83,7 +83,7 @@ export default function ServicesPage() {
   const handleUpdate = async (data: ServiceUpdateDto) => {
     if (!editingService) return
     try {
-      await servicesApi.update(Number(editingService.Id), data)
+      await servicesApi.update(editingService.Id, data)
       toast({ title: app.common.success, description: app.services.updateSuccess })
       loadServices()
       setDialogOpen(false)
@@ -96,7 +96,7 @@ export default function ServicesPage() {
   const handleDelete = async () => {
     if (!serviceToDelete) return
     try {
-      await servicesApi.delete(Number(serviceToDelete.Id))
+      await servicesApi.delete(serviceToDelete.Id)
       toast({ title: app.common.success, description: app.services.deleteSuccess })
       loadServices()
       setDeleteDialogOpen(false)

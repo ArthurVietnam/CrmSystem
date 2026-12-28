@@ -74,7 +74,7 @@ public class ClientController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPost("Create")]
     public async Task<IActionResult> Create([FromBody] ClientCreateDto request)
     {
@@ -97,7 +97,7 @@ public class ClientController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPut("Update/{id}")]
     public async Task<IActionResult> Update([FromBody] ClientUpdateDto request, [FromRoute] Guid id)
     {
@@ -121,7 +121,7 @@ public class ClientController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpDelete("Delete/{id}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {

@@ -93,7 +93,7 @@ export default function ClientsPage() {
   const handleUpdate = async (data: ClientUpdateDto) => {
     if (!editingClient) return
     try {
-      await clientsApi.update(Number(editingClient.Id), data)
+      await clientsApi.update(editingClient.Id, data)
       toast({ title: app.common.success, description: app.clients.updateSuccess })
       loadClients()
       setDialogOpen(false)
@@ -106,7 +106,7 @@ export default function ClientsPage() {
   const handleDelete = async () => {
     if (!clientToDelete) return
     try {
-      await clientsApi.delete(Number(clientToDelete.Id))
+      await clientsApi.delete(clientToDelete.Id)
       toast({ title: app.common.success, description: app.clients.deleteSuccess })
       loadClients()
       setDeleteDialogOpen(false)

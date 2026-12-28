@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ClientDialog } from "@/components/dialogs/client-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -26,6 +27,7 @@ export default function UserClientsPage() {
   const [editingClient, setEditingClient] = useState<ClientReadDto | undefined>(undefined)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const { canManageCatalog } = useAuth()
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -74,7 +76,7 @@ export default function UserClientsPage() {
   const handleUpdate = async (data: ClientUpdateDto) => {
     if (!editingClient) return
     try {
-      await clientsApi.update(Number(editingClient.Id), data)
+      await clientsApi.update(editingClient.Id, data)
       toast({ title: app.common.success, description: app.clients.updateSuccess })
       loadClients()
       setDialogOpen(false)
@@ -87,7 +89,7 @@ export default function UserClientsPage() {
   const handleDelete = async (client: ClientReadDto) => {
     if (!confirm(app.clients.deleteConfirm(client.Name))) return
     try {
-      await clientsApi.delete(Number(client.Id))
+      await clientsApi.delete(client.Id)
       toast({ title: app.common.success, description: app.clients.deleteSuccess })
       loadClients()
     } catch {
@@ -102,10 +104,12 @@ export default function UserClientsPage() {
           <h1 className="text-3xl font-bold text-balance">{app.clients.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.clients.userSubtitle}</p>
         </div>
-        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(undefined); setDialogOpen(true) }}>
-          <Plus className="mr-2 h-4 w-4" />
-          {app.clients.addButton}
-        </Button>
+        {canManageCatalog && (
+          <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(undefined); setDialogOpen(true) }}>
+            <Plus className="mr-2 h-4 w-4" />
+            {app.clients.addButton}
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -145,7 +149,7 @@ export default function UserClientsPage() {
                     <TableHead>{app.common.fields.email}</TableHead>
                     <TableHead>{app.common.fields.phone}</TableHead>
                     <TableHead>{app.common.fields.comment}</TableHead>
-                    <TableHead className="text-right">{app.common.actions}</TableHead>
+                    {canManageCatalog && <TableHead className="text-right">{app.common.actions}</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -155,16 +159,18 @@ export default function UserClientsPage() {
                       <TableCell>{client.Email || "-"}</TableCell>
                       <TableCell>{client.Phone || "-"}</TableCell>
                       <TableCell>{client.Comment || "-"}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(client) }}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
+                      {canManageCatalog && (
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(client) }}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -174,14 +180,16 @@ export default function UserClientsPage() {
         </CardContent>
       </Card>
 
-      <ClientDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        client={editingClient ?? null}
-        onSubmit={(data) =>
-          editingClient ? handleUpdate(data as ClientUpdateDto) : handleCreate(data as ClientCreateDto)
-        }
-      />
+      {canManageCatalog && (
+        <ClientDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          client={editingClient ?? null}
+          onSubmit={(data) =>
+            editingClient ? handleUpdate(data as ClientUpdateDto) : handleCreate(data as ClientCreateDto)
+          }
+        />
+      )}
     </div>
   )
 }

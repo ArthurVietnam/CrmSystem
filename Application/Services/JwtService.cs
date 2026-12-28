@@ -20,7 +20,13 @@ public class JwtService
         _refreshTokenRepo = refreshTokenRepo;
     }
 
-    public string GenerateAccessToken(Guid id, string email, string role, Guid companyId, DateTime expireDate)
+    public string GenerateAccessToken(
+        Guid id,
+        string email,
+        string role,
+        Guid companyId,
+        DateTime expireDate,
+        string? userRole = null)
     {
         var claims = new List<Claim>
         {
@@ -30,6 +36,11 @@ public class JwtService
             new Claim("companyId", companyId.ToString()),
             new Claim("expired", expireDate.ToUniversalTime().ToString("O"))
         };
+
+        if (!string.IsNullOrWhiteSpace(userRole))
+        {
+            claims.Add(new Claim("userRole", userRole));
+        }
 
         var key = _config["JwtSettings:Secret"];
         if (string.IsNullOrEmpty(key) || key.Length < 32)

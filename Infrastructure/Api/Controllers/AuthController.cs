@@ -116,7 +116,13 @@ public class AuthController : ControllerBase
             var companyId = await _userService.GetCompanyIdByEmail(request.Email);
             var company = await _companyService.GetByIdAsync(companyId);
 
-            var accessToken = _jwtService.GenerateAccessToken(user.Id, user.Email, "User", companyId, company.SubscriptionEnd);
+            var accessToken = _jwtService.GenerateAccessToken(
+                user.Id,
+                user.Email,
+                "User",
+                companyId,
+                company.SubscriptionEnd,
+                user.Role.ToString());
             var refreshToken = await _jwtService.GenerateRefreshToken(user.Id);
 
             return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
@@ -226,7 +232,13 @@ public class AuthController : ControllerBase
             if (company.IsBlocked)
                 return BuildCompanyBlockedResult();
 
-            var newAccess = _jwtService.GenerateAccessToken(user.Id, user.Email, user.Role.ToString(), companyId, company.SubscriptionEnd);
+            var newAccess = _jwtService.GenerateAccessToken(
+                user.Id,
+                user.Email,
+                "User",
+                companyId,
+                company.SubscriptionEnd,
+                user.Role.ToString());
             var newRefresh = await _jwtService.GenerateRefreshToken(user.Id);
 
             return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });

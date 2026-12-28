@@ -23,7 +23,7 @@ public class ServiceController : ControllerBase
         _cacheService = cacheService;
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPost("Create")]
     public async Task<IActionResult> Create([FromBody] ServiceCreateDto dto)
     {
@@ -77,7 +77,7 @@ public class ServiceController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPut("Update")]
     public async Task<IActionResult> Update([FromBody] ServiceUpdateDto dto)
     {
@@ -101,7 +101,7 @@ public class ServiceController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpDelete("Delete/{id}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {

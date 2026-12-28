@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ServiceDialog } from "@/components/dialogs/service-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -26,6 +27,7 @@ export default function UserServicesPage() {
   const [editingService, setEditingService] = useState<ServiceReadDto | undefined>(undefined)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const { canManageCatalog } = useAuth()
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -71,7 +73,7 @@ export default function UserServicesPage() {
   const handleUpdate = async (data: ServiceUpdateDto) => {
     if (!editingService) return
     try {
-      await servicesApi.update(Number(editingService.Id), data)
+      await servicesApi.update(editingService.Id, data)
       toast({ title: app.common.success, description: app.services.updateSuccess })
       loadServices()
       setDialogOpen(false)
@@ -84,7 +86,7 @@ export default function UserServicesPage() {
   const handleDelete = async (service: ServiceReadDto) => {
     if (!confirm(app.services.deleteConfirm(service.ServiceName))) return
     try {
-      await servicesApi.delete(Number(service.Id))
+      await servicesApi.delete(service.Id)
       toast({ title: app.common.success, description: app.services.deleteSuccess })
       loadServices()
     } catch {
@@ -99,10 +101,12 @@ export default function UserServicesPage() {
           <h1 className="text-3xl font-bold text-balance">{app.services.title}</h1>
           <p className="text-pretty text-muted-foreground">{app.services.userSubtitle}</p>
         </div>
-        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(undefined); setDialogOpen(true) }}>
-          <Plus className="mr-2 h-4 w-4" />
-          {app.services.addButton}
-        </Button>
+        {canManageCatalog && (
+          <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(undefined); setDialogOpen(true) }}>
+            <Plus className="mr-2 h-4 w-4" />
+            {app.services.addButton}
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -140,7 +144,7 @@ export default function UserServicesPage() {
                   <TableRow>
                     <TableHead>{app.common.fields.service}</TableHead>
                     <TableHead>{app.common.fields.price}</TableHead>
-                    <TableHead className="text-right">{app.common.actions}</TableHead>
+                    {canManageCatalog && <TableHead className="text-right">{app.common.actions}</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -148,16 +152,18 @@ export default function UserServicesPage() {
                     <TableRow key={service.Id}>
                       <TableCell className="font-medium">{service.ServiceName}</TableCell>
                       <TableCell>{service.Price.toFixed(2)}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(service); setDialogOpen(true) }}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(service) }}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
+                      {canManageCatalog && (
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(service); setDialogOpen(true) }}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(service) }}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -167,14 +173,16 @@ export default function UserServicesPage() {
         </CardContent>
       </Card>
 
-      <ServiceDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        service={editingService ?? null}
-        onSubmit={(data) =>
-          editingService ? handleUpdate(data as ServiceUpdateDto) : handleCreate(data as ServiceCreateDto)
-        }
-      />
+      {canManageCatalog && (
+        <ServiceDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          service={editingService ?? null}
+          onSubmit={(data) =>
+            editingService ? handleUpdate(data as ServiceUpdateDto) : handleCreate(data as ServiceCreateDto)
+          }
+        />
+      )}
     </div>
   )
 }

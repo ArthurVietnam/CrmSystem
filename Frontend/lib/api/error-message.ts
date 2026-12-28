@@ -79,5 +79,11 @@ export function formatActionError(error: unknown, fallback: string, locale: Loca
     return "Аккаунт компании заблокирован. Обратитесь на gera.gde.dom@list.ru."
   }
 
+  if (parsed?.code === "FORBIDDEN_ROLE") {
+    if (locale === "ro") return "Doar proprietarul companiei sau administratorul poate modifica această secțiune."
+    if (locale === "en") return "Only the company owner or an admin can modify this section."
+    return "Изменять этот раздел может только владелец компании или администратор."
+  }
+
   return fallback
 }

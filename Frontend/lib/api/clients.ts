@@ -10,7 +10,7 @@ export const clientsApi = {
     return apiClient.get<ClientReadDto[]>("/api/Client/GetByCompany")
   },
 
-  async getById(id: number): Promise<ClientReadDto> {
+  async getById(id: string): Promise<ClientReadDto> {
     return apiClient.get<ClientReadDto>(`/api/Client/Get/${id}`)
   },
 
@@ -18,11 +18,11 @@ export const clientsApi = {
     return apiClient.post<ClientReadDto>("/api/Client/Create", data)
   },
 
-  async update(id: number, data: ClientUpdateDto): Promise<ClientReadDto> {
+  async update(id: string, data: ClientUpdateDto): Promise<ClientReadDto> {
     return apiClient.put<ClientReadDto>(`/api/Client/Update/${id}`, data)
   },
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     return apiClient.delete(`/api/Client/Delete/${id}`)
   },
 
