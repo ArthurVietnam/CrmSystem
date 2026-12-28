@@ -9,6 +9,15 @@ public class Order : BaseEntity
     public string? Description { get; private set; }
     public decimal Sum => OrderServices.Sum(os => os.TotalPrice);
     public StatusOfWork Status { get; private set; } = StatusOfWork.InProgress;
+    public Guid? ShiftId { get; private set; }
+    public PaymentStatus PaymentStatus { get; private set; } = PaymentStatus.Unpaid;
+    public PaymentMethod? PaymentMethod { get; private set; }
+    public decimal? CashAmount { get; private set; }
+    public decimal? CardAmount { get; private set; }
+    public decimal? CashTendered { get; private set; }
+    public decimal? ChangeDue { get; private set; }
+    public decimal RefundedAmount { get; private set; }
+    public DateTime? PaidAtUtc { get; private set; }
     public Client? Client { get; private set; }
     public Guid? ClientId { get; private set; }
     public Company Company { get; private set; }
@@ -50,6 +59,30 @@ public class Order : BaseEntity
     public void UpdateStatus(StatusOfWork status) => Status = status;
 
     public void ClearClient() => ClientId = null;
+
+    public void RecordPayment(
+        Guid shiftId,
+        PaymentMethod method,
+        decimal cashAmount,
+        decimal cardAmount,
+        decimal? cashTendered,
+        decimal? changeDue,
+        DateTime? nowUtc = null)
+    {
+        ShiftId = shiftId;
+        PaymentStatus = PaymentStatus.Paid;
+        PaymentMethod = method;
+        CashAmount = Math.Round(cashAmount, 2);
+        CardAmount = Math.Round(cardAmount, 2);
+        CashTendered = cashTendered.HasValue ? Math.Round(cashTendered.Value, 2) : null;
+        ChangeDue = changeDue.HasValue ? Math.Round(changeDue.Value, 2) : null;
+        PaidAtUtc = nowUtc ?? DateTime.UtcNow;
+    }
+
+    public void RecordRefund(decimal amount)
+    {
+        RefundedAmount = Math.Round(RefundedAmount + amount, 2);
+    }
     
     public void UpdateCId(Guid cid)
     {

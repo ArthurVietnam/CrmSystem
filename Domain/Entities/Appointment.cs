@@ -18,6 +18,15 @@ public class Appointment : BaseEntity
     public DateTime DateTime { get; private set; }
     public string? Comment { get; private set; }
     public StatusOfWork Status { get; private set; } = StatusOfWork.Sheduled;
+    public Guid? ShiftId { get; private set; }
+    public PaymentStatus PaymentStatus { get; private set; } = PaymentStatus.Unpaid;
+    public PaymentMethod? PaymentMethod { get; private set; }
+    public decimal? CashAmount { get; private set; }
+    public decimal? CardAmount { get; private set; }
+    public decimal? CashTendered { get; private set; }
+    public decimal? ChangeDue { get; private set; }
+    public decimal RefundedAmount { get; private set; }
+    public DateTime? PaidAtUtc { get; private set; }
 
     public ICollection<AppointmentService> AppointmentServices { get; } = new List<AppointmentService>();
 
@@ -54,6 +63,30 @@ public class Appointment : BaseEntity
     }
 
     public void UpdateStatus(StatusOfWork status) => Status = status;
+
+    public void RecordPayment(
+        Guid shiftId,
+        PaymentMethod method,
+        decimal cashAmount,
+        decimal cardAmount,
+        decimal? cashTendered,
+        decimal? changeDue,
+        DateTime? nowUtc = null)
+    {
+        ShiftId = shiftId;
+        PaymentStatus = PaymentStatus.Paid;
+        PaymentMethod = method;
+        CashAmount = Math.Round(cashAmount, 2);
+        CardAmount = Math.Round(cardAmount, 2);
+        CashTendered = cashTendered.HasValue ? Math.Round(cashTendered.Value, 2) : null;
+        ChangeDue = changeDue.HasValue ? Math.Round(changeDue.Value, 2) : null;
+        PaidAtUtc = nowUtc ?? DateTime.UtcNow;
+    }
+
+    public void RecordRefund(decimal amount)
+    {
+        RefundedAmount = Math.Round(RefundedAmount + amount, 2);
+    }
 
     public void UpdateCId(Guid cid)
     {

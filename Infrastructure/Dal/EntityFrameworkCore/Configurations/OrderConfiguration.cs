@@ -19,5 +19,13 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
             .WithMany(c => c.Orders)
             .HasForeignKey(x => x.ClientId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Property(x => x.PaymentStatus).HasDefaultValue(Shared.Enums.PaymentStatus.Unpaid);
+        builder.Property(x => x.CashAmount).HasPrecision(18, 2);
+        builder.Property(x => x.CardAmount).HasPrecision(18, 2);
+        builder.Property(x => x.CashTendered).HasPrecision(18, 2);
+        builder.Property(x => x.ChangeDue).HasPrecision(18, 2);
+        builder.Property(x => x.RefundedAmount).HasPrecision(18, 2).HasDefaultValue(0m);
+        builder.HasIndex(x => x.ShiftId);
     }
 }

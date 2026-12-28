@@ -10,4 +10,13 @@ public class OrderReadDto
     public decimal Sum { get; init; }
     public StatusOfWork Status { get; init; }
     public Guid ClientId { get; init; }
+    public Guid? ShiftId { get; init; }
+    public PaymentStatus PaymentStatus { get; init; }
+    public PaymentMethod? PaymentMethod { get; init; }
+    public decimal? CashAmount { get; init; }
+    public decimal? CardAmount { get; init; }
+    public decimal? CashTendered { get; init; }
+    public decimal? ChangeDue { get; init; }
+    public decimal RefundedAmount { get; init; }
+    public DateTime? PaidAtUtc { get; init; }
 }

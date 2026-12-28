@@ -14,6 +14,10 @@ public class ProjectDbContext : DbContext
     public DbSet<Service> Services { get; set; }
     public DbSet<OrderService> OrderServices { get; set; }
     public DbSet<AuditEvent> AuditEvents { get; set; }
+    public DbSet<CashRegister> CashRegisters { get; set; }
+    public DbSet<CashShift> CashShifts { get; set; }
+    public DbSet<CashRefund> CashRefunds { get; set; }
+    public DbSet<CashRefundItem> CashRefundItems { get; set; }
     
     public ProjectDbContext(DbContextOptions<ProjectDbContext> options) :
         base(options)
@@ -34,6 +38,10 @@ public class ProjectDbContext : DbContext
         modelBuilder.ApplyConfiguration(new VerificationCodeConfiguration());
         modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
         modelBuilder.ApplyConfiguration(new AuditEventConfiguration());
+        modelBuilder.ApplyConfiguration(new CashRegisterConfiguration());
+        modelBuilder.ApplyConfiguration(new CashShiftConfiguration());
+        modelBuilder.ApplyConfiguration(new CashRefundConfiguration());
+        modelBuilder.ApplyConfiguration(new CashRefundItemConfiguration());
 
     }
 }
