@@ -104,7 +104,7 @@ public class AppointmentServiceService
         return _mapper.Map<IReadOnlyList<AppointmentServiceReadDto>>(entities);
     }
 
-    public async Task UpdateAsync(AppointmentServiceUpdateDto dto, Guid id, Guid companyId)
+    public async Task<Guid> UpdateAsync(AppointmentServiceUpdateDto dto, Guid id, Guid companyId)
     {
         var entity = await _repository.GetByIdAsync(id)
                      ?? throw new NotFoundException("Appointment service not found");
@@ -124,9 +124,10 @@ public class AppointmentServiceService
             Before: before,
             After: Snapshot(entity),
             ParentEntityId: entity.AppointmentId));
+        return entity.AppointmentId;
     }
 
-    public async Task DeleteAsync(Guid id, Guid companyId)
+    public async Task<Guid> DeleteAsync(Guid id, Guid companyId)
     {
         var entity = await _repository.GetByIdAsync(id)
                      ?? throw new NotFoundException("Appointment service not found");
@@ -134,6 +135,7 @@ public class AppointmentServiceService
         if (appointment == null || appointment.CompanyId != companyId)
             throw new NotFoundException("Appointment service not found");
         var before = Snapshot(entity);
+        var appointmentId = entity.AppointmentId;
         await _repository.DeleteAsync(entity);
         await _audit.RecordAsync(new AuditEntryInput(
             companyId,
@@ -142,7 +144,8 @@ public class AppointmentServiceService
             "ItemRemoved",
             $"− {entity.ServiceNameSnapshot} × {entity.Count}",
             Before: before,
-            ParentEntityId: entity.AppointmentId));
+            ParentEntityId: appointmentId));
+        return appointmentId;
     }
 
     public async Task<decimal> CalculateAppointmentTotalAsync(Guid appointmentId, Guid companyId)

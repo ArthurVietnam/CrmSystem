@@ -124,7 +124,7 @@ public class AppointmentController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPut("Update/{id}")]
     public async Task<IActionResult> Update([FromBody] AppointmentUpdateDto dto, [FromRoute] Guid id)
     {

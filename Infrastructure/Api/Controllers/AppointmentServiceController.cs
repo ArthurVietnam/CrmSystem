@@ -95,7 +95,7 @@ public class AppointmentServiceController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPut("Update/{id}")]
     public async Task<IActionResult> Update([FromBody] AppointmentServiceUpdateDto dto, [FromRoute] Guid id)
     {
@@ -103,9 +103,12 @@ public class AppointmentServiceController : ControllerBase
             return Unauthorized();
         try
         {
-            await _appointmentServiceService.UpdateAsync(dto, id, companyId);
+            var appointmentId = await _appointmentServiceService.UpdateAsync(dto, id, companyId);
             await _cacheService.RemoveAsync($"appointmentservices:{companyId}:{id}");
             await _cacheService.RemoveAsync($"appointmentservices:{companyId}:all");
+            await _cacheService.RemoveAsync($"appointmentservices:appointment:{companyId}:{appointmentId}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:{appointmentId}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:all");
             return Ok();
         }
         catch (NotFoundException)
@@ -119,7 +122,7 @@ public class AppointmentServiceController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpDelete("Delete/{id}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
@@ -127,9 +130,12 @@ public class AppointmentServiceController : ControllerBase
             return Unauthorized();
         try
         {
-            await _appointmentServiceService.DeleteAsync(id, companyId);
+            var appointmentId = await _appointmentServiceService.DeleteAsync(id, companyId);
             await _cacheService.RemoveAsync($"appointmentservices:{companyId}:{id}");
             await _cacheService.RemoveAsync($"appointmentservices:{companyId}:all");
+            await _cacheService.RemoveAsync($"appointmentservices:appointment:{companyId}:{appointmentId}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:{appointmentId}");
+            await _cacheService.RemoveAsync($"appointments:{companyId}:all");
             return Ok();
         }
         catch (NotFoundException)

@@ -104,9 +104,12 @@ public class OrderServiceController : ControllerBase
             return Unauthorized();
         try
         {
-            await _orderServiceService.UpdateAsync(request, id, companyId);
+            var orderId = await _orderServiceService.UpdateAsync(request, id, companyId);
             await _cacheService.RemoveAsync($"orderservices:{companyId}:all");
             await _cacheService.RemoveAsync($"orderservices:{companyId}:{id}");
+            await _cacheService.RemoveAsync($"orderservices:order:{companyId}:{orderId}");
+            await _cacheService.RemoveAsync($"orders:{companyId}:{orderId}");
+            await _cacheService.RemoveAsync($"orders:{companyId}:all");
             return Ok();
         }
         catch (NotFoundException)
@@ -128,9 +131,12 @@ public class OrderServiceController : ControllerBase
             return Unauthorized();
         try
         {
-            await _orderServiceService.DeleteAsync(id, companyId);
+            var orderId = await _orderServiceService.DeleteAsync(id, companyId);
             await _cacheService.RemoveAsync($"orderservices:{companyId}:all");
             await _cacheService.RemoveAsync($"orderservices:{companyId}:{id}");
+            await _cacheService.RemoveAsync($"orderservices:order:{companyId}:{orderId}");
+            await _cacheService.RemoveAsync($"orders:{companyId}:{orderId}");
+            await _cacheService.RemoveAsync($"orders:{companyId}:all");
             return Ok();
         }
         catch (NotFoundException)

@@ -33,6 +33,12 @@ export interface PosCopy {
   receiptDoneAppointment: (shortId: string, total: string) => string
   newTicket: string
   orderDialogTitle: string
+  orderDialogEditTitle: string
+  servicesInOrder: string
+  addServiceToOrder: string
+  orderServicesError: string
+  orderUpdateSuccess: string
+  orderUpdateError: string
   appointmentDialogCreateTitle: string
   appointmentDialogEditTitle: string
   appointmentDetailsTitle: string
@@ -78,6 +84,12 @@ export const POS_COPY: Record<Locale, PosCopy> = {
     receiptDoneAppointment: (id, total) => `Запись #${id} создана · ${total}`,
     newTicket: "Новый чек",
     orderDialogTitle: "Новый заказ",
+    orderDialogEditTitle: "Редактирование заказа",
+    servicesInOrder: "Услуги/товары в заказе",
+    addServiceToOrder: "Добавить услугу/товар",
+    orderServicesError: "Не удалось обновить позиции заказа",
+    orderUpdateSuccess: "Заказ обновлён",
+    orderUpdateError: "Не удалось обновить заказ",
     appointmentDialogCreateTitle: "Новая запись",
     appointmentDialogEditTitle: "Редактирование записи",
     appointmentDetailsTitle: "Детали записи",
@@ -121,6 +133,12 @@ export const POS_COPY: Record<Locale, PosCopy> = {
     receiptDoneAppointment: (id, total) => `Programarea #${id} creată · ${total}`,
     newTicket: "Bon nou",
     orderDialogTitle: "Comandă nouă",
+    orderDialogEditTitle: "Editare comandă",
+    servicesInOrder: "Servicii/produse în comandă",
+    addServiceToOrder: "Adaugă serviciu/produs",
+    orderServicesError: "Nu s-au putut actualiza pozițiile comenzii",
+    orderUpdateSuccess: "Comanda a fost actualizată",
+    orderUpdateError: "Nu s-a putut actualiza comanda",
     appointmentDialogCreateTitle: "Programare nouă",
     appointmentDialogEditTitle: "Editare programare",
     appointmentDetailsTitle: "Detalii programare",
@@ -164,6 +182,12 @@ export const POS_COPY: Record<Locale, PosCopy> = {
     receiptDoneAppointment: (id, total) => `Appointment #${id} booked · ${total}`,
     newTicket: "New receipt",
     orderDialogTitle: "New order",
+    orderDialogEditTitle: "Edit order",
+    servicesInOrder: "Services/products in order",
+    addServiceToOrder: "Add service/product",
+    orderServicesError: "Failed to update order items",
+    orderUpdateSuccess: "Order updated",
+    orderUpdateError: "Failed to update order",
     appointmentDialogCreateTitle: "New appointment",
     appointmentDialogEditTitle: "Edit appointment",
     appointmentDetailsTitle: "Appointment details",

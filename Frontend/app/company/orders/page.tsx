@@ -9,13 +9,14 @@ import { orderServicesApi } from "@/lib/api/order-services"
 import { createTraceId } from "@/lib/api/client"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
-import type { OrderReadDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
+import type { OrderReadDto, OrderUpdateDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
 import { StatusOfWork } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Plus } from "@tidiui/icons/react/plus"
 import { Search } from "@tidiui/icons/react/search"
 import { Trash } from "@tidiui/icons/react/trash"
 import { Eye } from "@tidiui/icons/react/eye"
+import { Pencil } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { OrderDialog } from "@/components/dialogs/order-dialog"
 import { OrderDetailsDialog } from "@/components/dialogs/order-details-dialog"
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -47,12 +49,14 @@ export default function OrdersPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [editingOrder, setEditingOrder] = useState<OrderReadDto | null>(null)
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
   const [viewingOrder, setViewingOrder] = useState<OrderReadDto | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const posCopy = POS_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -128,6 +132,23 @@ export default function OrdersPage() {
     }
   }
 
+  const handleUpdate = async (data: OrderUpdateDto) => {
+    if (!editingOrder) return
+    try {
+      await ordersApi.update(editingOrder.Id, data)
+      toast({ title: app.common.success, description: posCopy.orderUpdateSuccess })
+      loadData()
+      setEditingOrder(null)
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, posCopy.orderUpdateError, locale),
+        variant: "destructive",
+      })
+      throw error
+    }
+  }
+
   const handleDelete = async () => {
     if (!orderToDelete) return
     try {
@@ -175,7 +196,15 @@ export default function OrdersPage() {
             {app.orders.companySubtitle}
           </p>
         </div>
-        <Button disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) setDialogOpen(true) }}>
+        <Button
+          disabled={isExpired}
+          title={lockTitle}
+          onClick={() => {
+            if (isExpired) return
+            setEditingOrder(null)
+            setDialogOpen(true)
+          }}
+        >
           <Plus size={16} />
           {app.orders.createButton}
         </Button>
@@ -265,6 +294,19 @@ export default function OrdersPage() {
                           <Button variant="ghost" size="icon-sm" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
                             <Eye size={15} />
                           </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={isExpired}
+                            title={lockTitle}
+                            onClick={() => {
+                              if (isExpired) return
+                              setEditingOrder(order)
+                              setDialogOpen(true)
+                            }}
+                          >
+                            <Pencil className="h-[15px] w-[15px]" />
+                          </Button>
                           <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
                             <Trash size={15} className="text-destructive" />
                           </Button>
@@ -281,10 +323,16 @@ export default function OrdersPage() {
 
       <OrderDialog
         open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open)
+          if (!open) setEditingOrder(null)
+        }}
+        order={editingOrder}
         clients={clients}
         services={services}
         onSubmit={handleCreate}
+        onUpdate={handleUpdate}
+        onServicesChanged={loadData}
       />
 
       <OrderDetailsDialog

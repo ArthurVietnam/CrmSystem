@@ -18,6 +18,7 @@ import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
 import { useToast } from "@/hooks/use-toast"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
@@ -46,6 +47,7 @@ export default function UserAppointmentsPage() {
   const [viewingAppointment, setViewingAppointment] = useState<AppointmentReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const { canManageCatalog } = useAuth()
   const posCopy = POS_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
@@ -125,7 +127,7 @@ export default function UserAppointmentsPage() {
   }
 
   const handleUpdate = async (data: AppointmentUpdateDto) => {
-    if (!editingAppointment) return
+    if (!canManageCatalog || !editingAppointment) return
     try {
       await appointmentsApi.update(editingAppointment.Id, data)
       toast({ title: app.common.success, description: app.appointments.updateSuccess })
@@ -256,19 +258,21 @@ export default function UserAppointmentsPage() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            disabled={isExpired}
-                            title={lockTitle}
-                            onClick={() => {
-                              if (isExpired) return
-                              setEditingAppointment(appointment)
-                              setDialogOpen(true)
-                            }}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
+                          {canManageCatalog && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => {
+                                if (isExpired) return
+                                setEditingAppointment(appointment)
+                                setDialogOpen(true)
+                              }}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -286,7 +290,7 @@ export default function UserAppointmentsPage() {
           setDialogOpen(open)
           if (!open) setEditingAppointment(null)
         }}
-        appointment={editingAppointment}
+        appointment={canManageCatalog ? editingAppointment : null}
         clients={clients}
         services={services}
         onCreate={handleCreate}
