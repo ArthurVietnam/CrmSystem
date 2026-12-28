@@ -92,6 +92,7 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IRequestContext, RequestContextService>();
 builder.Services.AddScoped<IAuditTrailService, AuditTrailService>();
 builder.Services.AddScoped<IAuditEventQueryService, AuditEventQueryService>();
+builder.Services.AddScoped<ICashShiftService, CashShiftService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IAdminAuditLogService, AdminAuditLogService>();
 builder.Services.AddSingleton<IAdminVerificationTicketService, AdminVerificationTicketService>();

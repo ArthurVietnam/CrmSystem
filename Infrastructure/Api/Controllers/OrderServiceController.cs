@@ -60,6 +60,10 @@ public class OrderServiceController : ControllerBase
             await _cacheService.SetAsync(cacheKey, orderServiceFromDb);
             return Ok(orderServiceFromDb);
         }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
+        }
         catch (NotFoundException)
         {
             return NotFound("Order service not found");
@@ -84,6 +88,10 @@ public class OrderServiceController : ControllerBase
             await _cacheService.RemoveAsync($"orderservices:order:{companyId}:{request.OrderId}");
             await _cacheService.RemoveAsync($"orderservices:service:{companyId}:{request.ServiceId}");
             return CreatedAtAction(nameof(GetById), new { id = orderService.Id }, orderService);
+        }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
         }
         catch (NotFoundException)
         {
@@ -112,6 +120,10 @@ public class OrderServiceController : ControllerBase
             await _cacheService.RemoveAsync($"orders:{companyId}:all");
             return Ok();
         }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
+        }
         catch (NotFoundException)
         {
             return NotFound("Order service not found");
@@ -138,6 +150,10 @@ public class OrderServiceController : ControllerBase
             await _cacheService.RemoveAsync($"orders:{companyId}:{orderId}");
             await _cacheService.RemoveAsync($"orders:{companyId}:all");
             return Ok();
+        }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
         }
         catch (NotFoundException)
         {

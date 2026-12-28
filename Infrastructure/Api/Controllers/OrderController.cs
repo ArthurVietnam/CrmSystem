@@ -162,6 +162,10 @@ public class OrderController : ControllerBase
             await _cacheService.RemoveAsync($"orderservices:order:{companyId}:{request.OrderId}");
             return Ok();
         }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
+        }
         catch (NotFoundException)
         {
             return NotFound("Order or service not found");

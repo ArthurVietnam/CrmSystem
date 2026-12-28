@@ -59,6 +59,10 @@ public class AppointmentServiceController : ControllerBase
             await _cacheService.SetAsync(cacheKey, result);
             return Ok(result);
         }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
+        }
         catch (NotFoundException)
         {
             return NotFound("Appointment service not found");
@@ -83,6 +87,10 @@ public class AppointmentServiceController : ControllerBase
             await _cacheService.RemoveAsync($"appointmentservices:service:{companyId}:{dto.ServiceId}");
             await _cacheService.RemoveAsync($"appointmentservices:{companyId}:all");
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
         }
         catch (NotFoundException)
         {
@@ -111,6 +119,10 @@ public class AppointmentServiceController : ControllerBase
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
             return Ok();
         }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
+        }
         catch (NotFoundException)
         {
             return NotFound("Appointment service not found");
@@ -137,6 +149,10 @@ public class AppointmentServiceController : ControllerBase
             await _cacheService.RemoveAsync($"appointments:{companyId}:{appointmentId}");
             await _cacheService.RemoveAsync($"appointments:{companyId}:all");
             return Ok();
+        }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
         }
         catch (NotFoundException)
         {

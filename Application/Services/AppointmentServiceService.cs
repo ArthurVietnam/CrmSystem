@@ -4,6 +4,7 @@ using Aplication.Interfaces.Repository;
 using AutoMapper;
 using Domain.Entities;
 using Shared.Dtos.AppointmentServiceDto;
+using Shared.Enums;
 
 namespace Aplication.Services;
 
@@ -45,6 +46,8 @@ public class AppointmentServiceService
         var appointment = await _appointmentRepository.GetByIdAsync(dto.AppointmentId);
         if (appointment == null || appointment.CompanyId != companyId)
             throw new NotFoundException("Appointment not found");
+        if (appointment.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot modify items of a paid appointment. Use refund instead.");
 
         var service = await _serviceRepository.GetByIdAsync(dto.ServiceId);
         if (service == null || service.CompanyId != companyId)
@@ -111,6 +114,8 @@ public class AppointmentServiceService
         var appointment = await _appointmentRepository.GetByIdAsync(entity.AppointmentId);
         if (appointment == null || appointment.CompanyId != companyId)
             throw new NotFoundException("Appointment service not found");
+        if (appointment.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot modify items of a paid appointment. Use refund instead.");
 
         var before = Snapshot(entity);
         _mapper.Map(dto, entity);
@@ -134,6 +139,8 @@ public class AppointmentServiceService
         var appointment = await _appointmentRepository.GetByIdAsync(entity.AppointmentId);
         if (appointment == null || appointment.CompanyId != companyId)
             throw new NotFoundException("Appointment service not found");
+        if (appointment.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot modify items of a paid appointment. Use refund instead.");
         var before = Snapshot(entity);
         var appointmentId = entity.AppointmentId;
         await _repository.DeleteAsync(entity);

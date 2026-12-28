@@ -4,6 +4,7 @@ using Aplication.Interfaces.Repository;
 using AutoMapper;
 using Domain.Entities;
 using Shared.Dtos.OrderServiceDto;
+using Shared.Enums;
 
 namespace Aplication.Services;
 
@@ -45,6 +46,8 @@ public class OrderServiceService
         var order = await _orderRepository.GetByIdAsync(dto.OrderId);
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order not found");
+        if (order.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot modify items of a paid order. Use refund instead.");
 
         var service = await _serviceRepository.GetByIdAsync(dto.ServiceId);
         if (service == null || service.CompanyId != companyId)
@@ -111,6 +114,8 @@ public class OrderServiceService
         var order = await _orderRepository.GetByIdAsync(entity.OrderId);
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order service not found");
+        if (order.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot modify items of a paid order. Use refund instead.");
 
         var before = Snapshot(entity);
         _mapper.Map(dto, entity);
@@ -134,6 +139,8 @@ public class OrderServiceService
         var order = await _orderRepository.GetByIdAsync(entity.OrderId);
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order service not found");
+        if (order.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot modify items of a paid order. Use refund instead.");
         var before = Snapshot(entity);
         var orderId = entity.OrderId;
         await _repository.DeleteAsync(entity);
