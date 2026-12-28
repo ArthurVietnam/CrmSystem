@@ -102,7 +102,7 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     resources: {
       users: "Сотрудники",
       clients: "Клиенты",
-      services: "Услуги",
+      services: "Услуги/товары",
       orders_per_month: "Заказы в месяц",
       appointments_per_month: "Записи в месяц",
     },
@@ -139,7 +139,7 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     resources: {
       users: "Angajați",
       clients: "Clienți",
-      services: "Servicii",
+      services: "Servicii/produse",
       orders_per_month: "Comenzi pe lună",
       appointments_per_month: "Programări pe lună",
     },
@@ -176,7 +176,7 @@ export const PLANS_COPY: Record<Locale, PlansCopy> = {
     resources: {
       users: "Employees",
       clients: "Clients",
-      services: "Services",
+      services: "Services/products",
       orders_per_month: "Orders per month",
       appointments_per_month: "Appointments per month",
     },
