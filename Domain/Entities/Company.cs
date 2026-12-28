@@ -12,6 +12,7 @@ public class Company : BaseEntity
     public Subscribes Subscribe { get; private set; }
     public DateTime SubscriptionEnd { get; private set; }
     public bool IsBlocked { get; private set; }
+    public bool IsEmailVerified { get; private set; }
     
     public ICollection<User> Users { get; } = new List<User>();
     public ICollection<Client> Clients { get; } = new List<Client>();
@@ -88,6 +89,11 @@ public class Company : BaseEntity
     public void Unblock()
     {
         IsBlocked = false;
+    }
+
+    public void MarkEmailVerified()
+    {
+        IsEmailVerified = true;
     }
 
 }

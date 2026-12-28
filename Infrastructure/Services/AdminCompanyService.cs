@@ -233,6 +233,34 @@ public class AdminCompanyService : IAdminCompanyService
             .Where(c => c.CompanyId == companyId)
             .ExecuteDeleteAsync();
 
+        var refundIds = await _dbContext.CashRefunds
+            .Where(r => r.CompanyId == companyId)
+            .Select(r => r.Id)
+            .ToListAsync();
+
+        if (refundIds.Count > 0)
+        {
+            await _dbContext.CashRefundItems
+                .Where(ri => refundIds.Contains(ri.RefundId))
+                .ExecuteDeleteAsync();
+        }
+
+        await _dbContext.CashRefunds
+            .Where(r => r.CompanyId == companyId)
+            .ExecuteDeleteAsync();
+
+        await _dbContext.CashShifts
+            .Where(s => s.CompanyId == companyId)
+            .ExecuteDeleteAsync();
+
+        await _dbContext.CashRegisters
+            .Where(r => r.CompanyId == companyId)
+            .ExecuteDeleteAsync();
+
+        await _dbContext.AuditEvents
+            .Where(e => e.CompanyId == companyId)
+            .ExecuteDeleteAsync();
+
         await _dbContext.Set<User>()
             .Where(u => u.CompanyId == companyId)
             .ExecuteDeleteAsync();

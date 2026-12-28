@@ -55,8 +55,13 @@ public class VerificationService
 
     public async Task<bool> ResendCodeAsync(Guid companyId)
     {
-        _ = await _companyRepository.GetByIdAsync(companyId)
-                    ?? throw new NotFoundException("Company not Found");
+        var company = await _companyRepository.GetByIdAsync(companyId)
+                      ?? throw new NotFoundException("Company not Found");
+
+        if (company.IsEmailVerified)
+        {
+            throw new ValidationException("Email is already verified.");
+        }
 
         await GenerateCodeAsync(companyId);
 
@@ -68,14 +73,21 @@ public class VerificationService
         var company = await _companyRepository.GetByIdAsync(companyId)
                       ?? throw new NotFoundException("Company not found");
 
-        if (!await VerifyCodeAsync(companyId, code))
+        if (company.IsEmailVerified)
         {
-            return false;
+            throw new ValidationException("Email is already verified.");
         }
 
-        // Single-use: invalidate the code immediately before granting the bonus days.
+        // Atomic single-use consumption prevents parallel requests reusing the same code.
+        var consumed = await _repository.TryConsumeCodeAsync(companyId, code);
+        if (!consumed)
+        {
+            throw new ValidationException("Invalid verification code.");
+        }
+
         await _repository.InvalidateOldCodesAsync(companyId);
 
+        company.MarkEmailVerified();
         company.ExtendSubscriptionByDays(7);
         await _companyRepository.UpdateAsync(company);
         return true;

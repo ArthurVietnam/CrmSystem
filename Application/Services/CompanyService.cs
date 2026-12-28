@@ -56,36 +56,23 @@ public class CompanyService
         var company = await _repository.GetByIdAsync(companyId)
                      ?? throw new NotFoundException("Company not found");
 
-        var to = (await _orderRepository.GetByCompanyAsync(companyId) ??
-                  new List<Order>()).Count();
+        var orders = await _orderRepository.GetByCompanyAsync(companyId) ?? Array.Empty<Order>();
+        var appointments = await _appointmentRepository.GetByCompanyAsync(companyId) ?? Array.Empty<Appointment>();
+        var clients = await _clientRepository.GetByCompanyAsync(companyId) ?? Array.Empty<Client>();
 
-        var tr = (await _orderRepository.GetByCompanyAsync(companyId) ??
-                  new List<Order>())
-                 .Where(o => o.Status == StatusOfWork.Done)
-                 .Sum(o => o.Sum) +
-                 (await _appointmentRepository.GetByCompanyAsync(companyId) ??
-                  new List<Appointment>())
-                 .Where(a => a.Status == StatusOfWork.Done)
-                 .Sum(a => a.Sum);
+        var to = orders.Count;
+        var tr = orders.Where(o => o.Status == StatusOfWork.Done).Sum(o => Math.Max(0m, o.Sum - o.RefundedAmount)) +
+                 appointments.Where(a => a.Status == StatusOfWork.Done).Sum(a => Math.Max(0m, a.Sum - a.RefundedAmount));
+        var tc = clients.Count;
+        var ta = appointments.Count(a => a.Status == StatusOfWork.Sheduled || a.Status == StatusOfWork.InProgress);
 
-        var tc = (await _clientRepository.GetByCompanyAsync(companyId) ??
-                  new List<Client>()).Count();
-
-        var ta = (await _appointmentRepository.GetByCompanyAsync(companyId) ??
-                  new List<Appointment>())
-            .Where(a =>
-                a.Status == StatusOfWork.Sheduled ||
-                a.Status == StatusOfWork.InProgress)
-            .Count();
-
-        var statistics = new StatisticsReadDto
+        return new StatisticsReadDto
         {
             TotalRevenue = tr,
             TotalClients = tc,
             TotalOrders = to,
             TotalAppointments = ta
         };
-        return statistics;
     }
 
     public async Task<CompanyReadDto> GetByEmailAsync(string email)

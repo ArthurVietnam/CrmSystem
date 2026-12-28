@@ -354,19 +354,21 @@ export default function AppointmentsPage() {
                               <Pencil className="h-4 w-4" />
                             </Button>
                           )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            disabled={isExpired}
-                            title={lockTitle}
-                            onClick={() => {
-                              if (isExpired) return
-                              setAppointmentToDelete(appointment)
-                              setDeleteDialogOpen(true)
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
+                          {appointment.PaymentStatus !== PaymentStatus.Paid && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => {
+                                if (isExpired) return
+                                setAppointmentToDelete(appointment)
+                                setDeleteDialogOpen(true)
+                              }}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

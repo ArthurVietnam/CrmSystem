@@ -165,6 +165,10 @@ public class AppointmentController : ControllerBase
             await _cacheService.RemoveAsync($"appointments:{companyId}:{id}");
             return Ok();
         }
+        catch (CashShiftException ex)
+        {
+            return StatusCode(ex.StatusCode, ex.ToPayload());
+        }
         catch (NotFoundException)
         {
             return NotFound("Appointment not found");

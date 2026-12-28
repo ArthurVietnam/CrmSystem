@@ -362,6 +362,11 @@ public sealed class CashShiftService : ICashShiftService
 
             if (dto.Items is { Count: > 0 })
             {
+                var groupedItems = dto.Items
+                    .GroupBy(i => i.OrderServiceId)
+                    .Select(g => new { Id = g.Key, Quantity = g.Sum(x => (long)x.Quantity) })
+                    .ToList();
+
                 var orderLineIds = order.OrderServices.Select(s => s.Id).ToList();
                 var priorQty = await _db.CashRefundItems
                     .Where(ri => ri.OrderServiceId.HasValue && orderLineIds.Contains(ri.OrderServiceId.Value))
@@ -369,19 +374,20 @@ public sealed class CashShiftService : ICashShiftService
                     .ToDictionaryAsync(g => g.Key, g => g.Sum(x => (long)x.Quantity));
 
                 refundAmount = 0m;
-                foreach (var reqItem in dto.Items)
+                foreach (var reqItem in groupedItems)
                 {
-                    if (!reqItem.OrderServiceId.HasValue || reqItem.Quantity == 0)
+                    if (!reqItem.Id.HasValue || reqItem.Quantity <= 0)
                         throw new CashShiftException(400, "INVALID_REFUND_ITEM", "Invalid refund item quantity.");
-                    var line = order.OrderServices.FirstOrDefault(s => s.Id == reqItem.OrderServiceId.Value)
+                    var line = order.OrderServices.FirstOrDefault(s => s.Id == reqItem.Id.Value)
                         ?? throw new CashShiftException(400, "INVALID_REFUND_ITEM", "Order item not found.");
                     var refundedSoFar = priorQty.GetValueOrDefault(line.Id, 0);
                     if (refundedSoFar + reqItem.Quantity > line.Count)
                         throw new CashShiftException(409, "REFUND_QTY_EXCEEDED", $"Cannot refund more than remaining quantity for {line.ServiceNameSnapshot}.");
 
-                    var lineAmt = Math.Round(line.Price * reqItem.Quantity, 2);
+                    var qtyUint = (uint)reqItem.Quantity;
+                    var lineAmt = Math.Round(line.Price * qtyUint, 2);
                     refundAmount += lineAmt;
-                    builtItems.Add(new CashRefundItem(Guid.Empty, line.Id, null, line.ServiceNameSnapshot, reqItem.Quantity, line.Price, lineAmt));
+                    builtItems.Add(new CashRefundItem(Guid.Empty, line.Id, null, line.ServiceNameSnapshot, qtyUint, line.Price, lineAmt));
                 }
             }
             else
@@ -404,6 +410,11 @@ public sealed class CashShiftService : ICashShiftService
 
             if (dto.Items is { Count: > 0 })
             {
+                var groupedItems = dto.Items
+                    .GroupBy(i => i.AppointmentServiceId)
+                    .Select(g => new { Id = g.Key, Quantity = g.Sum(x => (long)x.Quantity) })
+                    .ToList();
+
                 var lineIds = appointment.AppointmentServices.Select(s => s.Id).ToList();
                 var priorQty = await _db.CashRefundItems
                     .Where(ri => ri.AppointmentServiceId.HasValue && lineIds.Contains(ri.AppointmentServiceId.Value))
@@ -411,19 +422,20 @@ public sealed class CashShiftService : ICashShiftService
                     .ToDictionaryAsync(g => g.Key, g => g.Sum(x => (long)x.Quantity));
 
                 refundAmount = 0m;
-                foreach (var reqItem in dto.Items)
+                foreach (var reqItem in groupedItems)
                 {
-                    if (!reqItem.AppointmentServiceId.HasValue || reqItem.Quantity == 0)
+                    if (!reqItem.Id.HasValue || reqItem.Quantity <= 0)
                         throw new CashShiftException(400, "INVALID_REFUND_ITEM", "Invalid refund item quantity.");
-                    var line = appointment.AppointmentServices.FirstOrDefault(s => s.Id == reqItem.AppointmentServiceId.Value)
+                    var line = appointment.AppointmentServices.FirstOrDefault(s => s.Id == reqItem.Id.Value)
                         ?? throw new CashShiftException(400, "INVALID_REFUND_ITEM", "Appointment item not found.");
                     var refundedSoFar = priorQty.GetValueOrDefault(line.Id, 0);
                     if (refundedSoFar + reqItem.Quantity > line.Count)
                         throw new CashShiftException(409, "REFUND_QTY_EXCEEDED", $"Cannot refund more than remaining quantity for {line.ServiceNameSnapshot}.");
 
-                    var lineAmt = Math.Round(line.Price * reqItem.Quantity, 2);
+                    var qtyUint = (uint)reqItem.Quantity;
+                    var lineAmt = Math.Round(line.Price * qtyUint, 2);
                     refundAmount += lineAmt;
-                    builtItems.Add(new CashRefundItem(Guid.Empty, null, line.Id, line.ServiceNameSnapshot, reqItem.Quantity, line.Price, lineAmt));
+                    builtItems.Add(new CashRefundItem(Guid.Empty, null, line.Id, line.ServiceNameSnapshot, qtyUint, line.Price, lineAmt));
                 }
             }
             else
@@ -526,13 +538,34 @@ public sealed class CashShiftService : ICashShiftService
             .Take(take)
             .ToListAsync();
 
-        var result = new List<CashShiftSummaryDto>(shifts.Count);
-        foreach (var s in shifts)
-        {
-            var (salesCount, refundsCount) = await GetShiftCountsAsync(companyId, s.Id);
-            result.Add(MapSummary(s, s.Register?.Name ?? "Основная касса", salesCount, refundsCount));
-        }
-        return result;
+        var shiftIds = shifts.Select(s => s.Id).ToList();
+        if (shiftIds.Count == 0) return Array.Empty<CashShiftSummaryDto>();
+
+        var orderCounts = await _db.Orders
+            .AsNoTracking()
+            .Where(o => o.CompanyId == companyId && o.ShiftId.HasValue && shiftIds.Contains(o.ShiftId.Value) && o.PaymentStatus == PaymentStatus.Paid)
+            .GroupBy(o => o.ShiftId!.Value)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        var apptCounts = await _db.Set<Appointment>()
+            .AsNoTracking()
+            .Where(a => a.CompanyId == companyId && a.ShiftId.HasValue && shiftIds.Contains(a.ShiftId.Value) && a.PaymentStatus == PaymentStatus.Paid)
+            .GroupBy(a => a.ShiftId!.Value)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        var refundCounts = await _db.CashRefunds
+            .AsNoTracking()
+            .Where(r => r.CompanyId == companyId && shiftIds.Contains(r.ShiftId))
+            .GroupBy(r => r.ShiftId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        return shifts
+            .Select(s => MapSummary(
+                s,
+                s.Register?.Name ?? "Основная касса",
+                orderCounts.GetValueOrDefault(s.Id, 0) + apptCounts.GetValueOrDefault(s.Id, 0),
+                refundCounts.GetValueOrDefault(s.Id, 0)))
+            .ToList();
     }
 
     public async Task<CashShiftDetailDto?> GetShiftDetailAsync(Guid companyId, Guid shiftId)

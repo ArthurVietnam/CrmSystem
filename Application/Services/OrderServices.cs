@@ -169,6 +169,8 @@ public class OrderServices
         var order = await _orderRepository.GetByIdAsync(id);
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order not found");
+        if (order.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot delete a paid order. Use refund instead.");
         var before = Snapshot(order);
         await _orderRepository.DeleteAsync(order);
         await _audit.RecordAsync(new AuditEntryInput(

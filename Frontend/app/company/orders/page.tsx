@@ -334,9 +334,11 @@ export default function OrdersPage() {
                               <Pencil className="h-[15px] w-[15px]" />
                             </Button>
                           )}
-                          <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
-                            <Trash size={15} className="text-destructive" />
-                          </Button>
+                          {order.PaymentStatus !== PaymentStatus.Paid && (
+                            <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
+                              <Trash size={15} className="text-destructive" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

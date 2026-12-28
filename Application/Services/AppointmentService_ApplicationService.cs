@@ -115,6 +115,8 @@ public class AppointmentService
         var entity = await _repository.GetByIdAsync(id);
         if (entity == null || entity.CompanyId != companyId)
             throw new NotFoundException("Appointment not found");
+        if (entity.PaymentStatus == PaymentStatus.Paid)
+            throw new CashShiftException(409, "ALREADY_PAID", "Cannot delete a paid appointment. Use refund instead.");
         var before = Snapshot(entity);
         await _repository.DeleteAsync(entity);
         await _audit.RecordAsync(new AuditEntryInput(

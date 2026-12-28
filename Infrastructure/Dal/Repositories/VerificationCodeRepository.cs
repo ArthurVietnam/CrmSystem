@@ -35,6 +35,16 @@ public class VerificationCodeRepository : BaseRepository<VerificationCode>, IVer
                             vc.Code == code && 
                             vc.ExpirationTime > DateTime.UtcNow);
     }
+
+    public async Task<bool> TryConsumeCodeAsync(Guid companyId, string code)
+    {
+        var deleted = await _dbSet
+            .Where(vc => vc.CompanyId == companyId &&
+                         vc.Code == code &&
+                         vc.ExpirationTime > DateTime.UtcNow)
+            .ExecuteDeleteAsync();
+        return deleted > 0;
+    }
     
     public async Task<bool> HasActiveCodeAsync(Guid companyId)
     {
