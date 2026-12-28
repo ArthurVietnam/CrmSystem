@@ -73,7 +73,13 @@ public class AuthController : ControllerBase
             var company = await _companyService.LoginAsync(request.Email, request.Password);
             _loginProtection.ClearLoginFailures(ip, request.Email);
 
-            var accessToken = _jwtService.GenerateAccessToken(company.Id, company.Email, "Company", company.Id, company.SubscriptionEnd);
+            var accessToken = _jwtService.GenerateAccessToken(
+                company.Id,
+                company.Email,
+                "Company",
+                company.Id,
+                company.SubscriptionEnd,
+                actorName: company.Name);
             var refreshToken = await _jwtService.GenerateRefreshToken(company.Id);
 
             return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
@@ -122,7 +128,8 @@ public class AuthController : ControllerBase
                 "User",
                 companyId,
                 company.SubscriptionEnd,
-                user.Role.ToString());
+                user.Role.ToString(),
+                user.Name);
             var refreshToken = await _jwtService.GenerateRefreshToken(user.Id);
 
             return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
@@ -199,7 +206,13 @@ public class AuthController : ControllerBase
             if (company.IsBlocked)
                 return BuildCompanyBlockedResult();
 
-            var newAccess = _jwtService.GenerateAccessToken(refreshToken.UserId, company.Email, "Company", refreshToken.UserId, company.SubscriptionEnd);
+            var newAccess = _jwtService.GenerateAccessToken(
+                refreshToken.UserId,
+                company.Email,
+                "Company",
+                refreshToken.UserId,
+                company.SubscriptionEnd,
+                actorName: company.Name);
             var newRefresh = await _jwtService.GenerateRefreshToken(refreshToken.UserId);
 
             return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });
@@ -238,7 +251,8 @@ public class AuthController : ControllerBase
                 "User",
                 companyId,
                 company.SubscriptionEnd,
-                user.Role.ToString());
+                user.Role.ToString(),
+                user.Name);
             var newRefresh = await _jwtService.GenerateRefreshToken(user.Id);
 
             return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });

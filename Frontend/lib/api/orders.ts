@@ -1,4 +1,4 @@
-import { apiClient } from "./client"
+import { apiClient, traceHeaders } from "./client"
 import type { OrderReadDto, OrderCreateDto, OrderUpdateDto } from "../types/dtos"
 
 export const ordersApi = {
@@ -10,8 +10,8 @@ export const ordersApi = {
     return apiClient.get<OrderReadDto>(`/api/Order/Get/${id}`)
   },
 
-  async create(data: OrderCreateDto): Promise<OrderReadDto> {
-    return apiClient.post<OrderReadDto>("/api/Order/Create", data)
+  async create(data: OrderCreateDto, traceId?: string): Promise<OrderReadDto> {
+    return apiClient.post<OrderReadDto>("/api/Order/Create", data, traceHeaders(traceId))
   },
 
   async update(id: string, data: OrderUpdateDto): Promise<OrderReadDto> {

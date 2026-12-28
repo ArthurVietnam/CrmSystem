@@ -310,6 +310,20 @@ const server = http.createServer(async (req, res) => {
       return json(res, result.status, result.data ?? [])
     }
 
+    if (req.method === "GET" && pathname === "/api/events") {
+      const qs = new URLSearchParams()
+      for (const key of ["companyId", "entityType", "entityId", "action", "traceId", "from", "to"]) {
+        const val = urlObj.searchParams.get(key)
+        if (val && val.trim()) qs.set(key, val.trim().slice(0, 80))
+      }
+      const page = Number(urlObj.searchParams.get("page") || 1)
+      const pageSize = Number(urlObj.searchParams.get("pageSize") || 30)
+      qs.set("page", String(Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1))
+      qs.set("pageSize", String(Number.isFinite(pageSize) ? Math.min(Math.max(Math.floor(pageSize), 1), 100) : 30))
+      const result = await callBackend("GET", `/api/admin/events?${qs.toString()}`, undefined, session.actor)
+      return json(res, result.status, result.data ?? { Total: 0, Page: 1, PageSize: 30, Items: [] })
+    }
+
     const extendMatch = pathname.match(/^\/api\/companies\/([0-9a-fA-F-]+)\/extend$/)
     if (req.method === "POST" && extendMatch) {
       const body = await readBody(req)

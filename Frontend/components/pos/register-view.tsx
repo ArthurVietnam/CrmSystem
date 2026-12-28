@@ -11,6 +11,7 @@ import { appointmentsApi } from "@/lib/api/appointments"
 import { appointmentServicesApi } from "@/lib/api/appointment-services"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
+import { createTraceId } from "@/lib/api/client"
 import { formatActionError } from "@/lib/api/error-message"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { useToast } from "@/hooks/use-toast"
@@ -74,17 +75,25 @@ export function RegisterView({ portal }: RegisterViewProps) {
         ? clients.find((c) => c.Id === payload.clientId)?.Name || copy.clientOptional
         : copy.clientOptional
 
+      const traceId = createTraceId()
+
       if (mode === "order") {
-        const order = await ordersApi.create({
-          Description: payload.note,
-          ClientId: payload.clientId,
-        })
+        const order = await ordersApi.create(
+          {
+            Description: payload.note,
+            ClientId: payload.clientId,
+          },
+          traceId,
+        )
         for (const item of payload.items) {
-          await orderServicesApi.create({
-            OrderId: order.Id,
-            ServiceId: item.serviceId,
-            Count: item.count,
-          })
+          await orderServicesApi.create(
+            {
+              OrderId: order.Id,
+              ServiceId: item.serviceId,
+              Count: item.count,
+            },
+            traceId,
+          )
         }
         trackEvent("pos_order_created", { portal, services_count: payload.items.length })
         const receipt: RecentReceipt = {
@@ -102,17 +111,23 @@ export function RegisterView({ portal }: RegisterViewProps) {
         })
       } else {
         if (!payload.clientId || !payload.dateTimeIso) return
-        const appointment = await appointmentsApi.create({
-          ClientId: payload.clientId,
-          DateTime: payload.dateTimeIso,
-          Comment: payload.note,
-        })
+        const appointment = await appointmentsApi.create(
+          {
+            ClientId: payload.clientId,
+            DateTime: payload.dateTimeIso,
+            Comment: payload.note,
+          },
+          traceId,
+        )
         for (const item of payload.items) {
-          await appointmentServicesApi.create({
-            AppointmentId: appointment.Id,
-            ServiceId: item.serviceId,
-            Count: item.count,
-          })
+          await appointmentServicesApi.create(
+            {
+              AppointmentId: appointment.Id,
+              ServiceId: item.serviceId,
+              Count: item.count,
+            },
+            traceId,
+          )
         }
         trackEvent("pos_appointment_created", { portal, services_count: payload.items.length })
         const receipt: RecentReceipt = {

@@ -1,4 +1,4 @@
-import { apiClient } from "./client"
+import { apiClient, traceHeaders } from "./client"
 import type {
   AppointmentServiceCreateDto,
   AppointmentServiceReadDto,
@@ -12,9 +12,9 @@ export const appointmentServicesApi = {
     )
   },
 
-  async create(data: AppointmentServiceCreateDto): Promise<void> {
+  async create(data: AppointmentServiceCreateDto, traceId?: string): Promise<void> {
     // Goes through Appointment/AddService so appointment total cache is invalidated.
-    return apiClient.post<void>("/api/Appointment/AddService", data)
+    return apiClient.post<void>("/api/Appointment/AddService", data, traceHeaders(traceId))
   },
 
   async update(id: string, data: AppointmentServiceUpdateDto): Promise<void> {

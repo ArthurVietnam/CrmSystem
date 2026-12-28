@@ -13,6 +13,7 @@ public class ProjectDbContext : DbContext
     public DbSet<Client> Clients { get; set; }
     public DbSet<Service> Services { get; set; }
     public DbSet<OrderService> OrderServices { get; set; }
+    public DbSet<AuditEvent> AuditEvents { get; set; }
     
     public ProjectDbContext(DbContextOptions<ProjectDbContext> options) :
         base(options)
@@ -32,6 +33,7 @@ public class ProjectDbContext : DbContext
         modelBuilder.ApplyConfiguration(new UserConfiguration());
         modelBuilder.ApplyConfiguration(new VerificationCodeConfiguration());
         modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditEventConfiguration());
 
     }
 }

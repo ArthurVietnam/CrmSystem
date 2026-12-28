@@ -1,4 +1,5 @@
 ﻿using Aplication.Exceptions;
+using Aplication.Interfaces;
 using Aplication.Interfaces.Repository;
 using AutoMapper;
 using Domain.Entities;
@@ -12,18 +13,32 @@ public class OrderServiceService
     private readonly IOrderRepository _orderRepository;
     private readonly IServiceRepository _serviceRepository;
     private readonly IMapper _mapper;
+    private readonly IAuditTrailService _audit;
 
     public OrderServiceService(
         IOrderServiceRepository repository,
         IOrderRepository orderRepository,
         IServiceRepository serviceRepository,
-        IMapper mapper)
+        IMapper mapper,
+        IAuditTrailService audit)
     {
         _repository = repository;
         _orderRepository = orderRepository;
         _serviceRepository = serviceRepository;
         _mapper = mapper;
+        _audit = audit;
     }
+
+    private static object Snapshot(OrderService s) => new
+    {
+        s.Id,
+        s.OrderId,
+        s.ServiceId,
+        s.ServiceNameSnapshot,
+        s.Count,
+        s.Price,
+        s.TotalPrice
+    };
 
     public async Task<OrderServiceReadDto> CreateAsync(OrderServiceCreateDto dto, Guid companyId)
     {
@@ -44,6 +59,14 @@ public class OrderServiceService
         );
 
         await _repository.AddAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "OrderService",
+            entity.Id,
+            "ItemAdded",
+            $"+ {entity.ServiceNameSnapshot} × {entity.Count}",
+            After: Snapshot(entity),
+            ParentEntityId: entity.OrderId));
         return _mapper.Map<OrderServiceReadDto>(entity);
     }
 
@@ -89,8 +112,18 @@ public class OrderServiceService
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order service not found");
 
+        var before = Snapshot(entity);
         _mapper.Map(dto, entity);
         await _repository.UpdateAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "OrderService",
+            entity.Id,
+            "ItemUpdated",
+            $"Изменена позиция: {entity.ServiceNameSnapshot}",
+            Before: before,
+            After: Snapshot(entity),
+            ParentEntityId: entity.OrderId));
     }
 
     public async Task DeleteAsync(Guid id, Guid companyId)
@@ -100,7 +133,16 @@ public class OrderServiceService
         var order = await _orderRepository.GetByIdAsync(entity.OrderId);
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order service not found");
+        var before = Snapshot(entity);
         await _repository.DeleteAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "OrderService",
+            entity.Id,
+            "ItemRemoved",
+            $"− {entity.ServiceNameSnapshot} × {entity.Count}",
+            Before: before,
+            ParentEntityId: entity.OrderId));
     }
 
     public async Task<decimal> CalculateOrderTotalAsync(Guid orderId, Guid companyId)

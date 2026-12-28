@@ -1,4 +1,5 @@
 using Aplication.Exceptions;
+using Aplication.Interfaces;
 using Aplication.Interfaces.Repository;
 using AutoMapper;
 using Domain.Entities;
@@ -15,20 +16,34 @@ public class AppointmentService
     private readonly AppointmentServiceService _appointmentServiceService;
     private readonly IMapper _mapper;
     private readonly PlanLimitService _planLimitService;
+    private readonly IAuditTrailService _audit;
 
     public AppointmentService(
         IAppointmentRepository repository,
         IClientRepository clientRepository,
         AppointmentServiceService appointmentServiceService,
         IMapper mapper,
-        PlanLimitService planLimitService)
+        PlanLimitService planLimitService,
+        IAuditTrailService audit)
     {
         _repository = repository;
         _clientRepository = clientRepository;
         _appointmentServiceService = appointmentServiceService;
         _mapper = mapper;
         _planLimitService = planLimitService;
+        _audit = audit;
     }
+
+    private static object Snapshot(Appointment a) => new
+    {
+        a.Id,
+        a.ClientId,
+        a.DateTime,
+        a.Comment,
+        a.Status,
+        a.Sum,
+        a.Date
+    };
 
     public async Task<AppointmentReadDto> CreateAsync(AppointmentCreateDto dto, Guid companyId)
     {
@@ -41,6 +56,13 @@ public class AppointmentService
         var entity = _mapper.Map<Appointment>(dto);
         entity.UpdateCId(companyId);
         await _repository.AddAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "Appointment",
+            entity.Id,
+            "Created",
+            $"Создана запись ({entity.Status})",
+            After: Snapshot(entity)));
         return _mapper.Map<AppointmentReadDto>(entity);
     }
 
@@ -75,8 +97,17 @@ public class AppointmentService
         if (entity == null || entity.CompanyId != companyId)
             throw new NotFoundException("Appointment not found");
 
+        var before = Snapshot(entity);
         _mapper.Map(dto, entity);
         await _repository.UpdateAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "Appointment",
+            entity.Id,
+            "Updated",
+            "Обновлена запись",
+            Before: before,
+            After: Snapshot(entity)));
     }
 
     public async Task DeleteAsync(Guid id, Guid companyId)
@@ -84,7 +115,15 @@ public class AppointmentService
         var entity = await _repository.GetByIdAsync(id);
         if (entity == null || entity.CompanyId != companyId)
             throw new NotFoundException("Appointment not found");
+        var before = Snapshot(entity);
         await _repository.DeleteAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "Appointment",
+            entity.Id,
+            "Deleted",
+            "Удалена запись",
+            Before: before));
     }
 
     public async Task UpdateStatusAsync(Guid id, Guid companyId, StatusOfWork status)
@@ -92,8 +131,18 @@ public class AppointmentService
         var entity = await _repository.GetByIdAsync(id);
         if (entity == null || entity.CompanyId != companyId)
             throw new NotFoundException("Appointment not found");
+        var before = Snapshot(entity);
+        var prevStatus = entity.Status;
         entity.UpdateStatus(status);
         await _repository.UpdateAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "Appointment",
+            entity.Id,
+            "StatusChanged",
+            $"Статус записи: {prevStatus} → {status}",
+            Before: before,
+            After: Snapshot(entity)));
     }
 
     public async Task<IReadOnlyList<AppointmentReadDto>> GetByDateAsync(DateTime date, Guid companyId)

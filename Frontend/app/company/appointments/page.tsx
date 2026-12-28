@@ -23,6 +23,7 @@ import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
 import { AppointmentDetailsDialog } from "@/components/dialogs/appointment-details-dialog"
 import { appointmentsApi } from "@/lib/api/appointments"
 import { appointmentServicesApi } from "@/lib/api/appointment-services"
+import { createTraceId } from "@/lib/api/client"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
 import { useToast } from "@/hooks/use-toast"
@@ -110,13 +111,17 @@ export default function AppointmentsPage() {
     selectedServices: Omit<AppointmentServiceCreateDto, "AppointmentId">[],
   ) => {
     try {
-      const created = await appointmentsApi.create(data)
+      const traceId = createTraceId()
+      const created = await appointmentsApi.create(data, traceId)
       for (const item of selectedServices) {
-        await appointmentServicesApi.create({
-          AppointmentId: created.Id,
-          ServiceId: item.ServiceId,
-          Count: item.Count,
-        })
+        await appointmentServicesApi.create(
+          {
+            AppointmentId: created.Id,
+            ServiceId: item.ServiceId,
+            Count: item.Count,
+          },
+          traceId,
+        )
       }
       trackEvent("appointment_created", { portal: "company", services_count: selectedServices.length })
       toast({ title: app.common.success, description: app.appointments.createSuccess })

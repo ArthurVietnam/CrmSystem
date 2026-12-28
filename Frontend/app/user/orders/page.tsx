@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ordersApi } from "@/lib/api/orders"
 import { orderServicesApi } from "@/lib/api/order-services"
+import { createTraceId } from "@/lib/api/client"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
 import type { OrderReadDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
@@ -98,13 +99,17 @@ export default function UserOrdersPage() {
     orderServices: OrderServiceCreateDto[],
   ) => {
     try {
-      const newOrder = await ordersApi.create({ Description: description, ClientId: clientId })
+      const traceId = createTraceId()
+      const newOrder = await ordersApi.create({ Description: description, ClientId: clientId }, traceId)
       for (const service of orderServices) {
-        await orderServicesApi.create({
-          OrderId: newOrder.Id,
-          ServiceId: service.ServiceId,
-          Count: service.Count,
-        })
+        await orderServicesApi.create(
+          {
+            OrderId: newOrder.Id,
+            ServiceId: service.ServiceId,
+            Count: service.Count,
+          },
+          traceId,
+        )
       }
       trackEvent("order_created", { portal: "user", services_count: orderServices.length })
       toast({ title: app.common.success, description: app.orders.createSuccess })

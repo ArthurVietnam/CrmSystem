@@ -1,4 +1,4 @@
-import { apiClient } from "./client"
+import { apiClient, traceHeaders } from "./client"
 import type { AppointmentReadDto, AppointmentCreateDto, AppointmentUpdateDto } from "../types/dtos"
 
 export const appointmentsApi = {
@@ -14,8 +14,8 @@ export const appointmentsApi = {
     return apiClient.get<AppointmentReadDto>(`/api/Appointment/Get/${id}`)
   },
 
-  async create(data: AppointmentCreateDto): Promise<AppointmentReadDto> {
-    return apiClient.post<AppointmentReadDto>("/api/Appointment/Create", data)
+  async create(data: AppointmentCreateDto, traceId?: string): Promise<AppointmentReadDto> {
+    return apiClient.post<AppointmentReadDto>("/api/Appointment/Create", data, traceHeaders(traceId))
   },
 
   async update(id: string, data: AppointmentUpdateDto): Promise<void> {

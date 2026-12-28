@@ -26,7 +26,8 @@ public class JwtService
         string role,
         Guid companyId,
         DateTime expireDate,
-        string? userRole = null)
+        string? userRole = null,
+        string? actorName = null)
     {
         var claims = new List<Claim>
         {
@@ -40,6 +41,11 @@ public class JwtService
         if (!string.IsNullOrWhiteSpace(userRole))
         {
             claims.Add(new Claim("userRole", userRole));
+        }
+
+        if (!string.IsNullOrWhiteSpace(actorName))
+        {
+            claims.Add(new Claim("name", actorName.Trim()));
         }
 
         var key = _config["JwtSettings:Secret"];

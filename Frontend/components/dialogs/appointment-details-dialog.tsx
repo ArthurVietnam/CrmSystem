@@ -10,6 +10,7 @@ import { useLanguage } from "@/lib/i18n/language-context"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { StatusOfWork } from "@/lib/types/dtos"
 import type { AppointmentReadDto, AppointmentServiceReadDto, ServiceReadDto } from "@/lib/types/dtos"
+import { EntityHistorySection } from "@/components/audit/entity-history-section"
 
 interface AppointmentDetailsDialogProps {
   open: boolean
@@ -143,6 +144,8 @@ export function AppointmentDetailsDialog({
               <p className="py-4 text-center text-sm text-[var(--ink-muted)]">{copy.noServicesInAppointment}</p>
             )}
           </div>
+
+          <EntityHistorySection entityId={appointment.Id} />
         </div>
       </DialogContent>
     </Dialog>

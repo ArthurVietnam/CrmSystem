@@ -99,17 +99,20 @@ public class AdminController : ControllerBase
     private readonly IAdminCompanyService _adminCompanyService;
     private readonly IAdminVerificationTicketService _tickets;
     private readonly IAdminAuditLogService _auditLog;
+    private readonly IAuditEventQueryService _auditEvents;
     private readonly ILogger<AdminController> _logger;
 
     public AdminController(
         IAdminCompanyService adminCompanyService,
         IAdminVerificationTicketService tickets,
         IAdminAuditLogService auditLog,
+        IAuditEventQueryService auditEvents,
         ILogger<AdminController> logger)
     {
         _adminCompanyService = adminCompanyService;
         _tickets = tickets;
         _auditLog = auditLog;
+        _auditEvents = auditEvents;
         _logger = logger;
     }
 
@@ -305,5 +308,32 @@ public class AdminController : ControllerBase
     {
         var entries = await _auditLog.GetRecentAsync(limit);
         return Ok(entries);
+    }
+
+    [HttpGet("events")]
+    public async Task<IActionResult> GetEvents(
+        [FromQuery] Guid? companyId = null,
+        [FromQuery] string? entityType = null,
+        [FromQuery] Guid? entityId = null,
+        [FromQuery] string? action = null,
+        [FromQuery] string? traceId = null,
+        [FromQuery] DateTime? from = null,
+        [FromQuery] DateTime? to = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 30)
+    {
+        var result = await _auditEvents.GetAdminEventsAsync(new AuditEventFilter
+        {
+            CompanyId = companyId,
+            EntityType = entityType,
+            EntityId = entityId,
+            Action = action,
+            TraceId = traceId,
+            FromUtc = from,
+            ToUtc = to,
+            Page = page,
+            PageSize = pageSize
+        });
+        return Ok(result);
     }
 }

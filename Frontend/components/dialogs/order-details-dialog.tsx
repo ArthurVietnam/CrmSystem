@@ -9,6 +9,7 @@ import { Calendar, DollarSign, FileText, Loader2 } from "lucide-react"
 import { orderServicesApi } from "@/lib/api/order-services"
 import { StatusOfWork } from "@/lib/types/dtos"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { EntityHistorySection } from "@/components/audit/entity-history-section"
 
 interface OrderDetailsDialogProps {
   open: boolean
@@ -139,6 +140,8 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
               <p className="py-4 text-center text-sm text-muted-foreground">{app.orders.noServicesInOrder}</p>
             )}
           </div>
+
+          <EntityHistorySection entityId={order.Id} />
         </div>
       </DialogContent>
     </Dialog>

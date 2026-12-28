@@ -132,26 +132,28 @@ class ApiClient {
     return {} as T
   }
 
-  async get<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: "GET" })
+  async get<T>(endpoint: string, headers?: Record<string, string>): Promise<T> {
+    return this.request<T>(endpoint, { method: "GET", headers })
   }
 
-  async post<T>(endpoint: string, data?: unknown): Promise<T> {
+  async post<T>(endpoint: string, data?: unknown, headers?: Record<string, string>): Promise<T> {
     return this.request<T>(endpoint, {
       method: "POST",
+      headers,
       body: data ? JSON.stringify(data) : undefined,
     })
   }
 
-  async put<T>(endpoint: string, data?: unknown): Promise<T> {
+  async put<T>(endpoint: string, data?: unknown, headers?: Record<string, string>): Promise<T> {
     return this.request<T>(endpoint, {
       method: "PUT",
+      headers,
       body: data ? JSON.stringify(data) : undefined,
     })
   }
 
-  async delete<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: "DELETE" })
+  async delete<T>(endpoint: string, headers?: Record<string, string>): Promise<T> {
+    return this.request<T>(endpoint, { method: "DELETE", headers })
   }
 
   isAuthenticated(): boolean {
@@ -161,6 +163,17 @@ class ApiClient {
   getAccessToken(): string | null {
     return this.accessToken
   }
+}
+
+export function createTraceId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID()
+  }
+  return `tr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+export function traceHeaders(traceId?: string): Record<string, string> | undefined {
+  return traceId ? { "X-Trace-Id": traceId } : undefined
 }
 
 export const apiClient = new ApiClient()

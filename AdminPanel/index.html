@@ -124,6 +124,7 @@
         <button id="tab-tickets" class="tab active">Тикеты проверки<span id="tickets-badge" class="tab-badge hidden">0</span></button>
         <button id="tab-companies" class="tab">Компании</button>
         <button id="tab-blocked" class="tab">Заблокированные<span id="blocked-badge" class="tab-badge tab-badge-rose hidden">0</span></button>
+        <button id="tab-events" class="tab">События</button>
         <button id="tab-audit" class="tab">Журнал действий</button>
       </div>
 
@@ -208,6 +209,48 @@
         <p class="muted" style="margin:12px 0 0">Заблокированные компании и их сотрудники не могут войти в аккаунт и обновить сессию. Блокировка обратима — данные сохраняются до явного удаления.</p>
       </div>
 
+      <div id="events-section" class="card hidden">
+        <div class="toolbar">
+          <select id="events-company-filter">
+            <option value="">Все компании</option>
+          </select>
+          <select id="events-entity-filter">
+            <option value="">Все объекты</option>
+            <option value="Order">Order (заказ)</option>
+            <option value="OrderService">OrderService (позиция)</option>
+            <option value="Appointment">Appointment (запись)</option>
+            <option value="AppointmentService">AppointmentService (позиция)</option>
+            <option value="Service">Service (услуга/товар)</option>
+          </select>
+          <input id="events-trace-input" type="search" placeholder="Trace ID (цепочка операции)..." />
+          <button id="events-apply-btn" class="btn-sm btn-primary">Показать</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Время (UTC)</th>
+                <th>Компания</th>
+                <th>Объект / ID</th>
+                <th>Действие</th>
+                <th>Автор</th>
+                <th>Изменённые поля</th>
+                <th>Trace ID</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap">
+          <span class="muted">Показываются только метаданные и имена полей (без имён, телефонов и описаний клиентов).</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="events-page-info" class="muted"></span>
+            <button id="events-prev-btn" class="btn-sm">Назад</button>
+            <button id="events-next-btn" class="btn-sm">Далее</button>
+          </div>
+        </div>
+      </div>
+
       <div id="audit-section" class="card hidden">
         <div class="table-wrap">
           <table>
@@ -228,7 +271,7 @@
   </div>
 
   <script>
-    const state = { companies: [], tickets: [], audit: [] }
+    const state = { companies: [], tickets: [], audit: [], events: { Total: 0, Page: 1, PageSize: 30, Items: [] } }
     const $ = (id) => document.getElementById(id)
 
     function esc(s) {
@@ -508,6 +551,64 @@
       renderCompanies()
       renderBlocked()
       renderAudit()
+      syncEventsCompanyFilter()
+    }
+
+    function syncEventsCompanyFilter() {
+      const sel = $("events-company-filter")
+      const current = sel.value
+      const options = ['<option value="">Все компании</option>']
+        .concat(state.companies.map((c) => `<option value="${esc(c.Id)}">${esc(c.Name)} (${esc(String(c.Id).slice(0, 8))})</option>`))
+      sel.innerHTML = options.join("")
+      sel.value = current
+    }
+
+    function renderEvents() {
+      const data = state.events || { Total: 0, Page: 1, PageSize: 30, Items: [] }
+      const items = Array.isArray(data.Items) ? data.Items : []
+      const totalPages = Math.max(1, Math.ceil((data.Total || 0) / (data.PageSize || 30)))
+      $("events-page-info").textContent = `Стр. ${data.Page || 1} / ${totalPages} (всего: ${data.Total || 0})`
+      $("events-prev-btn").disabled = (data.Page || 1) <= 1
+      $("events-next-btn").disabled = (data.Page || 1) >= totalPages
+
+      if (!items.length) {
+        $("events-body").innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Событий не найдено</td></tr>'
+        return
+      }
+      $("events-body").innerHTML = items.map((ev) => `
+        <tr>
+          <td class="muted">${fmtDateTime(ev.CreatedAtUtc)}</td>
+          <td><strong>${esc(ev.CompanyName || "—")}</strong><div class="muted">${esc(String(ev.CompanyId).slice(0, 8))}</div></td>
+          <td><code>${esc(ev.EntityType)}</code><div class="muted">${esc(String(ev.EntityId).slice(0, 8))}${ev.ParentEntityId ? ` ↳ ${esc(String(ev.ParentEntityId).slice(0, 8))}` : ""}</div></td>
+          <td><span class="pill pill-ok">${esc(ev.Action)}</span></td>
+          <td>${esc(ev.ActorName || "—")}<div class="muted">${esc(ev.ActorType || "")}</div></td>
+          <td class="muted">${ev.ChangedFields && ev.ChangedFields.length ? ev.ChangedFields.map((f) => `<code>${esc(f)}</code>`).join(", ") : "—"}</td>
+          <td><button class="btn-sm" onclick="filterEventsByTrace('${esc(ev.TraceId)}')" title="${esc(ev.TraceId)}"><code>${esc(String(ev.TraceId || "").slice(0, 8))}</code></button></td>
+        </tr>
+      `).join("")
+    }
+
+    async function loadEvents(page = 1) {
+      const qs = new URLSearchParams()
+      const companyId = $("events-company-filter").value
+      const entityType = $("events-entity-filter").value
+      const traceId = $("events-trace-input").value.trim()
+      if (companyId) qs.set("companyId", companyId)
+      if (entityType) qs.set("entityType", entityType)
+      if (traceId) qs.set("traceId", traceId)
+      qs.set("page", String(page))
+      qs.set("pageSize", "30")
+      try {
+        state.events = await api(`/api/events?${qs.toString()}`)
+        renderEvents()
+      } catch (e) {
+        flash(e.message, true)
+      }
+    }
+
+    window.filterEventsByTrace = (traceId) => {
+      $("events-trace-input").value = traceId || ""
+      loadEvents(1)
     }
 
     window.updateTicket = async (id, status, note) => {
@@ -710,15 +811,22 @@
     $("blocked-search-input").addEventListener("input", renderBlocked)
 
     function switchTab(active) {
-      for (const name of ["tickets", "companies", "blocked", "audit"]) {
+      for (const name of ["tickets", "companies", "blocked", "events", "audit"]) {
         $(`tab-${name}`).classList.toggle("active", name === active)
         $(`${name}-section`).classList.toggle("hidden", name !== active)
       }
+      if (active === "events") loadEvents(1)
     }
     $("tab-tickets").addEventListener("click", () => switchTab("tickets"))
     $("tab-companies").addEventListener("click", () => switchTab("companies"))
     $("tab-blocked").addEventListener("click", () => switchTab("blocked"))
+    $("tab-events").addEventListener("click", () => switchTab("events"))
     $("tab-audit").addEventListener("click", () => switchTab("audit"))
+    $("events-apply-btn").addEventListener("click", () => loadEvents(1))
+    $("events-company-filter").addEventListener("change", () => loadEvents(1))
+    $("events-entity-filter").addEventListener("change", () => loadEvents(1))
+    $("events-prev-btn").addEventListener("click", () => loadEvents(Math.max(1, (state.events.Page || 1) - 1)))
+    $("events-next-btn").addEventListener("click", () => loadEvents((state.events.Page || 1) + 1))
 
     ;(async () => {
       try {
