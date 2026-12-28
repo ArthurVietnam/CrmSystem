@@ -37,7 +37,15 @@ function prettyJson(raw: string | null): string {
 export function getActionBadgeVariant(action: string): "default" | "secondary" | "destructive" | "outline" {
   if (action === "Deleted" || action === "ItemRemoved") return "destructive"
   if (action === "Created" || action === "ItemAdded") return "default"
-  if (action === "StatusChanged" || action === "Updated" || action === "ItemUpdated") return "secondary"
+  if (
+    action === "StatusChanged" ||
+    action === "RoleChanged" ||
+    action === "PasswordChanged" ||
+    action === "Updated" ||
+    action === "ItemUpdated"
+  ) {
+    return "secondary"
+  }
   return "outline"
 }
 
