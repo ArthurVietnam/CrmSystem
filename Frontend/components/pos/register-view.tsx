@@ -12,6 +12,7 @@ import {
   ReceiptText,
   RotateCcw,
   ShieldCheck,
+  X,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -62,6 +63,15 @@ interface RecentReceipt {
   createdAt: Date
 }
 
+interface LastChangeRecord {
+  id: string
+  total: number
+  tendered: number
+  change: number
+}
+
+const LAST_CHANGE_KEY = "dniestr_last_change"
+
 interface RegisterViewProps {
   portal: "company" | "user"
 }
@@ -92,7 +102,38 @@ export function RegisterView({ portal }: RegisterViewProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [builderKey, setBuilderKey] = useState(0)
   const [lastReceipt, setLastReceipt] = useState<RecentReceipt | null>(null)
+  const [lastChange, setLastChange] = useState<LastChangeRecord | null>(null)
   const [recent, setRecent] = useState<RecentReceipt[]>([])
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(LAST_CHANGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw) as LastChangeRecord
+        if (parsed && typeof parsed.change === "number") setLastChange(parsed)
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [])
+
+  const saveLastChange = (rec: LastChangeRecord) => {
+    setLastChange(rec)
+    try {
+      sessionStorage.setItem(LAST_CHANGE_KEY, JSON.stringify(rec))
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const clearLastChange = () => {
+    setLastChange(null)
+    try {
+      sessionStorage.removeItem(LAST_CHANGE_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+  }
   const [nowMs, setNowMs] = useState(Date.now())
 
   const [floatInput, setFloatInput] = useState("")
@@ -248,9 +289,16 @@ export function RegisterView({ portal }: RegisterViewProps) {
             traceId,
           )
         }
+        const tendered = payload.cashTendered ?? payload.total
         await shiftsApi.payOrder(order.Id, {
           PaymentMethod: payload.paymentMethod ?? PaymentMethod.Cash,
-          CashTendered: payload.cashTendered ?? payload.total,
+          CashTendered: tendered,
+        })
+        saveLastChange({
+          id: order.Id,
+          total: payload.total,
+          tendered,
+          change: Math.max(0, tendered - payload.total),
         })
         trackEvent("pos_order_created", { portal, services_count: payload.items.length })
         const receipt: RecentReceipt = {
@@ -421,7 +469,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
               </Button>
             </>
           )}
-          <Button type="button" size="sm" variant="ghost" className="h-8 gap-1 text-xs" onClick={logout}>
+          <Button type="button" size="sm" variant="ghost" className="h-8 gap-1 text-xs" onClick={() => { clearLastChange(); logout() }}>
             <LogOut className="h-3.5 w-3.5" />
             {shiftCopy.switchStaffBtn}
           </Button>
@@ -520,6 +568,31 @@ export function RegisterView({ portal }: RegisterViewProps) {
         </div>
       )}
 
+      {lastChange && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-sm">
+          <div>
+            <p className="font-semibold tabular-nums text-emerald-900">
+              {shiftCopy.lastChangeTitle(lastChange.change.toFixed(2))}
+            </p>
+            <p className="text-xs tabular-nums text-emerald-700">
+              {shiftCopy.lastChangeMeta(
+                lastChange.id.slice(0, 8),
+                lastChange.tendered.toFixed(2),
+                lastChange.total.toFixed(2),
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={clearLastChange}
+            className="rounded p-1 text-emerald-700 hover:bg-emerald-100"
+            aria-label="Dismiss"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {lastReceipt && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] px-4 py-3 text-sm text-[var(--brand)]">
           <div className="flex items-center gap-2 font-medium">
@@ -576,6 +649,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
           disabled={mode === "order" ? !canSell : subExpired}
           disabledTitle={lockTitle}
           showCashCalculator
+          availableCash={activeShift?.ExpectedCashInDrawer ?? 0}
           onSubmit={handleCheckout}
         />
       )}
@@ -629,7 +703,16 @@ export function RegisterView({ portal }: RegisterViewProps) {
         documentId={payAppt?.Id ?? null}
         label={payAppt ? `${clients.find((c) => c.Id === payAppt.ClientId)?.Name || ""} #${payAppt.Id.slice(0, 8)}` : ""}
         total={payAppt?.Sum ?? 0}
-        onPaid={async () => {
+        availableCash={activeShift?.ExpectedCashInDrawer ?? 0}
+        onPaid={async (info) => {
+          if (info && payAppt) {
+            saveLastChange({
+              id: payAppt.Id,
+              total: payAppt.Sum ?? 0,
+              tendered: info.tendered,
+              change: info.change,
+            })
+          }
           await Promise.all([refreshShift(), loadUnpaidAppointments()])
         }}
       />

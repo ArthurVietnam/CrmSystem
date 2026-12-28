@@ -21,7 +21,7 @@ interface LandingHeaderProps {
 export function LandingHeader({ locale, copy }: LandingHeaderProps) {
   const { isAuthenticated, userType, isLoading } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
-  const dashboardHref = userType === "company" ? "/company/dashboard" : "/user"
+  const dashboardHref = userType === "company" ? "/company/dashboard" : "/user/pos"
 
   const navLinks = [
     { href: "#features", label: copy.nav.features },

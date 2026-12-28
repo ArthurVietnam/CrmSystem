@@ -209,6 +209,15 @@ public sealed class CashShiftService : ICashShiftService
             throw new CashShiftException(400, "EMPTY_DOCUMENT", "Order has no payable items.");
 
         var (cashAmount, cardAmount, tendered, changeDue) = CalculatePaymentBreakdown(total, dto);
+        if (changeDue.HasValue && changeDue.Value > shift.ExpectedCashInDrawer)
+        {
+            throw new CashShiftException(
+                409,
+                "INSUFFICIENT_CHANGE_IN_DRAWER",
+                $"Not enough cash in drawer for change: available {shift.ExpectedCashInDrawer:0.00}, change needed {changeDue.Value:0.00}.",
+                availableCash: shift.ExpectedCashInDrawer,
+                requestedAmount: changeDue.Value);
+        }
         var before = new { order.Id, order.PaymentStatus, order.PaymentMethod, order.ShiftId };
 
         order.RecordPayment(shift.Id, dto.PaymentMethod, cashAmount, cardAmount, tendered, changeDue);
@@ -274,6 +283,15 @@ public sealed class CashShiftService : ICashShiftService
             throw new CashShiftException(400, "EMPTY_DOCUMENT", "Appointment has no payable items.");
 
         var (cashAmount, cardAmount, tendered, changeDue) = CalculatePaymentBreakdown(total, dto);
+        if (changeDue.HasValue && changeDue.Value > shift.ExpectedCashInDrawer)
+        {
+            throw new CashShiftException(
+                409,
+                "INSUFFICIENT_CHANGE_IN_DRAWER",
+                $"Not enough cash in drawer for change: available {shift.ExpectedCashInDrawer:0.00}, change needed {changeDue.Value:0.00}.",
+                availableCash: shift.ExpectedCashInDrawer,
+                requestedAmount: changeDue.Value);
+        }
         var before = new { appointment.Id, appointment.PaymentStatus, appointment.PaymentMethod, appointment.ShiftId };
 
         appointment.RecordPayment(shift.Id, dto.PaymentMethod, cashAmount, cardAmount, tendered, changeDue);

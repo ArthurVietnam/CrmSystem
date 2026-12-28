@@ -96,6 +96,9 @@ export interface ShiftsCopy {
   colMethod: string
   shiftsEmpty: string
   detailTitle: string
+  lastChangeTitle: (amount: string) => string
+  lastChangeMeta: (shortId: string, tendered: string, total: string) => string
+  errInsufficientChange: (available: string, needed: string) => string
   errInsufficientCash: (available: string, requested: string) => string
   errors: Record<string, string>
 }
@@ -197,6 +200,10 @@ export const SHIFTS_COPY: Record<Locale, ShiftsCopy> = {
     colMethod: "Оплата",
     shiftsEmpty: "Смен пока не было",
     detailTitle: "Детали смены",
+    lastChangeTitle: (amount) => `Сдача с прошлого чека: ${amount} руб.`,
+    lastChangeMeta: (shortId, tendered, total) => `#${shortId} · получено ${tendered} · чек ${total}`,
+    errInsufficientChange: (available, needed) =>
+      `В кассе нет денег на сдачу: доступно ${available} руб., нужно сдачи ${needed} руб.`,
     errInsufficientCash: (available, requested) =>
       `В кассе недостаточно наличных: доступно ${available} руб., требуется ${requested} руб.`,
     errors: {
@@ -311,6 +318,10 @@ export const SHIFTS_COPY: Record<Locale, ShiftsCopy> = {
     colMethod: "Plată",
     shiftsEmpty: "Nu există ture înregistrate",
     detailTitle: "Detalii tură",
+    lastChangeTitle: (amount) => `Rest din ultimul bon: ${amount} rub.`,
+    lastChangeMeta: (shortId, tendered, total) => `#${shortId} · primit ${tendered} · total ${total}`,
+    errInsufficientChange: (available, needed) =>
+      `Numerar insuficient pentru rest: disponibil ${available} rub., necesar ${needed} rub.`,
     errInsufficientCash: (available, requested) =>
       `Numerar insuficient: disponibil ${available} rub., solicitat ${requested} rub.`,
     errors: {
@@ -425,6 +436,10 @@ export const SHIFTS_COPY: Record<Locale, ShiftsCopy> = {
     colMethod: "Method",
     shiftsEmpty: "No shifts yet",
     detailTitle: "Shift details",
+    lastChangeTitle: (amount) => `Previous change due: ${amount} RUB`,
+    lastChangeMeta: (shortId, tendered, total) => `#${shortId} · tendered ${tendered} · total ${total}`,
+    errInsufficientChange: (available, needed) =>
+      `Not enough cash in drawer for change: available ${available} RUB, change needed ${needed} RUB.`,
     errInsufficientCash: (available, requested) =>
       `Not enough cash in drawer: available ${available} RUB, requested ${requested} RUB.`,
     errors: {

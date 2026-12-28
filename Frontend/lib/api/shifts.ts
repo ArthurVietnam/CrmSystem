@@ -204,6 +204,12 @@ export function formatShiftError(error: unknown, fallback: string, locale: Local
         (parsed.requestedAmount ?? 0).toFixed(2),
       )
     }
+    if (parsed.code === "INSUFFICIENT_CHANGE_IN_DRAWER") {
+      return copy.errInsufficientChange(
+        (parsed.availableCash ?? 0).toFixed(2),
+        (parsed.requestedAmount ?? 0).toFixed(2),
+      )
+    }
     if (parsed.code && copy.errors[parsed.code]) {
       return copy.errors[parsed.code]
     }

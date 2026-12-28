@@ -20,7 +20,8 @@ interface PayDocumentDialogProps {
   documentId: string | null
   label: string
   total: number
-  onPaid: () => void
+  availableCash?: number
+  onPaid: (info?: { tendered: number; change: number }) => void
 }
 
 export function PayDocumentDialog({
@@ -30,6 +31,7 @@ export function PayDocumentDialog({
   documentId,
   label,
   total,
+  availableCash,
   onPaid,
 }: PayDocumentDialogProps) {
   const { app, locale } = useLanguage()
@@ -41,8 +43,10 @@ export function PayDocumentDialog({
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const parsed = tenderedInput.trim() === "" ? null : Number(tenderedInput.replace(",", "."))
-  const valid = parsed !== null && Number.isFinite(parsed) && parsed >= total
   const change = parsed !== null && Number.isFinite(parsed) ? parsed - total : null
+  const insufficientChange =
+    change !== null && change > 0 && availableCash !== undefined && change > availableCash + 0.001
+  const valid = parsed !== null && Number.isFinite(parsed) && parsed >= total && !insufficientChange
 
   const handlePay = async () => {
     if (!documentId || !valid || parsed === null) return
@@ -59,7 +63,7 @@ export function PayDocumentDialog({
         description: `${copy.paidBadge}: ${total.toFixed(2)} ${posCopy.currency}`,
       })
       setTenderedInput("")
-      onPaid()
+      onPaid({ tendered: parsed, change: Math.max(0, parsed - total) })
       onOpenChange(false)
     } catch (error) {
       toast({
@@ -143,13 +147,20 @@ export function PayDocumentDialog({
               ))}
             </div>
             {change !== null && (
-              <div className="flex items-center justify-between text-sm font-semibold tabular-nums">
-                <span className={change >= 0 ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
-                  {change >= 0 ? posCopy.changeLabel : posCopy.shortLabel}
-                </span>
-                <span className={change >= 0 ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
-                  {Math.abs(change).toFixed(2)} {posCopy.currency}
-                </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-sm font-semibold tabular-nums">
+                  <span className={change >= 0 && !insufficientChange ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
+                    {change >= 0 ? posCopy.changeLabel : posCopy.shortLabel}
+                  </span>
+                  <span className={change >= 0 && !insufficientChange ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
+                    {Math.abs(change).toFixed(2)} {posCopy.currency}
+                  </span>
+                </div>
+                {insufficientChange && availableCash !== undefined && (
+                  <p className="text-xs font-medium text-[var(--destructive)]">
+                    {copy.errInsufficientChange(availableCash.toFixed(2), change.toFixed(2))}
+                  </p>
+                )}
               </div>
             )}
           </div>

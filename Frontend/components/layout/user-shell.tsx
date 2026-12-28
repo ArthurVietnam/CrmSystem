@@ -4,7 +4,6 @@ import type React from "react"
 import { useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { Home } from "@tidiui/icons/react/home"
 import { LogOut } from "@tidiui/icons/react/log-out"
 import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
 import { User } from "@tidiui/icons/react/user"
@@ -39,7 +38,6 @@ export function UserShell({ children }: { children: React.ReactNode }) {
   }
 
   const navItems = [
-    { href: "/user", label: app.navUser.dashboard, icon: (active: boolean) => <Home size={16} finish={active ? "duotone" : "outline"} /> },
     { href: "/user/pos", label: POS_COPY[locale].navLabel, icon: () => <Calculator className="h-4 w-4" aria-hidden="true" /> },
     { href: "/user/orders", label: app.navUser.orders, icon: (active: boolean) => <ShoppingCart size={16} finish={active ? "duotone" : "outline"} /> },
     { href: "/user/appointments", label: app.navUser.appointments, icon: () => <JiggiCalendar className="h-4 w-4" /> },

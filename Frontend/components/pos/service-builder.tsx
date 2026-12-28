@@ -39,6 +39,7 @@ interface ServiceBuilderProps {
   disabled?: boolean
   disabledTitle?: string
   showCashCalculator?: boolean
+  availableCash?: number
   compactCatalog?: boolean
   submitLabel?: string
   initialClientId?: string
@@ -64,6 +65,7 @@ export function ServiceBuilder({
   disabled = false,
   disabledTitle,
   showCashCalculator = false,
+  availableCash,
   compactCatalog = false,
   submitLabel,
   initialClientId,
@@ -146,9 +148,22 @@ export function ServiceBuilder({
 
   const missingRequiredClient = mode === "appointment" && (!clientId || clientId === "none")
   const missingDateTime = mode === "appointment" && !dateTime
+  const insufficientChange =
+    showCashCalculator &&
+    mode === "order" &&
+    change !== null &&
+    change > 0 &&
+    availableCash !== undefined &&
+    change > availableCash + 0.001
   const missingTendered = showCashCalculator && mode === "order" && (!validReceived || (change !== null && change < 0))
   const canSubmit =
-    items.length > 0 && !missingRequiredClient && !missingDateTime && !missingTendered && !isSubmitting && !disabled
+    items.length > 0 &&
+    !missingRequiredClient &&
+    !missingDateTime &&
+    !missingTendered &&
+    !insufficientChange &&
+    !isSubmitting &&
+    !disabled
 
   const handleSubmit = async () => {
     if (!canSubmit) return
@@ -446,13 +461,20 @@ export function ServiceBuilder({
               ))}
             </div>
             {change !== null ? (
-              <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
-                <span className={change >= 0 ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
-                  {change >= 0 ? copy.changeLabel : copy.shortLabel}
-                </span>
-                <span className={change >= 0 ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
-                  {Math.abs(change).toFixed(2)} {copy.currency}
-                </span>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
+                  <span className={change >= 0 && !insufficientChange ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
+                    {change >= 0 ? copy.changeLabel : copy.shortLabel}
+                  </span>
+                  <span className={change >= 0 && !insufficientChange ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
+                    {Math.abs(change).toFixed(2)} {copy.currency}
+                  </span>
+                </div>
+                {insufficientChange && availableCash !== undefined && (
+                  <p className="text-[11px] font-medium text-[var(--destructive)]">
+                    {shiftCopy.errInsufficientChange(availableCash.toFixed(2), change.toFixed(2))}
+                  </p>
+                )}
               </div>
             ) : (
               <p className="text-[11px] text-[var(--ink-muted)]">{shiftCopy.tenderedRequired}</p>
