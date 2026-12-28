@@ -145,6 +145,7 @@ export interface OrderCreateDto {
 export interface OrderUpdateDto {
   Description?: string
   ClientId?: string
+  ClearClient?: boolean
 }
 
 // OrderService DTOs for managing services in orders

@@ -48,6 +48,8 @@ public class Order : BaseEntity
     }
 
     public void UpdateStatus(StatusOfWork status) => Status = status;
+
+    public void ClearClient() => ClientId = null;
     
     public void UpdateCId(Guid cid)
     {

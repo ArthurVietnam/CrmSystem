@@ -116,6 +116,7 @@ export function OrderDialog({
       await onUpdate({
         Description: editDescription.trim(),
         ClientId: editClientId !== "none" ? editClientId : undefined,
+        ClearClient: editClientId === "none",
       })
       onOpenChange(false)
     } catch {
@@ -225,7 +226,7 @@ export function OrderDialog({
                 <SelectValue placeholder={copy.clientOptional} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none" disabled={Boolean(order.ClientId)}>
+                <SelectItem value="none">
                   {copy.clientOptional}
                 </SelectItem>
                 {clients.map((c) => (

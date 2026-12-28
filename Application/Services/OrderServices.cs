@@ -140,7 +140,7 @@ public class OrderServices
         if (order == null || order.CompanyId != companyId)
             throw new NotFoundException("Order not found");
 
-        if (dto.ClientId.HasValue)
+        if (!dto.ClearClient && dto.ClientId.HasValue)
         {
             var client = await _clientRepository.GetByIdAsync(dto.ClientId.Value);
             if (client == null || client.CompanyId != companyId)
@@ -149,6 +149,10 @@ public class OrderServices
 
         var before = Snapshot(order);
         _mapper.Map(dto, order);
+        if (dto.ClearClient)
+        {
+            order.ClearClient();
+        }
         await _orderRepository.UpdateAsync(order);
         await _audit.RecordAsync(new AuditEntryInput(
             companyId,
