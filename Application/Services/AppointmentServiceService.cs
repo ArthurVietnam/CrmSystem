@@ -39,7 +39,8 @@ public class AppointmentServiceService
             dto.AppointmentId,
             dto.ServiceId,
             dto.Count,
-            service.Price
+            service.Price,
+            service.ServiceName
         );
 
         await _repository.AddAsync(entity);

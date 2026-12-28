@@ -150,7 +150,8 @@ export interface OrderUpdateDto {
 // OrderService DTOs for managing services in orders
 export interface OrderServiceReadDto {
   Id: string
-  ServiceId?: string // Backend may not return this
+  ServiceId?: string
+  ServiceNameSnapshot?: string
   Count: number
   Price: number
   TotalPrice: number
@@ -193,6 +194,7 @@ export interface AppointmentServiceReadDto {
   Id: string
   AppointmentId: string
   ServiceId?: string
+  ServiceNameSnapshot?: string
   Count: number
   Price: number
   TotalPrice: number

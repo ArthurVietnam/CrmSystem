@@ -165,6 +165,7 @@ export function AppointmentDialog({
   }
 
   const resolveServiceName = (item: AppointmentServiceReadDto): string => {
+    if (item.ServiceNameSnapshot?.trim()) return item.ServiceNameSnapshot
     if (item.ServiceId) {
       const byId = services.find((s) => s.Id === item.ServiceId)
       if (byId) return byId.ServiceName

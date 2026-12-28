@@ -9,16 +9,18 @@ public class AppointmentService : BaseEntity
     public Guid AppointmentId { get; private set; }
     public Service? Service { get; private set; }
     public Guid? ServiceId { get; private set; }
+    public string ServiceNameSnapshot { get; private set; } = string.Empty;
     public uint Count { get; private set; }
     public decimal Price { get; private set; }
     public decimal TotalPrice => Count * Price;
 
     private AppointmentService() { }
 
-    public AppointmentService(Guid appointmentId, Guid serviceId, uint count, decimal price)
+    public AppointmentService(Guid appointmentId, Guid serviceId, uint count, decimal price, string serviceNameSnapshot = "")
     {
         AppointmentId = appointmentId;
         ServiceId = serviceId;
+        ServiceNameSnapshot = serviceNameSnapshot ?? string.Empty;
         Count = count;
         Price = price;
         Validate();

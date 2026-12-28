@@ -53,9 +53,14 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
     return <Badge variant={variant}>{label}</Badge>
   }
 
-  const getServiceNameByPrice = (price: number): string => {
-    const service = services.find((s) => Math.abs(s.Price - price) < 0.01)
-    return service?.ServiceName || app.common.unknownService
+  const resolveServiceName = (item: OrderServiceReadDto): string => {
+    if (item.ServiceNameSnapshot?.trim()) return item.ServiceNameSnapshot
+    if (item.ServiceId) {
+      const byId = services.find((s) => s.Id === item.ServiceId)
+      if (byId) return byId.ServiceName
+    }
+    const byPrice = services.find((s) => Math.abs(s.Price - item.Price) < 0.01)
+    return byPrice?.ServiceName || app.common.unknownService
   }
 
   if (!order) return null
@@ -121,7 +126,7 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
                   <TableBody>
                     {orderServices.map((service) => (
                       <TableRow key={service.Id}>
-                        <TableCell>{getServiceNameByPrice(service.Price)}</TableCell>
+                        <TableCell>{resolveServiceName(service)}</TableCell>
                         <TableCell className="text-right">{service.Price.toFixed(2)}</TableCell>
                         <TableCell className="text-right">{service.Count}</TableCell>
                         <TableCell className="text-right">{service.TotalPrice.toFixed(2)}</TableCell>

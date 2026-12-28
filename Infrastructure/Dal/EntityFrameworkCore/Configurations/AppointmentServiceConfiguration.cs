@@ -19,5 +19,10 @@ public class AppointmentServiceConfiguration : IEntityTypeConfiguration<Appointm
             .WithMany()
             .HasForeignKey(x => x.ServiceId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Property(x => x.ServiceNameSnapshot)
+            .HasMaxLength(100)
+            .HasDefaultValue(string.Empty)
+            .IsRequired();
     }
 }

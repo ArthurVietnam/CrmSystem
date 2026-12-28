@@ -47,7 +47,9 @@ public class ReportService : IReportService
             {
                 sheet.Cell(row, 1).Value = order.Client?.Name ?? "—";
                 sheet.Cell(row, 2).Value = order.Date.ToString("dd.MM.yyyy");
-                sheet.Cell(row, 3).Value = os.Service.ServiceName;
+                sheet.Cell(row, 3).Value = !string.IsNullOrWhiteSpace(os.ServiceNameSnapshot)
+                    ? os.ServiceNameSnapshot
+                    : os.Service?.ServiceName ?? "—";
                 sheet.Cell(row, 4).Value = os.Count;
                 sheet.Cell(row, 5).Value = os.Price;
                 sheet.Cell(row, 6).Value = os.TotalPrice;
