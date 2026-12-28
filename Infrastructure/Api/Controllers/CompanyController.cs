@@ -1,6 +1,8 @@
 ﻿using Aplication.Attributes.Authorization;
+using Aplication.Exceptions;
 using Aplication.Services;
 using CrmPridnestrovye.Security;
+using CrmPridnestrovye.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,17 +17,20 @@ namespace CrmPridnestrovye.Api.Controllers;
 public class CompanyController : ControllerBase
 {
     private readonly CompanyService _companyService;
+    private readonly IAdminCompanyService _adminCompanyService;
     private readonly PlanLimitService _planLimitService;
     private readonly ILogger<CompanyController> _logger;
     private readonly VerificationService _verificationService;
 
     public CompanyController(
         CompanyService companyService,
+        IAdminCompanyService adminCompanyService,
         PlanLimitService planLimitService,
         ILogger<CompanyController> logger,
         VerificationService verificationService)
     {
         _companyService = companyService;
+        _adminCompanyService = adminCompanyService;
         _planLimitService = planLimitService;
         _logger = logger;
         _verificationService = verificationService;
@@ -198,8 +203,12 @@ public class CompanyController : ControllerBase
             if (!Guid.TryParse(claim, out var companyId) || companyId != id)
                 return Forbid();
 
-            await _companyService.DeleteAsync(id);
+            await _adminCompanyService.DeleteCompanyCascadeAsync(id, $"company:{id}");
             return Ok();
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Company not found");
         }
         catch (Exception ex)
         {

@@ -35,7 +35,6 @@ builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
 builder.Services.AddDbContext<ProjectDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
@@ -126,7 +125,7 @@ builder.Services.AddAutoMapper(cfg =>
 builder.Services.AddSingleton<ICacheService, RedisCacheService>();
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = "crm-redis";
+    options.Configuration = builder.Configuration.GetConnectionString("Redis") ?? "crm-redis";
 });
 
 #endregion

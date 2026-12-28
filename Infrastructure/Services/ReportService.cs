@@ -39,10 +39,12 @@ public class ReportService : IReportService
         sheet.Cell("F3").Value = "Sum";
 
         int row = 4;
-        decimal total = 0;
+        decimal grossTotal = 0;
+        decimal refundedTotal = 0;
 
         foreach (var order in orders)
         {
+            refundedTotal += order.RefundedAmount;
             foreach (var os in order.OrderServices)
             {
                 sheet.Cell(row, 1).Value = order.Client?.Name ?? "—";
@@ -54,13 +56,17 @@ public class ReportService : IReportService
                 sheet.Cell(row, 5).Value = os.Price;
                 sheet.Cell(row, 6).Value = os.TotalPrice;
 
-                total += os.TotalPrice;
+                grossTotal += os.TotalPrice;
                 row++;
             }
         }
 
-        sheet.Cell(row + 1, 5).Value = "Total:";
-        sheet.Cell(row + 1, 6).Value = total;
+        sheet.Cell(row + 1, 5).Value = "Gross total:";
+        sheet.Cell(row + 1, 6).Value = grossTotal;
+        sheet.Cell(row + 2, 5).Value = "Refunded:";
+        sheet.Cell(row + 2, 6).Value = refundedTotal;
+        sheet.Cell(row + 3, 5).Value = "Net total:";
+        sheet.Cell(row + 3, 6).Value = Math.Max(0m, grossTotal - refundedTotal);
         sheet.Columns().AdjustToContents();
 
         using var stream = new MemoryStream();

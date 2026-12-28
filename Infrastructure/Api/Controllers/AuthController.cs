@@ -159,6 +159,16 @@ public class AuthController : ControllerBase
     {
         try
         {
+            var existing = await _companyRepository.GetByEmailAsync(request.Email);
+            if (existing != null)
+            {
+                return Conflict(new
+                {
+                    code = "EMAIL_ALREADY_EXISTS",
+                    message = "A company with this email is already registered."
+                });
+            }
+
             var created = await _companyService.CreateAsync(request);
             try
             {
