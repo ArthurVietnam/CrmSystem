@@ -127,6 +127,22 @@ export interface ServiceUpdateDto {
   Price?: number
 }
 
+export enum PaymentMethod {
+  Cash = 0,
+  Card = 1,
+  Mixed = 2,
+}
+
+export enum PaymentStatus {
+  Unpaid = 0,
+  Paid = 1,
+}
+
+export enum CashShiftStatus {
+  Open = 0,
+  Closed = 1,
+}
+
 // Order DTOs
 export interface OrderReadDto {
   Id: string
@@ -135,6 +151,15 @@ export interface OrderReadDto {
   Sum: number
   Status: StatusOfWork
   ClientId: string
+  ShiftId?: string | null
+  PaymentStatus?: PaymentStatus
+  PaymentMethod?: PaymentMethod | null
+  CashAmount?: number | null
+  CardAmount?: number | null
+  CashTendered?: number | null
+  ChangeDue?: number | null
+  RefundedAmount?: number
+  PaidAtUtc?: string | null
 }
 
 export interface OrderCreateDto {
@@ -178,6 +203,15 @@ export interface AppointmentReadDto {
   Comment?: string
   Status: StatusOfWork
   Sum: number
+  ShiftId?: string | null
+  PaymentStatus?: PaymentStatus
+  PaymentMethod?: PaymentMethod | null
+  CashAmount?: number | null
+  CardAmount?: number | null
+  CashTendered?: number | null
+  ChangeDue?: number | null
+  RefundedAmount?: number
+  PaidAtUtc?: string | null
 }
 
 export interface AppointmentCreateDto {

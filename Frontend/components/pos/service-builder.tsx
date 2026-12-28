@@ -9,8 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
+import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
-import type { ClientReadDto, ServiceReadDto } from "@/lib/types/dtos"
+import { PaymentMethod, type ClientReadDto, type ServiceReadDto } from "@/lib/types/dtos"
 
 export interface BuilderLineItem {
   serviceId: string
@@ -25,6 +27,8 @@ export interface BuilderSubmitPayload {
   dateTimeIso?: string
   items: BuilderLineItem[]
   total: number
+  paymentMethod?: PaymentMethod
+  cashTendered?: number
 }
 
 interface ServiceBuilderProps {
@@ -72,6 +76,8 @@ export function ServiceBuilder({
 }: ServiceBuilderProps) {
   const { locale } = useLanguage()
   const copy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
+  const { toast } = useToast()
 
   const [query, setQuery] = useState("")
   const [clientId, setClientId] = useState<string>(initialClientId || (mode === "order" ? "none" : ""))
@@ -140,7 +146,9 @@ export function ServiceBuilder({
 
   const missingRequiredClient = mode === "appointment" && (!clientId || clientId === "none")
   const missingDateTime = mode === "appointment" && !dateTime
-  const canSubmit = items.length > 0 && !missingRequiredClient && !missingDateTime && !isSubmitting && !disabled
+  const missingTendered = showCashCalculator && mode === "order" && (!validReceived || (change !== null && change < 0))
+  const canSubmit =
+    items.length > 0 && !missingRequiredClient && !missingDateTime && !missingTendered && !isSubmitting && !disabled
 
   const handleSubmit = async () => {
     if (!canSubmit) return
@@ -150,6 +158,8 @@ export function ServiceBuilder({
       dateTimeIso: mode === "appointment" && dateTime ? new Date(dateTime).toISOString() : undefined,
       items,
       total,
+      paymentMethod: showCashCalculator && mode === "order" ? PaymentMethod.Cash : undefined,
+      cashTendered: showCashCalculator && mode === "order" && parsedReceived !== null ? parsedReceived : undefined,
     })
   }
 
@@ -375,12 +385,34 @@ export function ServiceBuilder({
           )}
         </div>
 
-        {/* Optional cash calculator for register order mode */}
+        {/* Payment method & cash calculator for register order mode */}
         {showCashCalculator && mode === "order" && total > 0 && (
-          <div className="space-y-2 border-t border-[var(--rule)] bg-[var(--surface-band)]/50 px-4 py-3">
+          <div className="space-y-2.5 border-t border-[var(--rule)] bg-[var(--surface-band)]/50 px-4 py-3">
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                className="rounded-lg border border-[var(--brand)] bg-[var(--brand-soft)] px-2 py-1.5 text-[11px] font-semibold text-[var(--brand)]"
+              >
+                {shiftCopy.paymentCash}
+              </button>
+              <button
+                type="button"
+                onClick={() => toast({ title: shiftCopy.cardStubTitle, description: shiftCopy.cardStubDesc })}
+                className="rounded-lg border border-[var(--rule)] bg-white px-2 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] hover:border-[var(--rule-strong)]"
+              >
+                {shiftCopy.paymentCard}
+              </button>
+              <button
+                type="button"
+                onClick={() => toast({ title: shiftCopy.cardStubTitle, description: shiftCopy.cardStubDesc })}
+                className="rounded-lg border border-[var(--rule)] bg-white px-2 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] hover:border-[var(--rule-strong)]"
+              >
+                {shiftCopy.paymentMixed}
+              </button>
+            </div>
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="pos-received" className="text-xs font-medium text-[var(--ink-secondary)]">
-                {copy.receivedLabel}
+                {copy.receivedLabel} *
               </Label>
               <Input
                 id="pos-received"
@@ -413,7 +445,7 @@ export function ServiceBuilder({
                 </button>
               ))}
             </div>
-            {change !== null && (
+            {change !== null ? (
               <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
                 <span className={change >= 0 ? "text-[var(--brand)]" : "text-[var(--destructive)]"}>
                   {change >= 0 ? copy.changeLabel : copy.shortLabel}
@@ -422,6 +454,8 @@ export function ServiceBuilder({
                   {Math.abs(change).toFixed(2)} {copy.currency}
                 </span>
               </div>
+            ) : (
+              <p className="text-[11px] text-[var(--ink-muted)]">{shiftCopy.tenderedRequired}</p>
             )}
           </div>
         )}
