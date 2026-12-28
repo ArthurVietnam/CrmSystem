@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CalendarIcon, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import { CalendarIcon, CreditCard, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,6 +21,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
 import { AppointmentDetailsDialog } from "@/components/dialogs/appointment-details-dialog"
+import { PaymentStatusBadge } from "@/components/shifts/payment-status-badge"
+import { PayDocumentDialog } from "@/components/shifts/pay-document-dialog"
 import { appointmentsApi } from "@/lib/api/appointments"
 import { appointmentServicesApi } from "@/lib/api/appointment-services"
 import { createTraceId } from "@/lib/api/client"
@@ -33,13 +35,14 @@ import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
-import type {
-  AppointmentCreateDto,
-  AppointmentReadDto,
-  AppointmentServiceCreateDto,
-  AppointmentUpdateDto,
-  ClientReadDto,
-  ServiceReadDto,
+import {
+  PaymentStatus,
+  type AppointmentCreateDto,
+  type AppointmentReadDto,
+  type AppointmentServiceCreateDto,
+  type AppointmentUpdateDto,
+  type ClientReadDto,
+  type ServiceReadDto,
 } from "@/lib/types/dtos"
 
 export default function AppointmentsPage() {
@@ -54,6 +57,7 @@ export default function AppointmentsPage() {
   const [editingAppointment, setEditingAppointment] = useState<AppointmentReadDto | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [viewingAppointment, setViewingAppointment] = useState<AppointmentReadDto | null>(null)
+  const [payingAppointment, setPayingAppointment] = useState<AppointmentReadDto | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [appointmentToDelete, setAppointmentToDelete] = useState<AppointmentReadDto | null>(null)
   const { toast } = useToast()
@@ -278,8 +282,19 @@ export default function AppointmentsPage() {
                           {new Date(appointment.DateTime).toLocaleString(intlLocale)}
                         </div>
                       </TableCell>
-                      <TableCell className="font-semibold tabular-nums">
-                        {(appointment.Sum ?? 0).toFixed(2)} {posCopy.currency}
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="font-semibold tabular-nums">
+                            {(appointment.Sum ?? 0).toFixed(2)} {posCopy.currency}
+                          </div>
+                          <PaymentStatusBadge
+                            paymentStatus={appointment.PaymentStatus}
+                            paymentMethod={appointment.PaymentMethod}
+                            cashAmount={appointment.CashAmount}
+                            cardAmount={appointment.CardAmount}
+                            refundedAmount={appointment.RefundedAmount}
+                          />
+                        </div>
                       </TableCell>
                       <TableCell>{appointment.Comment || "-"}</TableCell>
                       <TableCell>
@@ -313,19 +328,32 @@ export default function AppointmentsPage() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            disabled={isExpired}
-                            title={lockTitle}
-                            onClick={() => {
-                              if (isExpired) return
-                              setEditingAppointment(appointment)
-                              setDialogOpen(true)
-                            }}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
+                          {appointment.PaymentStatus !== PaymentStatus.Paid && (appointment.Sum ?? 0) > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => { if (!isExpired) setPayingAppointment(appointment) }}
+                            >
+                              <CreditCard className="h-4 w-4 text-[var(--brand)]" />
+                            </Button>
+                          )}
+                          {appointment.PaymentStatus !== PaymentStatus.Paid && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => {
+                                if (isExpired) return
+                                setEditingAppointment(appointment)
+                                setDialogOpen(true)
+                              }}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="icon"
@@ -370,6 +398,16 @@ export default function AppointmentsPage() {
         appointment={viewingAppointment}
         clientName={viewingAppointment ? getClientName(viewingAppointment.ClientId) : ""}
         services={services}
+      />
+
+      <PayDocumentDialog
+        open={Boolean(payingAppointment)}
+        onOpenChange={(v) => { if (!v) setPayingAppointment(null) }}
+        documentType="appointment"
+        documentId={payingAppointment?.Id ?? null}
+        label={payingAppointment ? `${getClientName(payingAppointment.ClientId)} #${payingAppointment.Id.slice(0, 8)}` : ""}
+        total={payingAppointment?.Sum ?? 0}
+        onPaid={loadData}
       />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

@@ -7,7 +7,7 @@ import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
 import { Users } from "@tidiui/icons/react/users"
 import { Grid } from "@tidiui/icons/react/grid"
 import { X } from "@tidiui/icons/react/x"
-import { BarChart3, Building2, Crown, History, UserCog } from "lucide-react"
+import { BarChart3, Building2, Crown, History, UserCog, Wallet } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +17,7 @@ import { useSubscription } from "@/lib/context/subscription-context"
 import { useAuth } from "@/lib/context/auth-context"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { AUDIT_COPY } from "@/lib/i18n/audit-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
 import { PLANS_COPY, getPlanKey } from "@/lib/i18n/plans-copy"
 import { Subscribes } from "@/lib/types/dtos"
 
@@ -40,6 +41,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
     { name: app.navCompany.appointments, href: "/company/appointments", icon: () => <JiggiCalendar className="h-[18px] w-[18px]" /> },
     { name: app.navCompany.services, href: "/company/services", icon: () => <JiggiBriefcase className="h-[18px] w-[18px]" /> },
     { name: app.navCompany.reports, href: "/company/reports", icon: () => <BarChart3 className="h-[18px] w-[18px]" aria-hidden="true" /> },
+    { name: SHIFTS_COPY[locale].navTitle, href: "/company/shifts", icon: () => <Wallet className="h-[18px] w-[18px]" aria-hidden="true" /> },
     { name: AUDIT_COPY[locale].navTitle, href: "/company/audit", icon: () => <History className="h-[18px] w-[18px]" aria-hidden="true" /> },
     { name: app.navCompany.profile, href: "/company/profile", icon: () => <Building2 className="h-[18px] w-[18px]" aria-hidden="true" /> },
   ]

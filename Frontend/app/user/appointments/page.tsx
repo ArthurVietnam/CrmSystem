@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AppointmentDialog } from "@/components/dialogs/appointment-dialog"
 import { AppointmentDetailsDialog } from "@/components/dialogs/appointment-details-dialog"
+import { PaymentStatusBadge } from "@/components/shifts/payment-status-badge"
 import { appointmentsApi } from "@/lib/api/appointments"
 import { appointmentServicesApi } from "@/lib/api/appointment-services"
 import { createTraceId } from "@/lib/api/client"
@@ -241,8 +242,19 @@ export default function UserAppointmentsPage() {
                           {new Date(appointment.DateTime).toLocaleString(intlLocale)}
                         </div>
                       </TableCell>
-                      <TableCell className="font-semibold tabular-nums">
-                        {(appointment.Sum ?? 0).toFixed(2)} {posCopy.currency}
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="font-semibold tabular-nums">
+                            {(appointment.Sum ?? 0).toFixed(2)} {posCopy.currency}
+                          </div>
+                          <PaymentStatusBadge
+                            paymentStatus={appointment.PaymentStatus}
+                            paymentMethod={appointment.PaymentMethod}
+                            cashAmount={appointment.CashAmount}
+                            cardAmount={appointment.CardAmount}
+                            refundedAmount={appointment.RefundedAmount}
+                          />
+                        </div>
                       </TableCell>
                       <TableCell>{appointment.Comment || "-"}</TableCell>
                       <TableCell>{getStatusBadge(appointment.Status)}</TableCell>

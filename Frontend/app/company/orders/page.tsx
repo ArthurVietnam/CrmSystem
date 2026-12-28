@@ -10,16 +10,18 @@ import { createTraceId } from "@/lib/api/client"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
 import type { OrderReadDto, OrderUpdateDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
-import { StatusOfWork } from "@/lib/types/dtos"
+import { StatusOfWork, PaymentStatus } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Plus } from "@tidiui/icons/react/plus"
 import { Search } from "@tidiui/icons/react/search"
 import { Trash } from "@tidiui/icons/react/trash"
 import { Eye } from "@tidiui/icons/react/eye"
-import { Pencil } from "lucide-react"
+import { CreditCard, Pencil } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { OrderDialog } from "@/components/dialogs/order-dialog"
 import { OrderDetailsDialog } from "@/components/dialogs/order-details-dialog"
+import { PaymentStatusBadge } from "@/components/shifts/payment-status-badge"
+import { PayDocumentDialog } from "@/components/shifts/pay-document-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -52,6 +54,7 @@ export default function OrdersPage() {
   const [editingOrder, setEditingOrder] = useState<OrderReadDto | null>(null)
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
   const [viewingOrder, setViewingOrder] = useState<OrderReadDto | null>(null)
+  const [payingOrder, setPayingOrder] = useState<OrderReadDto | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
@@ -270,7 +273,18 @@ export default function OrdersPage() {
                       <TableCell className="font-semibold tabular-nums">#{order.Id.slice(0, 8)}</TableCell>
                       <TableCell>{getClientName(order.ClientId)}</TableCell>
                       <TableCell>{order.Description || "-"}</TableCell>
-                      <TableCell className="font-semibold tabular-nums">{order.Sum.toFixed(2)}</TableCell>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="font-semibold tabular-nums">{order.Sum.toFixed(2)}</div>
+                          <PaymentStatusBadge
+                            paymentStatus={order.PaymentStatus}
+                            paymentMethod={order.PaymentMethod}
+                            cashAmount={order.CashAmount}
+                            cardAmount={order.CardAmount}
+                            refundedAmount={order.RefundedAmount}
+                          />
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <Select
                           value={String(order.Status)}
@@ -294,19 +308,32 @@ export default function OrdersPage() {
                           <Button variant="ghost" size="icon-sm" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
                             <Eye size={15} />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            disabled={isExpired}
-                            title={lockTitle}
-                            onClick={() => {
-                              if (isExpired) return
-                              setEditingOrder(order)
-                              setDialogOpen(true)
-                            }}
-                          >
-                            <Pencil className="h-[15px] w-[15px]" />
-                          </Button>
+                          {order.PaymentStatus !== PaymentStatus.Paid && order.Sum > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => { if (!isExpired) setPayingOrder(order) }}
+                            >
+                              <CreditCard className="h-[15px] w-[15px] text-[var(--brand)]" />
+                            </Button>
+                          )}
+                          {order.PaymentStatus !== PaymentStatus.Paid && (
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              disabled={isExpired}
+                              title={lockTitle}
+                              onClick={() => {
+                                if (isExpired) return
+                                setEditingOrder(order)
+                                setDialogOpen(true)
+                              }}
+                            >
+                              <Pencil className="h-[15px] w-[15px]" />
+                            </Button>
+                          )}
                           <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
                             <Trash size={15} className="text-destructive" />
                           </Button>
@@ -340,6 +367,16 @@ export default function OrdersPage() {
         onOpenChange={setDetailsDialogOpen}
         order={viewingOrder}
         services={services}
+      />
+
+      <PayDocumentDialog
+        open={Boolean(payingOrder)}
+        onOpenChange={(v) => { if (!v) setPayingOrder(null) }}
+        documentType="order"
+        documentId={payingOrder?.Id ?? null}
+        label={payingOrder ? `#${payingOrder.Id.slice(0, 8)}` : ""}
+        total={payingOrder?.Sum ?? 0}
+        onPaid={loadData}
       />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

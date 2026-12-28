@@ -16,6 +16,7 @@ import { Plus, Search, Trash2, Eye } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { OrderDialog } from "@/components/dialogs/order-dialog"
 import { OrderDetailsDialog } from "@/components/dialogs/order-details-dialog"
+import { PaymentStatusBadge } from "@/components/shifts/payment-status-badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -237,7 +238,18 @@ export default function UserOrdersPage() {
                       <TableCell className="font-medium">#{order.Id.slice(0, 8)}</TableCell>
                       <TableCell>{getClientName(order.ClientId)}</TableCell>
                       <TableCell>{order.Description || "-"}</TableCell>
-                      <TableCell>{order.Sum.toFixed(2)}</TableCell>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="font-semibold tabular-nums">{order.Sum.toFixed(2)}</div>
+                          <PaymentStatusBadge
+                            paymentStatus={order.PaymentStatus}
+                            paymentMethod={order.PaymentMethod}
+                            cashAmount={order.CashAmount}
+                            cardAmount={order.CardAmount}
+                            refundedAmount={order.RefundedAmount}
+                          />
+                        </div>
+                      </TableCell>
                       <TableCell>
                         {canManageCatalog ? (
                           <Select
