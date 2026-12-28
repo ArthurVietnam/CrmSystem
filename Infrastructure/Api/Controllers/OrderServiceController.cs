@@ -96,7 +96,7 @@ public class OrderServiceController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPut("Update/{id}")]
     public async Task<IActionResult> Update([FromBody] OrderServiceUpdateDto request, [FromRoute] Guid id)
     {
@@ -123,7 +123,7 @@ public class OrderServiceController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpDelete("Delete/{id}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {

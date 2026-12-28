@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -50,6 +51,7 @@ export default function UserOrdersPage() {
   const [orderToDelete, setOrderToDelete] = useState<OrderReadDto | null>(null)
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
+  const { canManageCatalog } = useAuth()
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -126,7 +128,7 @@ export default function UserOrdersPage() {
   }
 
   const handleDelete = async () => {
-    if (!orderToDelete) return
+    if (!canManageCatalog || !orderToDelete) return
     try {
       await ordersApi.delete(orderToDelete.Id)
       toast({ title: app.common.success, description: app.orders.deleteSuccess })
@@ -139,6 +141,7 @@ export default function UserOrdersPage() {
   }
 
   const handleStatusChange = async (orderId: string, newStatus: number) => {
+    if (!canManageCatalog) return
     try {
       await ordersApi.updateStatus(orderId, newStatus)
       toast({ title: app.common.success, description: app.orders.statusSuccess })
@@ -236,21 +239,25 @@ export default function UserOrdersPage() {
                       <TableCell>{order.Description || "-"}</TableCell>
                       <TableCell>{order.Sum.toFixed(2)}</TableCell>
                       <TableCell>
-                        <Select
-                          value={String(order.Status)}
-                          disabled={isExpired}
-                          onValueChange={(value) => { if (!isExpired) handleStatusChange(order.Id, Number(value)) }}
-                        >
-                          <SelectTrigger className="w-[160px]" title={lockTitle}>
-                            <SelectValue>{getStatusBadge(order.Status)}</SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value={String(StatusOfWork.Sheduled)}>{app.common.statuses.scheduled}</SelectItem>
-                            <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
-                            <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
-                            <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        {canManageCatalog ? (
+                          <Select
+                            value={String(order.Status)}
+                            disabled={isExpired}
+                            onValueChange={(value) => { if (!isExpired) handleStatusChange(order.Id, Number(value)) }}
+                          >
+                            <SelectTrigger className="w-[160px]" title={lockTitle}>
+                              <SelectValue>{getStatusBadge(order.Status)}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={String(StatusOfWork.Sheduled)}>{app.common.statuses.scheduled}</SelectItem>
+                              <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
+                              <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
+                              <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          getStatusBadge(order.Status)
+                        )}
                       </TableCell>
                       <TableCell>{new Date(order.Date).toLocaleDateString(intlLocale)}</TableCell>
                       <TableCell className="text-right">
@@ -258,9 +265,11 @@ export default function UserOrdersPage() {
                           <Button variant="ghost" size="icon" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
+                          {canManageCatalog && (
+                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

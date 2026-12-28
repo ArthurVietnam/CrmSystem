@@ -148,7 +148,7 @@ public class AppointmentController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpDelete("Delete/{id}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
@@ -172,7 +172,7 @@ public class AppointmentController : ControllerBase
         }
     }
 
-    [AuthorizeByUser]
+    [AuthorizeCompanyOrAdmin]
     [HttpPut("UpdateStatus/{id}")]
     public async Task<IActionResult> UpdateStatus([FromRoute] Guid id, [FromQuery] StatusOfWork status)
     {
