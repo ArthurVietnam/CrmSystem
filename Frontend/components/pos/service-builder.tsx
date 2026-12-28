@@ -181,7 +181,7 @@ export function ServiceBuilder({
   const quickTenderAmounts = [100, 200, 500, 1000]
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_400px]">
       {/* Left: service catalog */}
       <div className="flex min-h-0 flex-col gap-3">
         <div className="relative">
@@ -208,7 +208,7 @@ export function ServiceBuilder({
         <div
           className={cn(
             "overflow-y-auto pr-1",
-            compactCatalog ? "max-h-[340px] lg:max-h-[500px]" : "max-h-[420px] lg:max-h-[calc(100vh-19rem)]",
+            compactCatalog ? "max-h-[50vh] lg:max-h-[65vh]" : "max-h-[55vh] lg:max-h-[calc(100vh-14rem)]",
           )}
         >
           {filteredServices.length === 0 ? (
@@ -222,7 +222,7 @@ export function ServiceBuilder({
             <div
               className={cn(
                 "grid gap-2.5",
-                compactCatalog ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3",
+                compactCatalog ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
               )}
             >
               {filteredServices.map((service) => {
@@ -341,7 +341,7 @@ export function ServiceBuilder({
         </div>
 
         {/* Cart lines */}
-        <div className={cn("flex-1 overflow-y-auto px-3.5 py-2", compactCatalog ? "max-h-[200px]" : "min-h-[160px] max-h-[300px]")}>
+        <div className={cn("flex-1 overflow-y-auto px-3.5 py-2", compactCatalog ? "max-h-[260px]" : "min-h-[180px] max-h-[420px]")}>
           {items.length === 0 ? (
             <div className="flex h-full min-h-[110px] items-center justify-center px-3 text-center text-xs text-[var(--ink-muted)]">
               {copy.cartEmpty}

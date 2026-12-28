@@ -58,7 +58,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
     <SubscriptionProvider>
       <div className="min-h-screen bg-[var(--surface-band)]">
         <header className="sticky top-0 z-30 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
-          <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+          <div className="w-full px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Link href="/" className="group flex items-center gap-2.5" aria-label={app.common.brandName}>
                 <BrandMark size="sm" />
@@ -80,7 +80,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="w-full px-4 py-6 sm:px-6">
           <div className="flex flex-col gap-6 md:flex-row">
             <aside className="w-full shrink-0 md:w-56">
               <nav className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:space-y-0.5 md:pb-0">

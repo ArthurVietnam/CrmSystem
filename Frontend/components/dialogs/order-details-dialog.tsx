@@ -68,7 +68,7 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+      <DialogContent className="max-h-[90vh] w-[96vw] max-w-4xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{app.orders.detailsTitle}</DialogTitle>
           <DialogDescription>{app.orders.detailsDesc}</DialogDescription>

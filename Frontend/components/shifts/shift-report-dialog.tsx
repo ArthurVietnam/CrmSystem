@@ -31,7 +31,7 @@ export function ShiftReportDialog({ open, onOpenChange, report, variant }: Shift
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] w-[96vw] max-w-3xl overflow-y-auto print:max-h-none print:max-w-none print:border-0 print:shadow-none">
+      <DialogContent className="max-h-[92vh] w-[96vw] max-w-4xl overflow-y-auto print:max-h-none print:max-w-none print:border-0 print:shadow-none">
         <DialogHeader className="flex flex-row items-center justify-between gap-3 pr-6 print:pr-0">
           <DialogTitle className="font-display text-lg font-semibold text-[var(--ink)]">
             {variant === "z" ? copy.reportZTitle : copy.reportXTitle}

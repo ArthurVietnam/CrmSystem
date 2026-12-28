@@ -92,7 +92,7 @@ export function AuditDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto p-5 sm:max-w-xl">
+      <SheetContent side="right" className="w-full overflow-y-auto p-5 sm:max-w-2xl">
         <SheetHeader className="border-b border-[var(--rule)] pb-3 pr-8">
           <SheetTitle className="font-display text-lg font-semibold text-[var(--ink)]">
             {copy.drawerTitle}

@@ -59,7 +59,7 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
             <div className="hidden lg:block" />
             <LanguageSwitcher compact />
           </header>
-          <div className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+          <div className="w-full flex-1 p-4 sm:p-6">
             <TrialBanner portal="company" />
             {children}
           </div>
