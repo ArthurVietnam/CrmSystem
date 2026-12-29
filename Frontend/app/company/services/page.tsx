@@ -164,10 +164,24 @@ export default function ServicesPage() {
                       <TableCell>{service.Price.toFixed(2)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingService(service); setDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={isExpired}
+                            aria-label={app.common.update}
+                            title={lockTitle || app.common.update}
+                            onClick={() => { if (isExpired) return; setEditingService(service); setDialogOpen(true) }}
+                          >
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setServiceToDelete(service); setDeleteDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={isExpired}
+                            aria-label={app.common.delete}
+                            title={lockTitle || app.common.delete}
+                            onClick={() => { if (isExpired) return; setServiceToDelete(service); setDeleteDialogOpen(true) }}
+                          >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>

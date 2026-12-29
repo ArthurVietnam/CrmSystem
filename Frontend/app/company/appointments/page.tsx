@@ -33,6 +33,7 @@ import { useLanguage } from "@/lib/i18n/language-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
 import {
@@ -63,6 +64,7 @@ export default function AppointmentsPage() {
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
   const posCopy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -321,6 +323,8 @@ export default function AppointmentsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={posCopy.appointmentDetailsTitle}
+                            title={posCopy.appointmentDetailsTitle}
                             onClick={() => {
                               setViewingAppointment(appointment)
                               setDetailsOpen(true)
@@ -333,7 +337,8 @@ export default function AppointmentsPage() {
                               variant="ghost"
                               size="icon"
                               disabled={isExpired}
-                              title={lockTitle}
+                              aria-label={shiftCopy.payBtn}
+                              title={lockTitle || shiftCopy.payBtn}
                               onClick={() => { if (!isExpired) setPayingAppointment(appointment) }}
                             >
                               <CreditCard className="h-4 w-4 text-[var(--brand)]" />
@@ -344,7 +349,8 @@ export default function AppointmentsPage() {
                               variant="ghost"
                               size="icon"
                               disabled={isExpired}
-                              title={lockTitle}
+                              aria-label={app.common.update}
+                              title={lockTitle || app.common.update}
                               onClick={() => {
                                 if (isExpired) return
                                 setEditingAppointment(appointment)
@@ -359,7 +365,8 @@ export default function AppointmentsPage() {
                               variant="ghost"
                               size="icon"
                               disabled={isExpired}
-                              title={lockTitle}
+                              aria-label={app.common.delete}
+                              title={lockTitle || app.common.delete}
                               onClick={() => {
                                 if (isExpired) return
                                 setAppointmentToDelete(appointment)

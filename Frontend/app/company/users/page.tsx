@@ -207,10 +207,24 @@ export default function UsersPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingUser(user); setDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={isExpired}
+                            aria-label={app.common.update}
+                            title={lockTitle || app.common.update}
+                            onClick={() => { if (isExpired) return; setEditingUser(user); setDialogOpen(true) }}
+                          >
                             <Pencil className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setUserToDelete(user); setDeleteDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={isExpired}
+                            aria-label={app.common.delete}
+                            title={lockTitle || app.common.delete}
+                            onClick={() => { if (isExpired) return; setUserToDelete(user); setDeleteDialogOpen(true) }}
+                          >
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>

@@ -28,7 +28,7 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading || !isAuthenticated || userType !== "company") {
     return (
-      <div className="flex h-screen items-center justify-center bg-[var(--surface-band)]">
+      <div className="flex h-dvh items-center justify-center bg-[var(--surface-band)]">
         <div className="text-sm text-[var(--ink-muted)]">{app.common.loading}</div>
       </div>
     )
@@ -36,7 +36,7 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SubscriptionProvider>
-      <div className="flex h-screen overflow-hidden bg-[var(--surface-band)]">
+      <div className="flex h-dvh overflow-hidden bg-[var(--surface-band)]">
         <CompanySidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
           <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--rule)] bg-white/90 px-4 backdrop-blur-md sm:px-6">
@@ -44,7 +44,7 @@ export function CompanyShell({ children }: { children: React.ReactNode }) {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Open menu"
+                aria-label={app.common.actions}
                 onClick={() => setMobileOpen(true)}
               >
                 <Menu size={20} />

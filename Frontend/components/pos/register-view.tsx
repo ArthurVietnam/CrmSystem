@@ -19,6 +19,16 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { ServiceBuilder, type BuilderSubmitPayload } from "@/components/pos/service-builder"
 import { ShiftReportDialog } from "@/components/shifts/shift-report-dialog"
 import { PayDocumentDialog } from "@/components/shifts/pay-document-dialog"
@@ -142,6 +152,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
   const [reportVariant, setReportVariant] = useState<"x" | "z">("x")
   const [reportData, setReportData] = useState<CashShiftDetailDto | null>(null)
   const [refundOpen, setRefundOpen] = useState(false)
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false)
   const [payAppt, setPayAppt] = useState<AppointmentReadDto | null>(null)
 
   const refreshShift = useCallback(async () => {
@@ -244,10 +255,10 @@ export function RegisterView({ portal }: RegisterViewProps) {
 
   const handleCloseShift = async () => {
     if (!shiftStatus?.Shift) return
-    if (!confirm(shiftCopy.closeShiftConfirm)) return
     setShiftActionBusy(true)
     try {
       const zReport = await shiftsApi.closeShift(shiftStatus.Shift.Id)
+      setCloseConfirmOpen(false)
       setReportData(zReport)
       setReportVariant("z")
       setReportOpen(true)
@@ -462,7 +473,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
                 size="sm"
                 variant={shiftExpired ? "destructive" : "outline"}
                 className="h-8 gap-1 text-xs"
-                onClick={handleCloseShift}
+                onClick={() => setCloseConfirmOpen(true)}
                 disabled={shiftActionBusy}
               >
                 {shiftCopy.closeShiftBtn}
@@ -586,7 +597,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
             type="button"
             onClick={clearLastChange}
             className="rounded p-1 text-emerald-700 hover:bg-emerald-100"
-            aria-label="Dismiss"
+            aria-label={app.common.cancel}
           >
             <X className="h-4 w-4" />
           </button>
@@ -647,7 +658,17 @@ export function RegisterView({ portal }: RegisterViewProps) {
           services={services}
           isSubmitting={isSubmitting}
           disabled={mode === "order" ? !canSell : subExpired}
-          disabledTitle={lockTitle}
+          disabledTitle={
+            subExpired
+              ? lockTitle
+              : mode === "order"
+                ? shiftExpired
+                  ? shiftCopy.shiftExpiredBanner
+                  : !activeShift
+                    ? shiftCopy.shiftClosedBanner
+                    : undefined
+                : undefined
+          }
           showCashCalculator
           availableCash={activeShift?.ExpectedCashInDrawer ?? 0}
           onSubmit={handleCheckout}
@@ -716,6 +737,21 @@ export function RegisterView({ portal }: RegisterViewProps) {
           await Promise.all([refreshShift(), loadUnpaidAppointments()])
         }}
       />
+
+      <AlertDialog open={closeConfirmOpen} onOpenChange={setCloseConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{shiftCopy.closeShiftBtn}</AlertDialogTitle>
+            <AlertDialogDescription>{shiftCopy.closeShiftConfirm}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleCloseShift} disabled={shiftActionBusy}>
+              {shiftCopy.closeShiftBtn}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

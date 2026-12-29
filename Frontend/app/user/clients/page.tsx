@@ -162,10 +162,24 @@ export default function UserClientsPage() {
                       {canManageCatalog && (
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              aria-label={app.common.update}
+                              title={lockTitle || app.common.update}
+                              onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}
+                            >
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" disabled={isExpired} title={lockTitle} onClick={() => { if (!isExpired) handleDelete(client) }}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              aria-label={app.common.delete}
+                              title={lockTitle || app.common.delete}
+                              onClick={() => { if (!isExpired) handleDelete(client) }}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>

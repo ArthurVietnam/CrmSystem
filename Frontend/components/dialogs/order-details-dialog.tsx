@@ -5,10 +5,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { OrderReadDto, OrderServiceReadDto, ServiceReadDto } from "@/lib/types/dtos"
-import { Calendar, DollarSign, FileText, Loader2 } from "lucide-react"
+import { Calendar, FileText, Loader2, Wallet } from "lucide-react"
 import { orderServicesApi } from "@/lib/api/order-services"
-import { StatusOfWork } from "@/lib/types/dtos"
+import { StatusOfWork, PaymentStatus } from "@/lib/types/dtos"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
+import { PaymentStatusBadge } from "@/components/shifts/payment-status-badge"
 import { EntityHistorySection } from "@/components/audit/entity-history-section"
 
 interface OrderDetailsDialogProps {
@@ -21,7 +24,9 @@ interface OrderDetailsDialogProps {
 export function OrderDetailsDialog({ open, onOpenChange, order, services }: OrderDetailsDialogProps) {
   const [orderServices, setOrderServices] = useState<OrderServiceReadDto[]>([])
   const [isLoading, setIsLoading] = useState(false)
-  const { app, intlLocale } = useLanguage()
+  const { app, intlLocale, locale } = useLanguage()
+  const posCopy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
 
   useEffect(() => {
     if (order && open) {
@@ -84,12 +89,33 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
             </div>
 
             <div className="flex items-center gap-3 rounded-lg border p-3">
-              <DollarSign className="h-5 w-5 text-muted-foreground" />
+              <Wallet className="h-5 w-5 text-[var(--brand)]" />
               <div>
                 <p className="text-sm font-medium">{app.orders.totalAmount}</p>
-                <p className="text-sm text-muted-foreground">{order.Sum.toFixed(2)}</p>
+                <p className="text-sm font-semibold tabular-nums text-muted-foreground">
+                  {order.Sum.toFixed(2)} {posCopy.currency}
+                </p>
               </div>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">{shiftCopy.colMethod}</p>
+              {order.PaymentStatus === PaymentStatus.Paid && order.CashTendered != null && (
+                <p className="text-xs tabular-nums text-muted-foreground">
+                  {posCopy.receivedLabel}: {order.CashTendered.toFixed(2)} {posCopy.currency} · {posCopy.changeLabel}:{" "}
+                  {(order.ChangeDue ?? 0).toFixed(2)} {posCopy.currency}
+                </p>
+              )}
+            </div>
+            <PaymentStatusBadge
+              paymentStatus={order.PaymentStatus}
+              paymentMethod={order.PaymentMethod}
+              cashAmount={order.CashAmount}
+              cardAmount={order.CardAmount}
+              refundedAmount={order.RefundedAmount}
+            />
           </div>
 
           {order.Description && (
@@ -128,9 +154,13 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
                     {orderServices.map((service) => (
                       <TableRow key={service.Id}>
                         <TableCell>{resolveServiceName(service)}</TableCell>
-                        <TableCell className="text-right">{service.Price.toFixed(2)}</TableCell>
-                        <TableCell className="text-right">{service.Count}</TableCell>
-                        <TableCell className="text-right">{service.TotalPrice.toFixed(2)}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {service.Price.toFixed(2)} {posCopy.currency}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{service.Count}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {service.TotalPrice.toFixed(2)} {posCopy.currency}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

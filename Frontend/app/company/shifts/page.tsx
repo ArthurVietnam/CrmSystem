@@ -7,6 +7,16 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { ShiftReportDialog } from "@/components/shifts/shift-report-dialog"
 import {
   clearRegisterToken,
@@ -36,6 +46,8 @@ export default function CompanyShiftsPage() {
   const [reportOpen, setReportOpen] = useState(false)
   const [reportVariant, setReportVariant] = useState<"x" | "z">("x")
   const [reportData, setReportData] = useState<CashShiftDetailDto | null>(null)
+  const [closeShiftId, setCloseShiftId] = useState<string | null>(null)
+  const [unbindConfirmOpen, setUnbindConfirmOpen] = useState(false)
 
   const loadAll = useCallback(async () => {
     try {
@@ -72,11 +84,12 @@ export default function CompanyShiftsPage() {
     }
   }
 
-  const handleCloseShift = async (shiftId: string) => {
-    if (!confirm(copy.closeShiftConfirm)) return
+  const handleCloseShift = async () => {
+    if (!closeShiftId) return
     setBusy(true)
     try {
-      const zReport = await shiftsApi.closeShift(shiftId)
+      const zReport = await shiftsApi.closeShift(closeShiftId)
+      setCloseShiftId(null)
       setReportData(zReport)
       setReportVariant("z")
       setReportOpen(true)
@@ -93,10 +106,10 @@ export default function CompanyShiftsPage() {
   }
 
   const handleUnbindDevice = async () => {
-    if (!confirm(copy.unbindConfirm)) return
     setBusy(true)
     try {
       await shiftsApi.unbindDevice()
+      setUnbindConfirmOpen(false)
       clearRegisterToken()
       toast({ title: app.common.success, description: copy.unboundSuccess })
       await loadAll()
@@ -125,7 +138,7 @@ export default function CompanyShiftsPage() {
         </div>
         <Button type="button" size="sm" variant="outline" className="gap-1.5" onClick={loadAll} disabled={isLoading}>
           <RefreshCw className="h-4 w-4" />
-          {posCopy.newTicket === "Новый чек" ? "Обновить" : locale === "ro" ? "Actualizează" : "Refresh"}
+          {copy.refreshBtn}
         </Button>
       </div>
 
@@ -168,14 +181,14 @@ export default function CompanyShiftsPage() {
                   size="sm"
                   variant={activeShift.IsExpired ? "destructive" : "outline"}
                   disabled={busy}
-                  onClick={() => handleCloseShift(activeShift.Id)}
+                  onClick={() => setCloseShiftId(activeShift.Id)}
                 >
                   {copy.closeShiftBtn}
                 </Button>
               </>
             )}
             {status?.Register.IsDeviceBound && (
-              <Button type="button" size="sm" variant="outline" className="gap-1.5 text-[var(--destructive)]" disabled={busy} onClick={handleUnbindDevice}>
+              <Button type="button" size="sm" variant="outline" className="gap-1.5 text-[var(--destructive)]" disabled={busy} onClick={() => setUnbindConfirmOpen(true)}>
                 <Unlink className="h-4 w-4" />
                 {copy.unbindBtn}
               </Button>
@@ -305,6 +318,34 @@ export default function CompanyShiftsPage() {
         report={reportData}
         variant={reportVariant}
       />
+
+      <AlertDialog open={Boolean(closeShiftId)} onOpenChange={(v) => { if (!v) setCloseShiftId(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{copy.closeShiftBtn}</AlertDialogTitle>
+            <AlertDialogDescription>{copy.closeShiftConfirm}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleCloseShift} disabled={busy}>{copy.closeShiftBtn}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={unbindConfirmOpen} onOpenChange={setUnbindConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{copy.unbindBtn}</AlertDialogTitle>
+            <AlertDialogDescription>{copy.unbindConfirm}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleUnbindDevice} disabled={busy} className="bg-destructive text-destructive-foreground">
+              {copy.unbindBtn}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

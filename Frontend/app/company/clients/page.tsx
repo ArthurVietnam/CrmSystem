@@ -182,10 +182,24 @@ export default function ClientsPage() {
                       <TableCell>{client.Comment || "-"}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={isExpired}
+                            aria-label={app.common.update}
+                            title={lockTitle || app.common.update}
+                            onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}
+                          >
                             <Pencil size={15} />
                           </Button>
-                          <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setClientToDelete(client); setDeleteDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={isExpired}
+                            aria-label={app.common.delete}
+                            title={lockTitle || app.common.delete}
+                            onClick={() => { if (isExpired) return; setClientToDelete(client); setDeleteDialogOpen(true) }}
+                          >
                             <Trash size={15} className="text-destructive" />
                           </Button>
                         </div>

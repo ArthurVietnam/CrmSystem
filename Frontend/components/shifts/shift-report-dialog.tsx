@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { CashShiftDetailDto } from "@/lib/api/shifts"
 import { CashShiftStatus, PaymentMethod } from "@/lib/types/dtos"
 import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
+import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { useLanguage } from "@/lib/i18n/language-context"
 
 interface ShiftReportDialogProps {
@@ -20,6 +21,7 @@ interface ShiftReportDialogProps {
 export function ShiftReportDialog({ open, onOpenChange, report, variant }: ShiftReportDialogProps) {
   const { locale, intlLocale } = useLanguage()
   const copy = SHIFTS_COPY[locale]
+  const currency = POS_COPY[locale].currency
 
   if (!report) return null
 
@@ -31,7 +33,7 @@ export function ShiftReportDialog({ open, onOpenChange, report, variant }: Shift
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] w-[96vw] max-w-4xl overflow-y-auto print:max-h-none print:max-w-none print:border-0 print:shadow-none">
+      <DialogContent className="shift-report-printable max-h-[92vh] w-[96vw] max-w-4xl overflow-y-auto">
         <DialogHeader className="flex flex-row items-center justify-between gap-3 pr-6 print:pr-0">
           <DialogTitle className="font-display text-lg font-semibold text-[var(--ink)]">
             {variant === "z" ? copy.reportZTitle : copy.reportXTitle}
@@ -78,37 +80,37 @@ export function ShiftReportDialog({ open, onOpenChange, report, variant }: Shift
             <div className="rounded-lg border border-[var(--rule)] p-3">
               <p className="text-[11px] text-[var(--ink-muted)]">{copy.cashSales}</p>
               <p className="mt-0.5 text-base font-semibold tabular-nums text-[var(--ink)]">
-                {report.CashSalesTotal.toFixed(2)}
+                {report.CashSalesTotal.toFixed(2)} {currency}
               </p>
             </div>
             <div className="rounded-lg border border-[var(--rule)] p-3">
               <p className="text-[11px] text-[var(--ink-muted)]">{copy.cardSales}</p>
               <p className="mt-0.5 text-base font-semibold tabular-nums text-[var(--ink)]">
-                {report.CardSalesTotal.toFixed(2)}
+                {report.CardSalesTotal.toFixed(2)} {currency}
               </p>
             </div>
             <div className="rounded-lg border border-[var(--rule)] p-3">
               <p className="text-[11px] text-[var(--ink-muted)]">{copy.cashRefunds}</p>
               <p className="mt-0.5 text-base font-semibold tabular-nums text-[var(--destructive)]">
-                −{report.CashRefundsTotal.toFixed(2)}
+                −{report.CashRefundsTotal.toFixed(2)} {currency}
               </p>
             </div>
             <div className="rounded-lg border border-[var(--rule)] p-3">
               <p className="text-[11px] text-[var(--ink-muted)]">{copy.netRevenue}</p>
               <p className="mt-0.5 text-base font-semibold tabular-nums text-[var(--brand)]">
-                {report.NetRevenue.toFixed(2)}
+                {report.NetRevenue.toFixed(2)} {currency}
               </p>
             </div>
             <div className="rounded-lg border border-[var(--rule)] p-3">
               <p className="text-[11px] text-[var(--ink-muted)]">{copy.floatNotInRevenue}</p>
               <p className="mt-0.5 text-base font-semibold tabular-nums text-[var(--ink-secondary)]">
-                {report.OpeningFloat.toFixed(2)}
+                {report.OpeningFloat.toFixed(2)} {currency}
               </p>
             </div>
             <div className="rounded-lg border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] p-3">
               <p className="text-[11px] text-[var(--brand)]">{copy.cashInDrawer}</p>
               <p className="mt-0.5 text-base font-bold tabular-nums text-[var(--brand)]">
-                {report.ExpectedCashInDrawer.toFixed(2)}
+                {report.ExpectedCashInDrawer.toFixed(2)} {currency}
               </p>
             </div>
           </div>

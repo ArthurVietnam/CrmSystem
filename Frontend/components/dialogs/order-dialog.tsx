@@ -312,7 +312,7 @@ export function OrderDialog({
                         size="icon-sm"
                         disabled={itemsLoading || isLoading || item.Count <= 1}
                         onClick={() => handleUpdateItemCount(item, item.Count - 1)}
-                        aria-label="-"
+                        aria-label={app.common.update}
                       >
                         −
                       </Button>
@@ -323,7 +323,7 @@ export function OrderDialog({
                         size="icon-sm"
                         disabled={itemsLoading || isLoading}
                         onClick={() => handleUpdateItemCount(item, item.Count + 1)}
-                        aria-label="+"
+                        aria-label={app.common.create}
                       >
                         +
                       </Button>
@@ -336,7 +336,7 @@ export function OrderDialog({
                       onClick={() => handleRemoveService(item.Id)}
                       disabled={itemsLoading || isLoading}
                       className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--destructive)]"
-                      aria-label="Remove"
+                      aria-label={app.common.delete}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

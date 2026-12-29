@@ -1,15 +1,17 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Calendar, DollarSign, FileText, Loader2 } from "lucide-react"
+import { Calendar, FileText, Loader2, Wallet } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { appointmentServicesApi } from "@/lib/api/appointment-services"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
-import { StatusOfWork } from "@/lib/types/dtos"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
+import { PaymentStatus, StatusOfWork } from "@/lib/types/dtos"
 import type { AppointmentReadDto, AppointmentServiceReadDto, ServiceReadDto } from "@/lib/types/dtos"
+import { PaymentStatusBadge } from "@/components/shifts/payment-status-badge"
 import { EntityHistorySection } from "@/components/audit/entity-history-section"
 
 interface AppointmentDetailsDialogProps {
@@ -31,6 +33,7 @@ export function AppointmentDetailsDialog({
   const [isLoading, setIsLoading] = useState(false)
   const { app, intlLocale, locale } = useLanguage()
   const copy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
 
   useEffect(() => {
     if (!appointment || !open) return
@@ -89,7 +92,7 @@ export function AppointmentDetailsDialog({
             </div>
 
             <div className="flex items-center gap-3 rounded-lg border border-[var(--rule)] p-3">
-              <DollarSign className="h-5 w-5 text-[var(--brand)]" />
+              <Wallet className="h-5 w-5 text-[var(--brand)]" />
               <div>
                 <p className="text-xs font-medium text-[var(--ink-secondary)]">{app.orders.totalAmount}</p>
                 <p className="text-sm font-semibold tabular-nums text-[var(--ink)]">
@@ -97,6 +100,25 @@ export function AppointmentDetailsDialog({
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--rule)] p-3">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-[var(--ink)]">{shiftCopy.colMethod}</p>
+              {appointment.PaymentStatus === PaymentStatus.Paid && appointment.CashTendered != null && (
+                <p className="text-xs tabular-nums text-[var(--ink-secondary)]">
+                  {copy.receivedLabel}: {appointment.CashTendered.toFixed(2)} {copy.currency} · {copy.changeLabel}:{" "}
+                  {(appointment.ChangeDue ?? 0).toFixed(2)} {copy.currency}
+                </p>
+              )}
+            </div>
+            <PaymentStatusBadge
+              paymentStatus={appointment.PaymentStatus}
+              paymentMethod={appointment.PaymentMethod}
+              cashAmount={appointment.CashAmount}
+              cardAmount={appointment.CardAmount}
+              refundedAmount={appointment.RefundedAmount}
+            />
           </div>
 
           {appointment.Comment && (

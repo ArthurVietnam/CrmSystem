@@ -37,6 +37,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -60,6 +61,7 @@ export default function OrdersPage() {
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
   const posCopy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -275,7 +277,9 @@ export default function OrdersPage() {
                       <TableCell>{order.Description || "-"}</TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <div className="font-semibold tabular-nums">{order.Sum.toFixed(2)}</div>
+                          <div className="font-semibold tabular-nums">
+                            {order.Sum.toFixed(2)} {posCopy.currency}
+                          </div>
                           <PaymentStatusBadge
                             paymentStatus={order.PaymentStatus}
                             paymentMethod={order.PaymentMethod}
@@ -305,7 +309,13 @@ export default function OrdersPage() {
                       <TableCell className="tabular-nums">{new Date(order.Date).toLocaleDateString(intlLocale)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon-sm" onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={app.orders.detailsTitle}
+                            title={app.orders.detailsTitle}
+                            onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}
+                          >
                             <Eye size={15} />
                           </Button>
                           {order.PaymentStatus !== PaymentStatus.Paid && order.Sum > 0 && (
@@ -313,7 +323,8 @@ export default function OrdersPage() {
                               variant="ghost"
                               size="icon-sm"
                               disabled={isExpired}
-                              title={lockTitle}
+                              aria-label={shiftCopy.payBtn}
+                              title={lockTitle || shiftCopy.payBtn}
                               onClick={() => { if (!isExpired) setPayingOrder(order) }}
                             >
                               <CreditCard className="h-[15px] w-[15px] text-[var(--brand)]" />
@@ -324,7 +335,8 @@ export default function OrdersPage() {
                               variant="ghost"
                               size="icon-sm"
                               disabled={isExpired}
-                              title={lockTitle}
+                              aria-label={app.common.update}
+                              title={lockTitle || app.common.update}
                               onClick={() => {
                                 if (isExpired) return
                                 setEditingOrder(order)
@@ -335,7 +347,14 @@ export default function OrdersPage() {
                             </Button>
                           )}
                           {order.PaymentStatus !== PaymentStatus.Paid && (
-                            <Button variant="ghost" size="icon-sm" disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}>
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              disabled={isExpired}
+                              aria-label={app.common.delete}
+                              title={lockTitle || app.common.delete}
+                              onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}
+                            >
                               <Trash size={15} className="text-destructive" />
                             </Button>
                           )}

@@ -48,7 +48,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading || !isAuthenticated || userType !== "user") {
     return (
-      <div className="flex h-screen items-center justify-center bg-[var(--surface-band)]">
+      <div className="flex h-dvh items-center justify-center bg-[var(--surface-band)]">
         <div className="text-sm text-[var(--ink-muted)]">{app.common.loading}</div>
       </div>
     )
@@ -56,7 +56,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SubscriptionProvider>
-      <div className="min-h-screen bg-[var(--surface-band)]">
+      <div className="min-h-dvh bg-[var(--surface-band)]">
         <header className="sticky top-0 z-30 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
           <div className="w-full px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">

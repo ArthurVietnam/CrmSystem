@@ -72,6 +72,7 @@ export interface ShiftsCopy {
   reportXTitle: string
   reportZTitle: string
   printBtn: string
+  refreshBtn: string
   soldItemsTitle: string
   soldItemsEmpty: string
   refundsTitle: string
@@ -176,6 +177,7 @@ export const SHIFTS_COPY: Record<Locale, ShiftsCopy> = {
     reportXTitle: "X-отчёт (продажи с начала смены)",
     reportZTitle: "Z-отчёт (закрытие смены)",
     printBtn: "Печать",
+    refreshBtn: "Обновить",
     soldItemsTitle: "Проданные услуги/товары",
     soldItemsEmpty: "В этой смене продаж пока нет",
     refundsTitle: "Возвраты за смену",
@@ -294,6 +296,7 @@ export const SHIFTS_COPY: Record<Locale, ShiftsCopy> = {
     reportXTitle: "Raport X (vânzări până acum)",
     reportZTitle: "Raport Z (închidere tură)",
     printBtn: "Tipărește",
+    refreshBtn: "Actualizează",
     soldItemsTitle: "Servicii/produse vândute",
     soldItemsEmpty: "Nu există vânzări în această tură",
     refundsTitle: "Retururi în tură",
@@ -412,6 +415,7 @@ export const SHIFTS_COPY: Record<Locale, ShiftsCopy> = {
     reportXTitle: "X-report (sales so far)",
     reportZTitle: "Z-report (shift close)",
     printBtn: "Print",
+    refreshBtn: "Refresh",
     soldItemsTitle: "Sold services/products",
     soldItemsEmpty: "No sales in this shift yet",
     refundsTitle: "Shift refunds",

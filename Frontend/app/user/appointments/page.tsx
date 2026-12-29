@@ -263,6 +263,8 @@ export default function UserAppointmentsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={posCopy.appointmentDetailsTitle}
+                            title={posCopy.appointmentDetailsTitle}
                             onClick={() => {
                               setViewingAppointment(appointment)
                               setDetailsOpen(true)
@@ -275,7 +277,8 @@ export default function UserAppointmentsPage() {
                               variant="ghost"
                               size="icon"
                               disabled={isExpired}
-                              title={lockTitle}
+                              aria-label={app.common.update}
+                              title={lockTitle || app.common.update}
                               onClick={() => {
                                 if (isExpired) return
                                 setEditingAppointment(appointment)

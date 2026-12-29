@@ -306,7 +306,7 @@ export function AppointmentDialog({
                       onClick={() => handleRemoveExistingService(item.Id)}
                       disabled={itemsLoading || isLoading}
                       className="rounded p-1 text-[var(--ink-muted)] hover:text-[var(--destructive)]"
-                      aria-label="Remove service"
+                      aria-label={app.common.delete}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

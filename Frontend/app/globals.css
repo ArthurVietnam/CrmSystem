@@ -325,3 +325,29 @@
     transform: none;
   }
 }
+
+/* Clean printing for X/Z shift reports inside Radix Dialog portals */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .shift-report-printable,
+  .shift-report-printable * {
+    visibility: visible !important;
+  }
+  .shift-report-printable {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    padding: 16px !important;
+  }
+}

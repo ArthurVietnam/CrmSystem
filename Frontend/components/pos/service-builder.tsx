@@ -198,7 +198,7 @@ export function ServiceBuilder({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--ink-muted)] hover:text-[var(--ink)]"
-              aria-label="Clear search"
+              aria-label={copy.clearCart}
             >
               <X className="h-4 w-4" />
             </button>
@@ -363,7 +363,7 @@ export function ServiceBuilder({
                       onClick={() => updateCount(item.serviceId, -1)}
                       disabled={isSubmitting || disabled}
                       className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--ink-secondary)] hover:bg-white hover:text-[var(--ink)] disabled:opacity-50"
-                      aria-label="Decrease quantity"
+                      aria-label="−"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -375,7 +375,7 @@ export function ServiceBuilder({
                       onClick={() => updateCount(item.serviceId, 1)}
                       disabled={isSubmitting || disabled}
                       className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--ink-secondary)] hover:bg-white hover:text-[var(--ink)] disabled:opacity-50"
-                      aria-label="Increase quantity"
+                      aria-label="+"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -390,7 +390,7 @@ export function ServiceBuilder({
                     onClick={() => removeItem(item.serviceId)}
                     disabled={isSubmitting || disabled}
                     className="shrink-0 rounded p-1 text-[var(--ink-muted)] hover:text-[var(--destructive)] disabled:opacity-50"
-                    aria-label="Remove service"
+                    aria-label={copy.clearCart}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

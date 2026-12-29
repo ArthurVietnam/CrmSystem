@@ -64,7 +64,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
             size="icon-sm"
             className="lg:hidden"
             onClick={onCloseMobile}
-            aria-label="Close menu"
+            aria-label={app.common.cancel}
           >
             <X size={18} />
           </Button>
@@ -128,7 +128,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
 
   return (
     <>
-      <aside className="hidden h-screen w-64 shrink-0 lg:block">{content}</aside>
+      <aside className="hidden h-dvh w-64 shrink-0 lg:block">{content}</aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
