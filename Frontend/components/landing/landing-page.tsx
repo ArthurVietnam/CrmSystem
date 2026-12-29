@@ -1,17 +1,17 @@
 import Link from "next/link"
-import { ArrowRight } from "@tidiui/icons/react/arrow-right"
-import { Check } from "@tidiui/icons/react/check"
-import { CheckCircle } from "@tidiui/icons/react/check-circle"
-import { Clipboard } from "@tidiui/icons/react/clipboard"
-import { Scissors } from "@tidiui/icons/react/scissors"
-import { Users } from "@tidiui/icons/react/users"
 import {
+  ArrowRight,
   Briefcase,
   Car,
+  Check,
+  CheckCircle2,
+  ClipboardList,
   GraduationCap,
   Hammer,
+  Scissors,
   Stethoscope,
   UserCog,
+  Users,
   Wrench,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -38,16 +38,16 @@ import { buildLandingJsonLd } from "@/lib/seo"
 import { SEO_PAGES } from "@/lib/seo-pages"
 
 const featureIcons = [
-  () => <Users size={22} finish="duotone" shape="roundy" />,
+  () => <Users size={22} aria-hidden="true" />,
   () => <JiggiCalendar className="h-[22px] w-[22px] jiggi-nudge" />,
-  () => <Clipboard size={22} finish="duotone" shape="roundy" />,
+  () => <ClipboardList size={22} aria-hidden="true" />,
   () => <Briefcase className="h-5 w-5" aria-hidden="true" />,
   () => <UserCog className="h-5 w-5" aria-hidden="true" />,
   () => <JiggiDownload className="h-[22px] w-[22px] jiggi-nudge" />,
 ]
 
 const nicheIcons = [
-  () => <Scissors size={20} finish="duotone" shape="roundy" />,
+  () => <Scissors size={20} aria-hidden="true" />,
   () => <Car className="h-5 w-5" aria-hidden="true" />,
   () => <Wrench className="h-5 w-5" aria-hidden="true" />,
   () => <Stethoscope className="h-5 w-5" aria-hidden="true" />,
@@ -128,7 +128,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
               <ul className="enter-rise enter-delay-3 mt-9 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-[var(--rule)] pt-6 text-sm text-[var(--ink-secondary)]">
                 {copy.hero.trustItems.map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <CheckCircle size={16} finish="duotone" className="shrink-0 text-[var(--brand)]" />
+                    <CheckCircle2 size={16} className="shrink-0 text-[var(--brand)]" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}

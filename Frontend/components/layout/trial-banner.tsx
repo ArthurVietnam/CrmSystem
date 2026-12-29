@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import Link from "next/link"
-import { AlertTriangle } from "@tidiui/icons/react/alert-triangle"
+import { AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { JiggiClock, JiggiMail } from "@/components/icons/jiggicons"
 import { useSubscription } from "@/lib/context/subscription-context"
@@ -45,7 +45,7 @@ export function TrialBanner({ portal = "company" }: { portal?: "company" | "user
     return (
       <div className="mb-6 flex flex-col gap-3 rounded-xl border border-[#ebd09c] bg-[#fef6e4] p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <AlertTriangle size={20} finish="duotone" className="mt-0.5 shrink-0 text-[#b45309]" />
+          <AlertTriangle size={20} className="mt-0.5 shrink-0 text-[#b45309]" aria-hidden="true" />
           <div>
             <p className="font-semibold text-[#78350f]">
               {isFree ? app.trial.expiredTitle : plansCopy.planExpiredTitle(planName)}

@@ -1,6 +1,6 @@
 "use client"
 
-import { Check } from "@tidiui/icons/react/check"
+import { Check } from "lucide-react"
 import { JiggiMail } from "@/components/icons/jiggicons"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

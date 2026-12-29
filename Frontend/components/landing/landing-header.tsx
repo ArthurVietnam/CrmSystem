@@ -2,9 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight } from "@tidiui/icons/react/arrow-right"
-import { Menu } from "@tidiui/icons/react/menu"
-import { X } from "@tidiui/icons/react/x"
+import { ArrowRight, Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { LanguageSwitcher } from "@/components/language-switcher"

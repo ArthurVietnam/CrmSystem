@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowRight } from "@tidiui/icons/react/arrow-right"
-import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
-import { Users } from "@tidiui/icons/react/users"
-import { Building2 } from "lucide-react"
+import { ArrowRight, Building2, ShoppingCart, Users } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -42,13 +39,13 @@ export default function CompanyDashboard() {
     {
       title: app.companyDashboard.totalClients,
       value: stats?.TotalClients ?? 0,
-      icon: <Users size={18} finish="duotone" shape="roundy" className="text-[var(--brand)]" />,
+      icon: <Users size={18} className="text-[var(--brand)]" aria-hidden="true" />,
       href: "/company/clients",
     },
     {
       title: app.companyDashboard.totalOrders,
       value: stats?.TotalOrders ?? 0,
-      icon: <ShoppingCart size={18} finish="duotone" shape="roundy" className="text-[var(--brand)]" />,
+      icon: <ShoppingCart size={18} className="text-[var(--brand)]" aria-hidden="true" />,
       href: "/company/orders",
     },
     {
@@ -69,12 +66,12 @@ export default function CompanyDashboard() {
     {
       label: app.navCompany.clients,
       href: "/company/clients",
-      icon: <Users size={18} finish="duotone" shape="roundy" className="text-[var(--brand)]" />,
+      icon: <Users size={18} className="text-[var(--brand)]" aria-hidden="true" />,
     },
     {
       label: app.navCompany.orders,
       href: "/company/orders",
-      icon: <ShoppingCart size={18} finish="duotone" shape="roundy" className="text-[var(--brand)]" />,
+      icon: <ShoppingCart size={18} className="text-[var(--brand)]" aria-hidden="true" />,
     },
     {
       label: app.navCompany.appointments,

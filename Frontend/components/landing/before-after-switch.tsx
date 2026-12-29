@@ -1,8 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckCircle } from "@tidiui/icons/react/check-circle"
-import { XCircle } from "@tidiui/icons/react/x-circle"
+import { CheckCircle2, XCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface BeforeAfterSpreadProps {
@@ -58,7 +57,7 @@ export function BeforeAfterSpread({
       <div className="overflow-hidden rounded-2xl border border-[var(--rule)] bg-white md:grid md:grid-cols-2 md:divide-x md:divide-[var(--rule)]">
         <div className={cn("p-6 sm:p-8", tab !== "before" && "hidden md:block")}>
           <div className="flex items-center gap-2.5 border-b border-[var(--rule)] pb-4">
-            <XCircle size={20} finish="duotone" className="shrink-0 text-[#b4442b]" />
+            <XCircle size={20} className="shrink-0 text-[#b4442b]" aria-hidden="true" />
             <h3 className="font-display text-lg font-semibold text-[#7d2e1c]">{beforeTitle}</h3>
           </div>
           <ul className="divide-y divide-[var(--rule)]/80">
@@ -73,13 +72,13 @@ export function BeforeAfterSpread({
 
         <div className={cn("bg-[#f7fbfb] p-6 sm:p-8", tab !== "after" && "hidden md:block")}>
           <div className="flex items-center gap-2.5 border-b border-[var(--brand-soft-border)] pb-4">
-            <CheckCircle size={20} finish="duotone" className="shrink-0 text-[var(--brand)]" />
+            <CheckCircle2 size={20} className="shrink-0 text-[var(--brand)]" aria-hidden="true" />
             <h3 className="font-display text-lg font-semibold text-[var(--brand)]">{afterTitle}</h3>
           </div>
           <ul className="divide-y divide-[var(--brand-soft-border)]/70">
             {afterItems.map((item) => (
               <li key={item} className="flex gap-3 py-4 last:pb-0 text-sm leading-6 text-[var(--ink)] sm:text-[15px]">
-                <CheckCircle size={16} className="mt-1 shrink-0 text-[var(--brand)]" />
+                <CheckCircle2 size={16} className="mt-1 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}

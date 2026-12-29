@@ -4,11 +4,7 @@ import type React from "react"
 import { useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { LogOut } from "@tidiui/icons/react/log-out"
-import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
-import { User } from "@tidiui/icons/react/user"
-import { Users } from "@tidiui/icons/react/users"
-import { Calculator, Wrench } from "lucide-react"
+import { Calculator, LogOut, ShoppingCart, User, Users, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiCalendar } from "@/components/icons/jiggicons"
@@ -39,11 +35,11 @@ export function UserShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/user/pos", label: POS_COPY[locale].navLabel, icon: () => <Calculator className="h-4 w-4" aria-hidden="true" /> },
-    { href: "/user/orders", label: app.navUser.orders, icon: (active: boolean) => <ShoppingCart size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/orders", label: app.navUser.orders, icon: () => <ShoppingCart className="h-4 w-4" aria-hidden="true" /> },
     { href: "/user/appointments", label: app.navUser.appointments, icon: () => <JiggiCalendar className="h-4 w-4" /> },
-    { href: "/user/clients", label: app.navUser.clients, icon: (active: boolean) => <Users size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/clients", label: app.navUser.clients, icon: () => <Users className="h-4 w-4" aria-hidden="true" /> },
     { href: "/user/services", label: app.navUser.services, icon: () => <Wrench className="h-4 w-4" aria-hidden="true" /> },
-    { href: "/user/profile", label: app.navUser.profile, icon: (active: boolean) => <User size={16} finish={active ? "duotone" : "outline"} /> },
+    { href: "/user/profile", label: app.navUser.profile, icon: () => <User className="h-4 w-4" aria-hidden="true" /> },
   ]
 
   if (isLoading || !isAuthenticated || userType !== "user") {
@@ -98,7 +94,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
                       )}
                     >
                       <span className={isActive ? "text-[var(--brand)]" : "text-[var(--ink-muted)]"}>
-                        {item.icon(isActive)}
+                        {item.icon()}
                       </span>
                       {item.label}
                     </Link>

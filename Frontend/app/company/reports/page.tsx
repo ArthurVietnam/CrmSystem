@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { reportsApi } from "@/lib/api/reports"
 import { useToast } from "@/hooks/use-toast"
-import { FileText } from "@tidiui/icons/react/file-text"
+import { FileText } from "lucide-react"
 import { JiggiDownload } from "@/components/icons/jiggicons"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { trackEvent } from "@/lib/analytics/posthog"
@@ -66,7 +66,7 @@ export default function ReportsPage() {
       <Card className="max-w-2xl border-[var(--rule)] bg-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-display">
-            <FileText size={20} finish="duotone" className="text-[var(--brand)]" />
+            <FileText size={20} className="text-[var(--brand)]" aria-hidden="true" />
             {app.reports.cardTitle}
           </CardTitle>
           <CardDescription>{app.reports.cardDesc}</CardDescription>

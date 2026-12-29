@@ -1,6 +1,5 @@
 import Link from "next/link"
-import { ArrowRight } from "@tidiui/icons/react/arrow-right"
-import { ChevronRight } from "@tidiui/icons/react/chevron-right"
+import { ArrowRight, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiMail } from "@/components/icons/jiggicons"

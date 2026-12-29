@@ -2,12 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LogOut } from "@tidiui/icons/react/log-out"
-import { ShoppingCart } from "@tidiui/icons/react/shopping-cart"
-import { Users } from "@tidiui/icons/react/users"
-import { Grid } from "@tidiui/icons/react/grid"
-import { X } from "@tidiui/icons/react/x"
-import { BarChart3, Building2, Crown, History, UserCog, Wallet } from "lucide-react"
+import { BarChart3, Building2, Crown, History, LayoutGrid, LogOut, ShoppingCart, UserCog, Users, Wallet, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -34,10 +29,10 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
   const { company } = useSubscription()
 
   const navigation = [
-    { name: app.navCompany.dashboard, href: "/company/dashboard", icon: (active: boolean) => <Grid size={18} finish={active ? "duotone" : "outline"} /> },
-    { name: app.navCompany.clients, href: "/company/clients", icon: (active: boolean) => <Users size={18} finish={active ? "duotone" : "outline"} /> },
+    { name: app.navCompany.dashboard, href: "/company/dashboard", icon: () => <LayoutGrid className="h-[18px] w-[18px]" aria-hidden="true" /> },
+    { name: app.navCompany.clients, href: "/company/clients", icon: () => <Users className="h-[18px] w-[18px]" aria-hidden="true" /> },
     { name: app.navCompany.users, href: "/company/users", icon: () => <UserCog className="h-[18px] w-[18px]" aria-hidden="true" /> },
-    { name: app.navCompany.orders, href: "/company/orders", icon: (active: boolean) => <ShoppingCart size={18} finish={active ? "duotone" : "outline"} /> },
+    { name: app.navCompany.orders, href: "/company/orders", icon: () => <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" /> },
     { name: app.navCompany.appointments, href: "/company/appointments", icon: () => <JiggiCalendar className="h-[18px] w-[18px]" /> },
     { name: app.navCompany.services, href: "/company/services", icon: () => <JiggiBriefcase className="h-[18px] w-[18px]" /> },
     { name: app.navCompany.reports, href: "/company/reports", icon: () => <BarChart3 className="h-[18px] w-[18px]" aria-hidden="true" /> },
@@ -87,7 +82,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
               )}
             >
               <span className={cn("shrink-0", isActive ? "text-[var(--brand)]" : "text-[var(--ink-muted)]")}>
-                {item.icon(isActive)}
+                {item.icon()}
               </span>
               <span className="truncate">{item.name}</span>
             </Link>

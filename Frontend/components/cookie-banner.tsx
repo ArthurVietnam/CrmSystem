@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Shield } from "@tidiui/icons/react/shield"
+import { Shield } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getAnalyticsConsent, setAnalyticsConsent, CONSENT_EVENT_NAME } from "@/lib/analytics/consent"
 import { LEGAL_COPY } from "@/lib/i18n/legal-copy"
@@ -33,7 +33,7 @@ export function CookieBanner() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] text-[var(--brand)]">
-            <Shield size={18} finish="duotone" />
+            <Shield size={18} aria-hidden="true" />
           </span>
           <div className="text-xs leading-5 text-[var(--ink-secondary)] sm:text-sm">
             <p className="font-semibold text-[var(--ink)]">{copy.title}</p>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckCircle } from "@tidiui/icons/react/check-circle"
+import { CheckCircle2 } from "lucide-react"
 import { JiggiCalendar, JiggiClock, JiggiReceipt } from "@/components/icons/jiggicons"
 import { trackEvent } from "@/lib/analytics/posthog"
 import type { Locale } from "@/lib/i18n/config"
@@ -189,7 +189,7 @@ export function InteractiveLedger({
                   aria-label={`${row.primary}: ${copy.statuses[row.status]}`}
                 >
                   {isDone ? (
-                    <CheckCircle size={12} finish="filled-color" />
+                    <CheckCircle2 size={12} aria-hidden="true" />
                   ) : (
                     <span
                       className={cn(

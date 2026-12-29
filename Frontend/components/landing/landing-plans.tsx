@@ -1,4 +1,4 @@
-import { Check } from "@tidiui/icons/react/check"
+import { Check } from "lucide-react"
 import { JiggiMail } from "@/components/icons/jiggicons"
 import { Button } from "@/components/ui/button"
 import { CONTACT_EMAIL, type Locale } from "@/lib/i18n/config"

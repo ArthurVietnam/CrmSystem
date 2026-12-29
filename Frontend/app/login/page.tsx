@@ -4,10 +4,7 @@ import type React from "react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowLeft } from "@tidiui/icons/react/arrow-left"
-import { CheckCircle } from "@tidiui/icons/react/check-circle"
-import { User } from "@tidiui/icons/react/user"
-import { Building2, Loader2 } from "lucide-react"
+import { ArrowLeft, Building2, CheckCircle2, Loader2, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -88,7 +85,7 @@ export default function LoginPage() {
             <CardDescription>{app.auth.loginSubtitle}</CardDescription>
             {justRegistered && (
               <div className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] p-3 text-sm text-[var(--brand)]">
-                <CheckCircle size={16} finish="duotone" className="mt-0.5 shrink-0" />
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>{app.auth.registeredBanner}</span>
               </div>
             )}

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft } from "@tidiui/icons/react/arrow-left"
-import { Shield } from "@tidiui/icons/react/shield"
+import { ArrowLeft, Shield } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiMail } from "@/components/icons/jiggicons"
@@ -67,7 +66,7 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="enter-rise mb-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] px-3 py-1 text-xs font-semibold text-[var(--brand)]">
-            <Shield size={14} finish="duotone" />
+            <Shield size={14} aria-hidden="true" />
             <span>{doc.badge}</span>
           </div>
           <h1 className="font-display mt-4 text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
