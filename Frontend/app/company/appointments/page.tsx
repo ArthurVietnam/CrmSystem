@@ -54,6 +54,7 @@ export default function AppointmentsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [paymentFilter, setPaymentFilter] = useState<string>("all")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingAppointment, setEditingAppointment] = useState<AppointmentReadDto | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -91,8 +92,12 @@ export default function AppointmentsPage() {
       filtered = filtered.filter((appointment) => appointment.Status === Number(statusFilter))
     }
 
+    if (paymentFilter !== "all") {
+      filtered = filtered.filter((appointment) => appointment.PaymentStatus === Number(paymentFilter))
+    }
+
     setFilteredAppointments(filtered)
-  }, [searchQuery, statusFilter, appointments, clients])
+  }, [searchQuery, statusFilter, paymentFilter, appointments, clients])
 
   const loadData = async () => {
     try {
@@ -238,7 +243,7 @@ export default function AppointmentsPage() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[190px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder={app.appointments.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
@@ -247,6 +252,16 @@ export default function AppointmentsPage() {
                 <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
                 <SelectItem value="2">{app.common.statuses.done}</SelectItem>
                 <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder={posCopy.allPayments} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{posCopy.allPayments}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Paid)}>{shiftCopy.paidBadge}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Unpaid)}>{shiftCopy.unpaidBadge}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -259,7 +274,7 @@ export default function AppointmentsPage() {
             </div>
           ) : filteredAppointments.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
-              {searchQuery || statusFilter !== "all" ? app.appointments.emptyFilter : app.appointments.emptyList}
+              {searchQuery || statusFilter !== "all" || paymentFilter !== "all" ? app.appointments.emptyFilter : app.appointments.emptyList}
             </div>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">
@@ -407,6 +422,9 @@ export default function AppointmentsPage() {
         appointment={viewingAppointment}
         clientName={viewingAppointment ? getClientName(viewingAppointment.ClientId) : ""}
         services={services}
+        onPay={(appt) => { if (!isExpired) setPayingAppointment(appt) }}
+        payDisabled={isExpired}
+        payDisabledTitle={lockTitle}
       />
 
       <PayDocumentDialog

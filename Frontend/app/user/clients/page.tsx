@@ -11,6 +11,16 @@ import { Search, Plus, Pencil, Trash2 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ClientDialog } from "@/components/dialogs/client-dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
@@ -25,6 +35,8 @@ export default function UserClientsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<ClientReadDto | undefined>(undefined)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [clientToDelete, setClientToDelete] = useState<ClientReadDto | null>(null)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
   const { canManageCatalog } = useAuth()
@@ -86,12 +98,14 @@ export default function UserClientsPage() {
     }
   }
 
-  const handleDelete = async (client: ClientReadDto) => {
-    if (!confirm(app.clients.deleteConfirm(client.Name))) return
+  const handleDelete = async () => {
+    if (!clientToDelete) return
     try {
-      await clientsApi.delete(client.Id)
+      await clientsApi.delete(clientToDelete.Id)
       toast({ title: app.common.success, description: app.clients.deleteSuccess })
       loadClients()
+      setDeleteDialogOpen(false)
+      setClientToDelete(null)
     } catch {
       toast({ title: app.common.error, description: app.clients.deleteError, variant: "destructive" })
     }
@@ -178,9 +192,9 @@ export default function UserClientsPage() {
                               disabled={isExpired}
                               aria-label={app.common.delete}
                               title={lockTitle || app.common.delete}
-                              onClick={() => { if (!isExpired) handleDelete(client) }}
+                              onClick={() => { if (!isExpired) { setClientToDelete(client); setDeleteDialogOpen(true) } }}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                           </div>
                         </TableCell>
@@ -195,14 +209,33 @@ export default function UserClientsPage() {
       </Card>
 
       {canManageCatalog && (
-        <ClientDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          client={editingClient ?? null}
-          onSubmit={(data) =>
-            editingClient ? handleUpdate(data as ClientUpdateDto) : handleCreate(data as ClientCreateDto)
-          }
-        />
+        <>
+          <ClientDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            client={editingClient ?? null}
+            onSubmit={(data) =>
+              editingClient ? handleUpdate(data as ClientUpdateDto) : handleCreate(data as ClientCreateDto)
+            }
+          />
+
+          <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {app.clients.deleteConfirm(clientToDelete?.Name ?? "")}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
+                  {app.common.delete}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
       )}
     </div>
   )

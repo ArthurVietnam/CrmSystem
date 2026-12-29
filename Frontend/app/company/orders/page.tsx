@@ -12,11 +12,7 @@ import { servicesApi } from "@/lib/api/services"
 import type { OrderReadDto, OrderUpdateDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
 import { StatusOfWork, PaymentStatus } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
-import { Plus } from "@tidiui/icons/react/plus"
-import { Search } from "@tidiui/icons/react/search"
-import { Trash } from "@tidiui/icons/react/trash"
-import { Eye } from "@tidiui/icons/react/eye"
-import { CreditCard, Pencil } from "lucide-react"
+import { CreditCard, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { OrderDialog } from "@/components/dialogs/order-dialog"
 import { OrderDetailsDialog } from "@/components/dialogs/order-details-dialog"
@@ -51,6 +47,7 @@ export default function OrdersPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [paymentFilter, setPaymentFilter] = useState<string>("all")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingOrder, setEditingOrder] = useState<OrderReadDto | null>(null)
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
@@ -84,8 +81,12 @@ export default function OrdersPage() {
       filtered = filtered.filter((order) => order.Status === Number(statusFilter))
     }
 
+    if (paymentFilter !== "all") {
+      filtered = filtered.filter((order) => order.PaymentStatus === Number(paymentFilter))
+    }
+
     setFilteredOrders(filtered)
-  }, [searchQuery, statusFilter, orders])
+  }, [searchQuery, statusFilter, paymentFilter, orders])
 
   const loadData = async () => {
     try {
@@ -210,7 +211,7 @@ export default function OrdersPage() {
             setDialogOpen(true)
           }}
         >
-          <Plus size={16} />
+          <Plus className="h-4 w-4" />
           {app.orders.createButton}
         </Button>
       </div>
@@ -223,7 +224,7 @@ export default function OrdersPage() {
         <CardContent>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
               <Input
                 placeholder={app.orders.searchPlaceholder}
                 value={searchQuery}
@@ -232,7 +233,7 @@ export default function OrdersPage() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[190px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder={app.orders.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
@@ -241,6 +242,16 @@ export default function OrdersPage() {
                 <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
                 <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
                 <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder={posCopy.allPayments} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{posCopy.allPayments}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Paid)}>{shiftCopy.paidBadge}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Unpaid)}>{shiftCopy.unpaidBadge}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -253,7 +264,7 @@ export default function OrdersPage() {
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
-              {searchQuery || statusFilter !== "all" ? app.orders.emptyFilter : app.orders.emptyList}
+              {searchQuery || statusFilter !== "all" || paymentFilter !== "all" ? app.orders.emptyFilter : app.orders.emptyList}
             </div>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">
@@ -316,7 +327,7 @@ export default function OrdersPage() {
                             title={app.orders.detailsTitle}
                             onClick={() => { setViewingOrder(order); setDetailsDialogOpen(true) }}
                           >
-                            <Eye size={15} />
+                            <Eye className="h-[15px] w-[15px]" />
                           </Button>
                           {order.PaymentStatus !== PaymentStatus.Paid && order.Sum > 0 && (
                             <Button
@@ -355,7 +366,7 @@ export default function OrdersPage() {
                               title={lockTitle || app.common.delete}
                               onClick={() => { if (isExpired) return; setOrderToDelete(order); setDeleteDialogOpen(true) }}
                             >
-                              <Trash size={15} className="text-destructive" />
+                              <Trash2 className="h-[15px] w-[15px] text-destructive" />
                             </Button>
                           )}
                         </div>
@@ -388,6 +399,9 @@ export default function OrdersPage() {
         onOpenChange={setDetailsDialogOpen}
         order={viewingOrder}
         services={services}
+        onPay={(ord) => { if (!isExpired) setPayingOrder(ord) }}
+        payDisabled={isExpired}
+        payDisabledTitle={lockTitle}
       />
 
       <PayDocumentDialog

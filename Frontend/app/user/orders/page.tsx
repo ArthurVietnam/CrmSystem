@@ -10,7 +10,7 @@ import { createTraceId } from "@/lib/api/client"
 import { clientsApi } from "@/lib/api/clients"
 import { servicesApi } from "@/lib/api/services"
 import type { OrderReadDto, ClientReadDto, ServiceReadDto, OrderServiceCreateDto } from "@/lib/types/dtos"
-import { StatusOfWork } from "@/lib/types/dtos"
+import { PaymentStatus, StatusOfWork } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
 import { Plus, Search, Trash2, Eye } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -32,6 +32,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
 import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
@@ -46,6 +47,7 @@ export default function UserOrdersPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [paymentFilter, setPaymentFilter] = useState<string>("all")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
   const [viewingOrder, setViewingOrder] = useState<OrderReadDto | null>(null)
@@ -54,6 +56,7 @@ export default function UserOrdersPage() {
   const { toast } = useToast()
   const { app, intlLocale, locale } = useLanguage()
   const posCopy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
   const { canManageCatalog } = useAuth()
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
@@ -77,8 +80,12 @@ export default function UserOrdersPage() {
       filtered = filtered.filter((order) => order.Status === Number(statusFilter))
     }
 
+    if (paymentFilter !== "all") {
+      filtered = filtered.filter((order) => order.PaymentStatus === Number(paymentFilter))
+    }
+
     setFilteredOrders(filtered)
-  }, [searchQuery, statusFilter, orders])
+  }, [searchQuery, statusFilter, paymentFilter, orders])
 
   const loadData = async () => {
     try {
@@ -197,7 +204,7 @@ export default function UserOrdersPage() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[190px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder={app.orders.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
@@ -206,6 +213,16 @@ export default function UserOrdersPage() {
                 <SelectItem value={String(StatusOfWork.InProgress)}>{app.common.statuses.inProgress}</SelectItem>
                 <SelectItem value={String(StatusOfWork.Done)}>{app.common.statuses.done}</SelectItem>
                 <SelectItem value={String(StatusOfWork.Canceled)}>{app.common.statuses.canceled}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder={posCopy.allPayments} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{posCopy.allPayments}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Paid)}>{shiftCopy.paidBadge}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Unpaid)}>{shiftCopy.unpaidBadge}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -218,7 +235,7 @@ export default function UserOrdersPage() {
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
-              {searchQuery || statusFilter !== "all" ? app.orders.emptyFilter : app.orders.emptyList}
+              {searchQuery || statusFilter !== "all" || paymentFilter !== "all" ? app.orders.emptyFilter : app.orders.emptyList}
             </div>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">

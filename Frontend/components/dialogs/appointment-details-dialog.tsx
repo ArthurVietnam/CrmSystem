@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Calendar, FileText, Loader2, Wallet } from "lucide-react"
+import { Calendar, CreditCard, FileText, Loader2, Printer, Wallet } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { appointmentServicesApi } from "@/lib/api/appointment-services"
 import { useLanguage } from "@/lib/i18n/language-context"
@@ -20,6 +21,9 @@ interface AppointmentDetailsDialogProps {
   appointment: AppointmentReadDto | null
   clientName: string
   services: ServiceReadDto[]
+  onPay?: (appointment: AppointmentReadDto) => void
+  payDisabled?: boolean
+  payDisabledTitle?: string
 }
 
 export function AppointmentDetailsDialog({
@@ -28,6 +32,9 @@ export function AppointmentDetailsDialog({
   appointment,
   clientName,
   services,
+  onPay,
+  payDisabled = false,
+  payDisabledTitle,
 }: AppointmentDetailsDialogProps) {
   const [items, setItems] = useState<AppointmentServiceReadDto[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -72,11 +79,34 @@ export function AppointmentDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[96vw] max-w-4xl overflow-y-auto">
+      <DialogContent className="details-printable max-h-[90vh] w-[96vw] max-w-4xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl font-semibold text-[var(--ink)]">
-            {copy.appointmentDetailsTitle}
-          </DialogTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+            <DialogTitle className="font-display text-xl font-semibold text-[var(--ink)]">
+              {copy.appointmentDetailsTitle} #{appointment.Id.slice(0, 8)}
+            </DialogTitle>
+            <div className="print-hide flex items-center gap-2">
+              {onPay && appointment.PaymentStatus !== PaymentStatus.Paid && computedTotal > 0 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={payDisabled}
+                  title={payDisabledTitle}
+                  onClick={() => {
+                    onOpenChange(false)
+                    onPay(appointment)
+                  }}
+                >
+                  <CreditCard className="mr-1.5 h-4 w-4" />
+                  {shiftCopy.payBtn}
+                </Button>
+              )}
+              <Button type="button" size="sm" variant="outline" onClick={() => window.print()}>
+                <Printer className="mr-1.5 h-4 w-4" />
+                {shiftCopy.printBtn}
+              </Button>
+            </div>
+          </div>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -154,9 +184,13 @@ export function AppointmentDetailsDialog({
                     {items.map((item) => (
                       <TableRow key={item.Id}>
                         <TableCell>{resolveServiceName(item)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{item.Price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {item.Price.toFixed(2)} {copy.currency}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">{item.Count}</TableCell>
-                        <TableCell className="text-right font-semibold tabular-nums">{item.TotalPrice.toFixed(2)}</TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">
+                          {item.TotalPrice.toFixed(2)} {copy.currency}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

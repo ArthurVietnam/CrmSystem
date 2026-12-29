@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { OrderReadDto, OrderServiceReadDto, ServiceReadDto } from "@/lib/types/dtos"
-import { Calendar, FileText, Loader2, Wallet } from "lucide-react"
+import { Calendar, CreditCard, FileText, Loader2, Printer, Wallet } from "lucide-react"
 import { orderServicesApi } from "@/lib/api/order-services"
 import { StatusOfWork, PaymentStatus } from "@/lib/types/dtos"
 import { useLanguage } from "@/lib/i18n/language-context"
@@ -19,9 +20,20 @@ interface OrderDetailsDialogProps {
   onOpenChange: (open: boolean) => void
   order: OrderReadDto | null
   services: ServiceReadDto[]
+  onPay?: (order: OrderReadDto) => void
+  payDisabled?: boolean
+  payDisabledTitle?: string
 }
 
-export function OrderDetailsDialog({ open, onOpenChange, order, services }: OrderDetailsDialogProps) {
+export function OrderDetailsDialog({
+  open,
+  onOpenChange,
+  order,
+  services,
+  onPay,
+  payDisabled = false,
+  payDisabledTitle,
+}: OrderDetailsDialogProps) {
   const [orderServices, setOrderServices] = useState<OrderServiceReadDto[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const { app, intlLocale, locale } = useLanguage()
@@ -73,10 +85,37 @@ export function OrderDetailsDialog({ open, onOpenChange, order, services }: Orde
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[96vw] max-w-4xl overflow-y-auto">
+      <DialogContent className="details-printable max-h-[90vh] w-[96vw] max-w-4xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{app.orders.detailsTitle}</DialogTitle>
-          <DialogDescription>{app.orders.detailsDesc}</DialogDescription>
+          <div className="flex flex-wrap items-start justify-between gap-2 pr-6">
+            <div>
+              <DialogTitle>
+                {app.orders.detailsTitle} #{order.Id.slice(0, 8)}
+              </DialogTitle>
+              <DialogDescription>{app.orders.detailsDesc}</DialogDescription>
+            </div>
+            <div className="print-hide flex items-center gap-2">
+              {onPay && order.PaymentStatus !== PaymentStatus.Paid && order.Sum > 0 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={payDisabled}
+                  title={payDisabledTitle}
+                  onClick={() => {
+                    onOpenChange(false)
+                    onPay(order)
+                  }}
+                >
+                  <CreditCard className="mr-1.5 h-4 w-4" />
+                  {shiftCopy.payBtn}
+                </Button>
+              )}
+              <Button type="button" size="sm" variant="outline" onClick={() => window.print()}>
+                <Printer className="mr-1.5 h-4 w-4" />
+                {shiftCopy.printBtn}
+              </Button>
+            </div>
+          </div>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">

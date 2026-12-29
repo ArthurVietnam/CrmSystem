@@ -11,6 +11,16 @@ import { Search, Plus, Pencil, Trash2 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ServiceDialog } from "@/components/dialogs/service-dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
@@ -25,6 +35,8 @@ export default function UserServicesPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingService, setEditingService] = useState<ServiceReadDto | undefined>(undefined)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [serviceToDelete, setServiceToDelete] = useState<ServiceReadDto | null>(null)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
   const { canManageCatalog } = useAuth()
@@ -83,12 +95,14 @@ export default function UserServicesPage() {
     }
   }
 
-  const handleDelete = async (service: ServiceReadDto) => {
-    if (!confirm(app.services.deleteConfirm(service.ServiceName))) return
+  const handleDelete = async () => {
+    if (!serviceToDelete) return
     try {
-      await servicesApi.delete(service.Id)
+      await servicesApi.delete(serviceToDelete.Id)
       toast({ title: app.common.success, description: app.services.deleteSuccess })
       loadServices()
+      setDeleteDialogOpen(false)
+      setServiceToDelete(null)
     } catch {
       toast({ title: app.common.error, description: app.services.deleteError, variant: "destructive" })
     }
@@ -171,9 +185,9 @@ export default function UserServicesPage() {
                               disabled={isExpired}
                               aria-label={app.common.delete}
                               title={lockTitle || app.common.delete}
-                              onClick={() => { if (!isExpired) handleDelete(service) }}
+                              onClick={() => { if (!isExpired) { setServiceToDelete(service); setDeleteDialogOpen(true) } }}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                           </div>
                         </TableCell>
@@ -188,14 +202,33 @@ export default function UserServicesPage() {
       </Card>
 
       {canManageCatalog && (
-        <ServiceDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-          service={editingService ?? null}
-          onSubmit={(data) =>
-            editingService ? handleUpdate(data as ServiceUpdateDto) : handleCreate(data as ServiceCreateDto)
-          }
-        />
+        <>
+          <ServiceDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            service={editingService ?? null}
+            onSubmit={(data) =>
+              editingService ? handleUpdate(data as ServiceUpdateDto) : handleCreate(data as ServiceCreateDto)
+            }
+          />
+
+          <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{app.common.areYouSure}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {app.services.deleteConfirm(serviceToDelete?.ServiceName ?? "")}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground">
+                  {app.common.delete}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
       )}
     </div>
   )

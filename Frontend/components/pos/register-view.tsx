@@ -104,6 +104,8 @@ export function RegisterView({ portal }: RegisterViewProps) {
   const lockTitle = subExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
   const [mode, setMode] = useState<"order" | "appointment" | "pay-appointment">("order")
+  const [builderDirty, setBuilderDirty] = useState(false)
+  const [pendingMode, setPendingMode] = useState<"order" | "appointment" | "pay-appointment" | null>(null)
   const [clients, setClients] = useState<ClientReadDto[]>([])
   const [services, setServices] = useState<ServiceReadDto[]>([])
   const [unpaidAppointments, setUnpaidAppointments] = useState<AppointmentReadDto[]>([])
@@ -274,6 +276,26 @@ export function RegisterView({ portal }: RegisterViewProps) {
     }
   }
 
+  const applyModeSwitch = (next: "order" | "appointment" | "pay-appointment") => {
+    setMode(next)
+    setBuilderDirty(false)
+    setPendingMode(null)
+    if (next === "pay-appointment") {
+      loadUnpaidAppointments()
+    } else {
+      setLastReceipt(null)
+    }
+  }
+
+  const requestModeSwitch = (next: "order" | "appointment" | "pay-appointment") => {
+    if (next === mode) return
+    if (mode !== "pay-appointment" && builderDirty) {
+      setPendingMode(next)
+      return
+    }
+    applyModeSwitch(next)
+  }
+
   const handleCheckout = async (payload: BuilderSubmitPayload) => {
     setIsSubmitting(true)
     try {
@@ -367,6 +389,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
       }
 
       setBuilderKey((k) => k + 1)
+      setBuilderDirty(false)
     } catch (error) {
       toast({
         title: app.common.error,
@@ -496,7 +519,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
         <div className="inline-flex flex-wrap rounded-xl border border-[var(--rule)] bg-white p-1 shadow-xs">
           <button
             type="button"
-            onClick={() => { setMode("order"); setLastReceipt(null) }}
+            onClick={() => requestModeSwitch("order")}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               mode === "order" ? "bg-[var(--brand)] text-white shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]",
@@ -507,7 +530,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
           </button>
           <button
             type="button"
-            onClick={() => { setMode("appointment"); setLastReceipt(null) }}
+            onClick={() => requestModeSwitch("appointment")}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               mode === "appointment" ? "bg-[var(--brand)] text-white shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]",
@@ -518,7 +541,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
           </button>
           <button
             type="button"
-            onClick={() => { setMode("pay-appointment"); loadUnpaidAppointments() }}
+            onClick={() => requestModeSwitch("pay-appointment")}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               mode === "pay-appointment" ? "bg-[var(--brand)] text-white shadow-xs" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]",
@@ -671,6 +694,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
           }
           showCashCalculator
           availableCash={activeShift?.ExpectedCashInDrawer ?? 0}
+          onDirtyChange={setBuilderDirty}
           onSubmit={handleCheckout}
         />
       )}
@@ -695,7 +719,7 @@ export function RegisterView({ portal }: RegisterViewProps) {
                   </p>
                 </div>
                 <span className="shrink-0 font-semibold tabular-nums text-[var(--brand)]">
-                  {r.total.toFixed(2)}
+                  {r.total.toFixed(2)} {copy.currency}
                 </span>
               </div>
             ))}
@@ -748,6 +772,21 @@ export function RegisterView({ portal }: RegisterViewProps) {
             <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={handleCloseShift} disabled={shiftActionBusy}>
               {shiftCopy.closeShiftBtn}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={pendingMode !== null} onOpenChange={(open) => { if (!open) setPendingMode(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{copy.unsavedCartTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{copy.unsavedCartDesc}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{app.common.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (pendingMode) applyModeSwitch(pendingMode) }}>
+              {copy.discardAndSwitch}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

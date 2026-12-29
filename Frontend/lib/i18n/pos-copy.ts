@@ -48,6 +48,10 @@ export interface PosCopy {
   appointmentServicesError: string
   currency: string
   sumCol: string
+  allPayments: string
+  unsavedCartTitle: string
+  unsavedCartDesc: string
+  discardAndSwitch: string
 }
 
 export const POS_COPY: Record<Locale, PosCopy> = {
@@ -99,6 +103,10 @@ export const POS_COPY: Record<Locale, PosCopy> = {
     appointmentServicesError: "Не удалось загрузить услуги/товары записи",
     currency: "руб.",
     sumCol: "Сумма",
+    allPayments: "Все оплаты",
+    unsavedCartTitle: "Очистить текущий чек?",
+    unsavedCartDesc: "В чеке есть несохранённые позиции. При переключении режима они будут сброшены.",
+    discardAndSwitch: "Переключить",
   },
   ro: {
     navLabel: "Casă",
@@ -148,6 +156,10 @@ export const POS_COPY: Record<Locale, PosCopy> = {
     appointmentServicesError: "Nu s-au putut încărca serviciile/produsele programării",
     currency: "rub.",
     sumCol: "Sumă",
+    allPayments: "Toate plățile",
+    unsavedCartTitle: "Golești bonul curent?",
+    unsavedCartDesc: "Există poziții nesalvate în bon. La schimbarea modului acestea vor fi șterse.",
+    discardAndSwitch: "Schimbă",
   },
   en: {
     navLabel: "Register",
@@ -197,5 +209,9 @@ export const POS_COPY: Record<Locale, PosCopy> = {
     appointmentServicesError: "Failed to load appointment services/products",
     currency: "RUB",
     sumCol: "Total",
+    allPayments: "All payments",
+    unsavedCartTitle: "Discard current receipt?",
+    unsavedCartDesc: "There are unsaved items in the receipt. Switching modes will clear them.",
+    discardAndSwitch: "Switch",
   },
 }

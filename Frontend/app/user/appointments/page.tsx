@@ -23,15 +23,17 @@ import { useAuth } from "@/lib/context/auth-context"
 import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
+import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
-import type {
-  AppointmentCreateDto,
-  AppointmentReadDto,
-  AppointmentServiceCreateDto,
-  AppointmentUpdateDto,
-  ClientReadDto,
-  ServiceReadDto,
+import {
+  PaymentStatus,
+  type AppointmentCreateDto,
+  type AppointmentReadDto,
+  type AppointmentServiceCreateDto,
+  type AppointmentUpdateDto,
+  type ClientReadDto,
+  type ServiceReadDto,
 } from "@/lib/types/dtos"
 
 export default function UserAppointmentsPage() {
@@ -42,6 +44,7 @@ export default function UserAppointmentsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [paymentFilter, setPaymentFilter] = useState<string>("all")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingAppointment, setEditingAppointment] = useState<AppointmentReadDto | null>(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -50,6 +53,7 @@ export default function UserAppointmentsPage() {
   const { app, intlLocale, locale } = useLanguage()
   const { canManageCatalog } = useAuth()
   const posCopy = POS_COPY[locale]
+  const shiftCopy = SHIFTS_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -76,8 +80,12 @@ export default function UserAppointmentsPage() {
       filtered = filtered.filter((appointment) => appointment.Status === Number(statusFilter))
     }
 
+    if (paymentFilter !== "all") {
+      filtered = filtered.filter((appointment) => appointment.PaymentStatus === Number(paymentFilter))
+    }
+
     setFilteredAppointments(filtered)
-  }, [searchQuery, statusFilter, appointments, clients])
+  }, [searchQuery, statusFilter, paymentFilter, appointments, clients])
 
   const loadData = async () => {
     try {
@@ -196,7 +204,7 @@ export default function UserAppointmentsPage() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[190px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder={app.appointments.statusPlaceholder} />
               </SelectTrigger>
               <SelectContent>
@@ -205,6 +213,16 @@ export default function UserAppointmentsPage() {
                 <SelectItem value="1">{app.common.statuses.inProgress}</SelectItem>
                 <SelectItem value="2">{app.common.statuses.done}</SelectItem>
                 <SelectItem value="3">{app.common.statuses.canceled}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder={posCopy.allPayments} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{posCopy.allPayments}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Paid)}>{shiftCopy.paidBadge}</SelectItem>
+                <SelectItem value={String(PaymentStatus.Unpaid)}>{shiftCopy.unpaidBadge}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -217,7 +235,7 @@ export default function UserAppointmentsPage() {
             </div>
           ) : filteredAppointments.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
-              {searchQuery || statusFilter !== "all" ? app.appointments.emptyFilter : app.appointments.emptyList}
+              {searchQuery || statusFilter !== "all" || paymentFilter !== "all" ? app.appointments.emptyFilter : app.appointments.emptyList}
             </div>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-[var(--rule)] bg-white">

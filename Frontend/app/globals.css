@@ -326,16 +326,19 @@
   }
 }
 
-/* Clean printing for X/Z shift reports inside Radix Dialog portals */
+/* Clean printing for X/Z shift reports and document details inside Radix Dialog portals */
 @media print {
   body * {
     visibility: hidden !important;
   }
   .shift-report-printable,
-  .shift-report-printable * {
+  .shift-report-printable *,
+  .details-printable,
+  .details-printable * {
     visibility: visible !important;
   }
-  .shift-report-printable {
+  .shift-report-printable,
+  .details-printable {
     position: fixed !important;
     inset: 0 !important;
     top: 0 !important;
@@ -349,5 +352,9 @@
     box-shadow: none !important;
     background: #ffffff !important;
     padding: 16px !important;
+  }
+  .print-hide,
+  .print-hide * {
+    display: none !important;
   }
 }

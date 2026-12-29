@@ -7,10 +7,7 @@ import { Input } from "@/components/ui/input"
 import { clientsApi } from "@/lib/api/clients"
 import type { ClientReadDto, ClientCreateDto, ClientUpdateDto } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
-import { Plus } from "@tidiui/icons/react/plus"
-import { Search } from "@tidiui/icons/react/search"
-import { Pencil } from "@tidiui/icons/react/pencil"
-import { Trash } from "@tidiui/icons/react/trash"
+import { Plus, Search, Pencil, Trash2 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ClientDialog } from "@/components/dialogs/client-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -128,7 +125,7 @@ export default function ClientsPage() {
           </p>
         </div>
         <Button disabled={isExpired} title={lockTitle} onClick={() => { if (isExpired) return; setEditingClient(null); setDialogOpen(true) }}>
-          <Plus size={16} />
+          <Plus className="h-4 w-4" />
           {app.clients.addButton}
         </Button>
       </div>
@@ -141,7 +138,7 @@ export default function ClientsPage() {
         <CardContent>
           <div className="mb-4">
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
               <Input
                 placeholder={app.clients.searchPlaceholder}
                 value={searchQuery}
@@ -190,7 +187,7 @@ export default function ClientsPage() {
                             title={lockTitle || app.common.update}
                             onClick={() => { if (isExpired) return; setEditingClient(client); setDialogOpen(true) }}
                           >
-                            <Pencil size={15} />
+                            <Pencil className="h-[15px] w-[15px]" />
                           </Button>
                           <Button
                             variant="ghost"
@@ -200,7 +197,7 @@ export default function ClientsPage() {
                             title={lockTitle || app.common.delete}
                             onClick={() => { if (isExpired) return; setClientToDelete(client); setDeleteDialogOpen(true) }}
                           >
-                            <Trash size={15} className="text-destructive" />
+                            <Trash2 className="h-[15px] w-[15px] text-destructive" />
                           </Button>
                         </div>
                       </TableCell>

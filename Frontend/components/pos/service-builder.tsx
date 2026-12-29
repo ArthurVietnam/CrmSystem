@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Loader2, Minus, Plus, Search, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -49,6 +49,7 @@ interface ServiceBuilderProps {
   onSubmit: (payload: BuilderSubmitPayload) => Promise<void>
   onCancel?: () => void
   cancelLabel?: string
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 function defaultLocalDateTime(): string {
@@ -75,6 +76,7 @@ export function ServiceBuilder({
   onSubmit,
   onCancel,
   cancelLabel,
+  onDirtyChange,
 }: ServiceBuilderProps) {
   const { locale } = useLanguage()
   const copy = POS_COPY[locale]
@@ -87,6 +89,10 @@ export function ServiceBuilder({
   const [note, setNote] = useState(initialNote)
   const [items, setItems] = useState<BuilderLineItem[]>(initialItems)
   const [receivedInput, setReceivedInput] = useState("")
+
+  useEffect(() => {
+    onDirtyChange?.(items.length > 0)
+  }, [items.length, onDirtyChange])
 
   const filteredServices = useMemo(() => {
     const q = query.trim().toLowerCase()
