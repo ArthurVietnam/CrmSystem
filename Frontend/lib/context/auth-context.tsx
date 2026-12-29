@@ -3,9 +3,8 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { authApi } from "../api/auth"
 import { apiClient } from "../api/client"
-import { usersApi } from "../api/users"
-import { identifyFromToken, resetIdentity } from "../analytics/posthog"
-import { UserRole } from "../types/dtos"
+import { identifySession, resetIdentity } from "../analytics/posthog"
+import type { AuthSessionDto } from "../types/dtos"
 
 type UserType = "company" | "user" | null
 type EmployeeRole = "Employee" | "Admin" | null
@@ -13,6 +12,7 @@ type EmployeeRole = "Employee" | "Admin" | null
 interface AuthContextType {
   userType: UserType
   userRole: EmployeeRole
+  session: AuthSessionDto | null
   canManageCatalog: boolean
   isAuthenticated: boolean
   login: (email: string, password: string, type: "company" | "user") => Promise<void>
@@ -20,76 +20,81 @@ interface AuthContextType {
   isLoading: boolean
 }
 
-function decodeBase64Url(segment: string): string {
-  const base64 = segment.replace(/-/g, "+").replace(/_/g, "/")
-  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4)
-  const binary = atob(padded)
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
-  return new TextDecoder().decode(bytes)
-}
-
-function readUserRoleFromToken(token: string | null): EmployeeRole {
-  if (!token) return null
-  try {
-    const parts = token.split(".")
-    if (parts.length < 2) return null
-    const payload = JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>
-    const raw = payload.userRole
-    if (raw === "Admin" || raw === "Employee") return raw
-    return null
-  } catch {
-    return null
-  }
-}
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [userType, setUserType] = useState<UserType>(null)
   const [userRole, setUserRole] = useState<EmployeeRole>(null)
+  const [session, setSession] = useState<AuthSessionDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const storedUserType = localStorage.getItem("userType") as UserType
-    if (authApi.isAuthenticated() && storedUserType) {
-      setUserType(storedUserType)
-      if (storedUserType === "user") {
-        const fromToken = readUserRoleFromToken(apiClient.getAccessToken())
-        if (fromToken) {
-          setUserRole(fromToken)
-        } else {
-          // Fallback for sessions created before the userRole claim was added.
-          usersApi
-            .getMyProfile()
-            .then((profile) => setUserRole(profile.Role === UserRole.Admin ? "Admin" : "Employee"))
-            .catch(() => setUserRole("Employee"))
-        }
-      }
+    const pathname = typeof window !== "undefined" ? window.location.pathname : ""
+    const isProtectedPath = pathname.startsWith("/company") || pathname.startsWith("/user")
+    if (!authApi.hasSessionHint() && !isProtectedPath) {
+      setIsLoading(false)
+      return
     }
-    setIsLoading(false)
+
+    let cancelled = false
+    authApi
+      .getSession()
+      .then((data) => {
+        if (cancelled) return
+        setSession(data)
+        setUserType(data.UserType)
+        setUserRole(
+          data.UserType === "user"
+            ? data.UserRole === "Admin" || data.UserRole === "Employee"
+              ? data.UserRole
+              : "Employee"
+            : null,
+        )
+        apiClient.setSessionHint(data.UserType)
+        identifySession(data)
+      })
+      .catch(() => {
+        if (cancelled) return
+        apiClient.clearLocalSession()
+        setSession(null)
+        setUserType(null)
+        setUserRole(null)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const login = async (email: string, password: string, type: "company" | "user") => {
-    if (type === "company") {
-      await authApi.loginCompany(email, password)
-      setUserRole(null)
-    } else {
-      await authApi.loginUser(email, password)
-      const fromToken = readUserRoleFromToken(apiClient.getAccessToken())
-      setUserRole(fromToken ?? "Employee")
+    const data =
+      type === "company"
+        ? await authApi.loginCompany(email, password)
+        : await authApi.loginUser(email, password)
+
+    const sessionData: AuthSessionDto = {
+      UserType: data.UserType || type,
+      UserRole: data.UserRole ?? (type === "user" ? "Employee" : null),
+      UserId: data.UserId,
+      CompanyId: data.CompanyId,
+      SubscriptionEnd: data.SubscriptionEnd,
     }
 
-    setUserType(type)
-    localStorage.setItem("userType", type)
-    identifyFromToken(apiClient.getAccessToken(), type)
+    setSession(sessionData)
+    setUserType(sessionData.UserType)
+    setUserRole(sessionData.UserType === "user" ? sessionData.UserRole ?? "Employee" : null)
+    identifySession(sessionData)
   }
 
   const logout = () => {
     resetIdentity()
-    authApi.logout()
+    setSession(null)
     setUserType(null)
     setUserRole(null)
-    localStorage.removeItem("userType")
+    void authApi.logout()
   }
 
   const canManageCatalog = userType === "company" || userRole === "Admin"
@@ -99,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         userType,
         userRole,
+        session,
         canManageCatalog,
         isAuthenticated: !!userType,
         login,

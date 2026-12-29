@@ -8,9 +8,16 @@ export interface RefreshRequest {
   RefreshToken: string
 }
 
-export interface AuthResponse {
+export interface AuthSessionDto {
+  UserType: "company" | "user"
+  UserRole?: "Admin" | "Employee" | null
+  UserId: string
+  CompanyId: string
+  SubscriptionEnd?: string | null
+}
+
+export interface AuthResponse extends AuthSessionDto {
   AccessToken: string
-  RefreshToken: string
 }
 
 // User DTOs

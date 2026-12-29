@@ -157,6 +157,19 @@ builder.Services.AddAuthentication(options =>
             ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                if (!context.Request.Headers.ContainsKey("Authorization") &&
+                    context.Request.Cookies.TryGetValue(AuthCookieHelper.AccessTokenCookie, out var cookieToken) &&
+                    !string.IsNullOrWhiteSpace(cookieToken))
+                {
+                    context.Token = cookieToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 
 var configuredOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
@@ -175,16 +188,18 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Dev", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.SetIsOriginAllowed(_ => true)
             .AllowAnyMethod()
-            .AllowAnyHeader();
+            .AllowAnyHeader()
+            .AllowCredentials();
     });
 
     options.AddPolicy("Prod", policy =>
     {
         policy.WithOrigins(allowedOrigins)
             .AllowAnyMethod()
-            .AllowAnyHeader();
+            .AllowAnyHeader()
+            .AllowCredentials();
     });
 });
 
@@ -244,6 +259,35 @@ using (var scope = app.Services.CreateScope())
 app.UseRouting();
 
 app.UseCors(app.Environment.IsDevelopment() ? "Dev" : "Prod");
+
+app.Use(async (context, next) =>
+{
+    if (AuthCookieHelper.IsStateChangingMethod(context.Request.Method) &&
+        !context.Request.Headers.ContainsKey("Authorization") &&
+        (context.Request.Cookies.ContainsKey(AuthCookieHelper.AccessTokenCookie) ||
+         context.Request.Cookies.ContainsKey(AuthCookieHelper.RefreshTokenCookie)))
+    {
+        var hasCustomHeader = context.Request.Headers.ContainsKey(AuthCookieHelper.CsrfHeaderName);
+        var origin = context.Request.Headers.Origin.ToString();
+        var originAllowed = string.IsNullOrEmpty(origin) ||
+                            app.Environment.IsDevelopment() ||
+                            allowedOrigins.Any(o => string.Equals(o, origin, StringComparison.OrdinalIgnoreCase));
+
+        if (!hasCustomHeader || !originAllowed)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                code = "CSRF_REJECTED",
+                message = "Cross-site request blocked."
+            });
+            return;
+        }
+    }
+
+    await next();
+});
 
 app.UseRateLimiter();
 

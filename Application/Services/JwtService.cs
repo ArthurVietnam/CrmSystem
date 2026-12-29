@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Aplication.Exceptions;
 using Aplication.Interfaces.Repository;
 using Domain.Entities;
 using Microsoft.Extensions.Configuration;
@@ -109,7 +110,14 @@ public class JwtService
         if (string.IsNullOrWhiteSpace(rawToken))
             return;
 
-        await _refreshTokenRepo.RemoveAsync(HashToken(rawToken));
+        try
+        {
+            await _refreshTokenRepo.RemoveAsync(HashToken(rawToken));
+        }
+        catch (NotFoundException)
+        {
+            // Token already revoked or rotated; treat logout as idempotent.
+        }
     }
 
     private static string HashToken(string rawToken)

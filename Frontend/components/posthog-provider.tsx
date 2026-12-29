@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 import { CONSENT_EVENT_NAME, getAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics/consent"
-import { capturePageview, disablePostHog, identifyFromToken, initPostHog, syncPostHogPrivacy } from "@/lib/analytics/posthog"
-import { apiClient } from "@/lib/api/client"
+import { capturePageview, disablePostHog, flushPendingIdentity, initPostHog, syncPostHogPrivacy } from "@/lib/analytics/posthog"
 import { useLanguage } from "@/lib/i18n/language-context"
 
 export function PostHogProvider() {
@@ -14,12 +13,7 @@ export function PostHogProvider() {
   const lastUrlRef = useRef<string>("")
 
   const syncIdentity = useCallback(() => {
-    const token = apiClient.getAccessToken()
-    const storedUserType =
-      typeof window !== "undefined" ? (localStorage.getItem("userType") as "company" | "user" | null) : null
-    if (token && (storedUserType === "company" || storedUserType === "user")) {
-      identifyFromToken(token, storedUserType)
-    }
+    flushPendingIdentity()
   }, [])
 
   useEffect(() => {

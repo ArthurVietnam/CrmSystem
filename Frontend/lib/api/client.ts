@@ -1,52 +1,48 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+const CSRF_HEADER_NAME = "X-Requested-With"
+const CSRF_HEADER_VALUE = "DniestrCRM"
 
 interface ApiError {
   message: string
   status: number
 }
 
+function clearLegacyTokenStorage() {
+  if (typeof window === "undefined") return
+  localStorage.removeItem("accessToken")
+  localStorage.removeItem("refreshToken")
+}
+
 class ApiClient {
-  private accessToken: string | null = null
-  private refreshToken: string | null = null
-  private refreshPromise: Promise<string> | null = null
+  private refreshPromise: Promise<void> | null = null
+  private loggingOut = false
 
   constructor() {
-    if (typeof window !== "undefined") {
-      this.accessToken = localStorage.getItem("accessToken")
-      this.refreshToken = localStorage.getItem("refreshToken")
-    }
+    clearLegacyTokenStorage()
   }
 
-  private async refreshAccessToken(): Promise<string> {
+  private async refreshAccessToken(): Promise<void> {
     if (this.refreshPromise) return this.refreshPromise
-    if (!this.refreshToken) throw new Error("No refresh token available")
+    if (typeof window === "undefined") throw new Error("Cannot refresh on server")
 
-    const refreshToken = this.refreshToken
-    const authType = typeof window !== "undefined" ? localStorage.getItem("authType") : "company"
+    const authType = localStorage.getItem("authType") || localStorage.getItem("userType") || "company"
     const refreshEndpoint = authType === "company" ? "/api/Auth/CompanyRefresh" : "/api/Auth/UserRefresh"
-
     const refreshUrl = `${API_BASE_URL}${refreshEndpoint}`
 
     this.refreshPromise = fetch(refreshUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ Token: refreshToken }),
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        [CSRF_HEADER_NAME]: CSRF_HEADER_VALUE,
+      },
+      body: JSON.stringify({}),
     })
       .then(async (response) => {
         if (!response.ok) {
-          this.logout()
-          throw new Error("Failed to refresh token")
+          await this.logout()
+          throw new Error("Failed to refresh session")
         }
-
-        const data = (await response.json()) as { AccessToken?: string; RefreshToken?: string }
-        if (!data.AccessToken) {
-          this.logout()
-          throw new Error("Refresh response did not contain an access token")
-        }
-
-        // Persist rotated refresh token when returned by the backend.
-        this.setTokens(data.AccessToken, data.RefreshToken, authType || "company")
-        return data.AccessToken
       })
       .finally(() => {
         this.refreshPromise = null
@@ -55,28 +51,17 @@ class ApiClient {
     return this.refreshPromise
   }
 
-  setTokens(accessToken: string, refreshToken?: string, authType?: string) {
-    this.accessToken = accessToken
-    if (refreshToken) {
-      this.refreshToken = refreshToken
-    }
+  setSessionHint(authType: "company" | "user") {
     if (typeof window !== "undefined") {
-      localStorage.setItem("accessToken", accessToken)
-      if (refreshToken) {
-        localStorage.setItem("refreshToken", refreshToken)
-      }
-      if (authType) {
-        localStorage.setItem("authType", authType)
-      }
+      clearLegacyTokenStorage()
+      localStorage.setItem("authType", authType)
+      localStorage.setItem("userType", authType)
     }
   }
 
-  logout() {
-    this.accessToken = null
-    this.refreshToken = null
+  clearLocalSession() {
     if (typeof window !== "undefined") {
-      localStorage.removeItem("accessToken")
-      localStorage.removeItem("refreshToken")
+      clearLegacyTokenStorage()
       localStorage.removeItem("authType")
       localStorage.removeItem("userType")
       try {
@@ -84,14 +69,44 @@ class ApiClient {
       } catch {
         // Ignore storage errors
       }
-      window.location.href = "/"
     }
+  }
+
+  async logout(redirect = true): Promise<void> {
+    if (this.loggingOut) return
+    this.loggingOut = true
+    try {
+      if (typeof window !== "undefined") {
+        await fetch(`${API_BASE_URL}/api/Auth/Logout`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            [CSRF_HEADER_NAME]: CSRF_HEADER_VALUE,
+          },
+          body: JSON.stringify({}),
+        }).catch(() => undefined)
+      }
+    } finally {
+      this.clearLocalSession()
+      this.loggingOut = false
+      if (redirect && typeof window !== "undefined") {
+        window.location.href = "/"
+      }
+    }
+  }
+
+  private shouldTryRefresh(endpoint: string, status: number): boolean {
+    if (status !== 401 || typeof window === "undefined") return false
+    if (endpoint.startsWith("/api/Auth/") && endpoint !== "/api/Auth/Session") return false
+    return Boolean(localStorage.getItem("authType") || localStorage.getItem("userType"))
   }
 
   async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
+      [CSRF_HEADER_NAME]: CSRF_HEADER_VALUE,
       ...(options.headers instanceof Headers
         ? Object.fromEntries(options.headers.entries())
         : Array.isArray(options.headers)
@@ -99,25 +114,18 @@ class ApiClient {
           : options.headers ?? {}),
     }
 
-    if (this.accessToken) {
-      headers["Authorization"] = `Bearer ${this.accessToken}`
-    }
-
     let response = await fetch(url, {
       ...options,
+      credentials: "include",
       headers,
     })
 
-    if (response.status === 401 && this.refreshToken) {
-      const newToken = await this.refreshAccessToken()
-      const retryHeaders: HeadersInit = {
-        ...headers,
-        Authorization: `Bearer ${newToken}`,
-      }
-
+    if (this.shouldTryRefresh(endpoint, response.status)) {
+      await this.refreshAccessToken()
       response = await fetch(url, {
         ...options,
-        headers: retryHeaders,
+        credentials: "include",
+        headers,
       })
     }
 
@@ -163,19 +171,15 @@ class ApiClient {
 
   async getBlob(endpoint: string): Promise<Blob> {
     const url = `${API_BASE_URL}${endpoint}`
-    const headers: Record<string, string> = {}
-    if (this.accessToken) {
-      headers["Authorization"] = `Bearer ${this.accessToken}`
+    const headers: Record<string, string> = {
+      [CSRF_HEADER_NAME]: CSRF_HEADER_VALUE,
     }
 
-    let response = await fetch(url, { method: "GET", headers })
+    let response = await fetch(url, { method: "GET", credentials: "include", headers })
 
-    if (response.status === 401 && this.refreshToken) {
-      const newToken = await this.refreshAccessToken()
-      response = await fetch(url, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${newToken}` },
-      })
+    if (this.shouldTryRefresh(endpoint, response.status)) {
+      await this.refreshAccessToken()
+      response = await fetch(url, { method: "GET", credentials: "include", headers })
     }
 
     if (!response.ok) {
@@ -186,12 +190,9 @@ class ApiClient {
     return response.blob()
   }
 
-  isAuthenticated(): boolean {
-    return !!this.accessToken
-  }
-
-  getAccessToken(): string | null {
-    return this.accessToken
+  hasSessionHint(): boolean {
+    if (typeof window === "undefined") return false
+    return Boolean(localStorage.getItem("userType") || localStorage.getItem("authType"))
   }
 }
 

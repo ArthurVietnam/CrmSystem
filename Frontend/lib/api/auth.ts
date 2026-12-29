@@ -1,5 +1,5 @@
 import { apiClient } from "./client"
-import type { AuthRequest, AuthResponse, CompanyCreateDto } from "../types/dtos"
+import type { AuthRequest, AuthResponse, AuthSessionDto, CompanyCreateDto } from "../types/dtos"
 
 export const authApi = {
   async loginCompany(email: string, password: string): Promise<AuthResponse> {
@@ -8,7 +8,7 @@ export const authApi = {
       Password: password,
     } as AuthRequest)
 
-    apiClient.setTokens(response.AccessToken, response.RefreshToken, "company")
+    apiClient.setSessionHint("company")
     return response
   },
 
@@ -18,7 +18,7 @@ export const authApi = {
       Password: password,
     } as AuthRequest)
 
-    apiClient.setTokens(response.AccessToken, response.RefreshToken, "user")
+    apiClient.setSessionHint("user")
     return response
   },
 
@@ -28,11 +28,15 @@ export const authApi = {
     await apiClient.post<void>("/api/Auth/CompanyCreate", data)
   },
 
-  logout() {
-    apiClient.logout()
+  async getSession(): Promise<AuthSessionDto> {
+    return apiClient.get<AuthSessionDto>("/api/Auth/Session")
   },
 
-  isAuthenticated(): boolean {
-    return apiClient.isAuthenticated()
+  async logout(): Promise<void> {
+    await apiClient.logout(true)
+  },
+
+  hasSessionHint(): boolean {
+    return apiClient.hasSessionHint()
   },
 }

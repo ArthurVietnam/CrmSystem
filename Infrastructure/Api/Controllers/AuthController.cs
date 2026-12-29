@@ -1,8 +1,10 @@
-﻿using Aplication.Exceptions;
+﻿using System.Security.Claims;
+using Aplication.Exceptions;
 using Aplication.Interfaces.Repository;
 using Aplication.Services;
 using CrmPridnestrovye.Security;
 using CrmPridnestrovye.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.Dtos.CompanyDto;
@@ -20,6 +22,8 @@ public class AuthController : ControllerBase
     private readonly ICompanyRepository _companyRepository;
     private readonly ILoginProtectionService _loginProtection;
     private readonly IAdminVerificationTicketService _tickets;
+    private readonly IConfiguration _config;
+    private readonly IHostEnvironment _env;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
@@ -29,6 +33,8 @@ public class AuthController : ControllerBase
         ICompanyRepository companyRepository,
         ILoginProtectionService loginProtection,
         IAdminVerificationTicketService tickets,
+        IConfiguration config,
+        IHostEnvironment env,
         ILogger<AuthController> logger)
     {
         _jwtService = jwtService;
@@ -37,8 +43,26 @@ public class AuthController : ControllerBase
         _companyRepository = companyRepository;
         _loginProtection = loginProtection;
         _tickets = tickets;
+        _config = config;
+        _env = env;
         _logger = logger;
     }
+
+    private object BuildSessionPayload(
+        string accessToken,
+        string userType,
+        string? userRole,
+        Guid userId,
+        Guid companyId,
+        DateTime subscriptionEnd) => new
+    {
+        AccessToken = accessToken,
+        UserType = userType,
+        UserRole = userRole,
+        UserId = userId,
+        CompanyId = companyId,
+        SubscriptionEnd = subscriptionEnd.ToUniversalTime().ToString("O"),
+    };
 
     private IActionResult BuildLockoutResult(LockoutStatus status)
     {
@@ -81,8 +105,9 @@ public class AuthController : ControllerBase
                 company.SubscriptionEnd,
                 actorName: company.Name);
             var refreshToken = await _jwtService.GenerateRefreshToken(company.Id);
+            AuthCookieHelper.AppendAuthCookies(Response, accessToken, refreshToken, !_env.IsDevelopment(), _config);
 
-            return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
+            return Ok(BuildSessionPayload(accessToken, "company", null, company.Id, company.Id, company.SubscriptionEnd));
         }
         catch (CompanyBlockedException ex)
         {
@@ -131,8 +156,9 @@ public class AuthController : ControllerBase
                 user.Role.ToString(),
                 user.Name);
             var refreshToken = await _jwtService.GenerateRefreshToken(user.Id);
+            AuthCookieHelper.AppendAuthCookies(Response, accessToken, refreshToken, !_env.IsDevelopment(), _config);
 
-            return Ok(new { AccessToken = accessToken, RefreshToken = refreshToken });
+            return Ok(BuildSessionPayload(accessToken, "user", user.Role.ToString(), user.Id, companyId, company.SubscriptionEnd));
         }
         catch (CompanyBlockedException ex)
         {
@@ -199,14 +225,15 @@ public class AuthController : ControllerBase
 
     [EnableRateLimiting(RateLimitingSetup.AuthRefreshPolicy)]
     [HttpPost("CompanyRefresh")]
-    public async Task<IActionResult> CompanyRefresh([FromBody] RefreshRequest request)
+    public async Task<IActionResult> CompanyRefresh([FromBody] RefreshRequest? request = null)
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(request?.Token))
+            var rawToken = AuthCookieHelper.ReadRefreshToken(Request, request);
+            if (string.IsNullOrWhiteSpace(rawToken))
                 return Unauthorized("Invalid or expired refresh token");
 
-            var refreshToken = await _jwtService.GetRefreshTokenAsync(request.Token);
+            var refreshToken = await _jwtService.GetRefreshTokenAsync(rawToken);
             if (refreshToken == null || refreshToken.ExpiryDate < DateTime.UtcNow)
                 return Unauthorized("Invalid or expired refresh token");
 
@@ -224,8 +251,9 @@ public class AuthController : ControllerBase
                 company.SubscriptionEnd,
                 actorName: company.Name);
             var newRefresh = await _jwtService.GenerateRefreshToken(refreshToken.UserId);
+            AuthCookieHelper.AppendAuthCookies(Response, newAccess, newRefresh, !_env.IsDevelopment(), _config);
 
-            return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });
+            return Ok(BuildSessionPayload(newAccess, "company", null, company.Id, company.Id, company.SubscriptionEnd));
         }
         catch (Exception ex)
         {
@@ -236,14 +264,15 @@ public class AuthController : ControllerBase
 
     [EnableRateLimiting(RateLimitingSetup.AuthRefreshPolicy)]
     [HttpPost("UserRefresh")]
-    public async Task<IActionResult> UserRefresh([FromBody] RefreshRequest request)
+    public async Task<IActionResult> UserRefresh([FromBody] RefreshRequest? request = null)
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(request?.Token))
+            var rawToken = AuthCookieHelper.ReadRefreshToken(Request, request);
+            if (string.IsNullOrWhiteSpace(rawToken))
                 return Unauthorized("Invalid or expired refresh token");
 
-            var refreshToken = await _jwtService.GetRefreshTokenAsync(request.Token);
+            var refreshToken = await _jwtService.GetRefreshTokenAsync(rawToken);
             if (refreshToken == null || refreshToken.ExpiryDate < DateTime.UtcNow)
                 return Unauthorized("Invalid or expired refresh token");
 
@@ -264,13 +293,57 @@ public class AuthController : ControllerBase
                 user.Role.ToString(),
                 user.Name);
             var newRefresh = await _jwtService.GenerateRefreshToken(user.Id);
+            AuthCookieHelper.AppendAuthCookies(Response, newAccess, newRefresh, !_env.IsDevelopment(), _config);
 
-            return Ok(new { AccessToken = newAccess, RefreshToken = newRefresh });
+            return Ok(BuildSessionPayload(newAccess, "user", user.Role.ToString(), user.Id, companyId, company.SubscriptionEnd));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Token refresh failed");
             return StatusCode(500, "Internal server error");
         }
+    }
+
+    [HttpPost("Logout")]
+    public async Task<IActionResult> Logout([FromBody] RefreshRequest? request = null)
+    {
+        try
+        {
+            var rawToken = AuthCookieHelper.ReadRefreshToken(Request, request);
+            if (!string.IsNullOrWhiteSpace(rawToken))
+            {
+                await _jwtService.RemoveRefreshTokenAsync(rawToken);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to revoke refresh token during logout");
+        }
+
+        AuthCookieHelper.ClearAuthCookies(Response, !_env.IsDevelopment(), _config);
+        return Ok(new { message = "Logged out" });
+    }
+
+    [Authorize]
+    [HttpGet("Session")]
+    public IActionResult GetSession()
+    {
+        var roleClaim = User.FindFirstValue(ClaimTypes.Role);
+        var userType = string.Equals(roleClaim, "Company", StringComparison.OrdinalIgnoreCase)
+            ? "company"
+            : "user";
+        var userRole = User.FindFirstValue("userRole");
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var companyId = User.FindFirstValue("companyId");
+        var subscriptionEnd = User.FindFirstValue("expired");
+
+        return Ok(new
+        {
+            UserType = userType,
+            UserRole = userRole,
+            UserId = userId,
+            CompanyId = companyId,
+            SubscriptionEnd = subscriptionEnd,
+        });
     }
 }

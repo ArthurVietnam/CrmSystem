@@ -87,58 +87,37 @@ export function trackEvent(eventName: string, properties?: Record<string, unknow
   posthog.capture(eventName, properties)
 }
 
-interface JwtClaims {
-  sub?: string
-  companyId?: string
-  role?: string
-  expired?: string
+export interface SessionIdentity {
+  UserType: "company" | "user"
+  UserRole?: string | null
+  UserId: string
+  CompanyId: string
+  SubscriptionEnd?: string | null
 }
 
-function decodeBase64Url(segment: string): string {
-  const base64 = segment.replace(/-/g, "+").replace(/_/g, "/")
-  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4)
-  const binary = atob(padded)
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
-  return new TextDecoder().decode(bytes)
-}
+let pendingIdentity: SessionIdentity | null = null
 
-function decodeJwtPayload(token: string): JwtClaims | null {
-  try {
-    const parts = token.split(".")
-    if (parts.length < 2) return null
-    const json = decodeBase64Url(parts[1])
-    const payload = JSON.parse(json) as Record<string, unknown>
+export function identifySession(session: SessionIdentity | null): void {
+  pendingIdentity = session
+  if (!isInitialized || !session?.UserId || getAnalyticsConsent() !== "granted") return
 
-    return {
-      sub:
-        (payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] as string | undefined) ||
-        (payload.sub as string | undefined),
-      companyId: payload.companyId as string | undefined,
-      role:
-        (payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] as string | undefined) ||
-        (payload.role as string | undefined),
-      expired: payload.expired as string | undefined,
-    }
-  } catch {
-    return null
-  }
-}
-
-export function identifyFromToken(accessToken: string | null, userType: "company" | "user"): void {
-  if (!isInitialized || !accessToken || getAnalyticsConsent() !== "granted") return
-  const claims = decodeJwtPayload(accessToken)
-  if (!claims?.sub) return
-
-  const distinctId = `${userType}:${claims.sub}`
+  const distinctId = `${session.UserType}:${session.UserId}`
   posthog.identify(distinctId, {
-    user_type: userType,
-    role: claims.role || userType,
-    company_id: claims.companyId,
-    subscription_end: claims.expired,
+    user_type: session.UserType,
+    role: session.UserRole || session.UserType,
+    company_id: session.CompanyId,
+    subscription_end: session.SubscriptionEnd ?? undefined,
   })
 }
 
+export function flushPendingIdentity(): void {
+  if (pendingIdentity) {
+    identifySession(pendingIdentity)
+  }
+}
+
 export function resetIdentity(): void {
+  pendingIdentity = null
   if (!isInitialized) return
   posthog.reset()
 }
