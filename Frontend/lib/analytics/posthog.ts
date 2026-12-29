@@ -89,27 +89,30 @@ export function trackEvent(eventName: string, properties?: Record<string, unknow
 
 interface JwtClaims {
   sub?: string
-  email?: string
   companyId?: string
   role?: string
   expired?: string
+}
+
+function decodeBase64Url(segment: string): string {
+  const base64 = segment.replace(/-/g, "+").replace(/_/g, "/")
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4)
+  const binary = atob(padded)
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+  return new TextDecoder().decode(bytes)
 }
 
 function decodeJwtPayload(token: string): JwtClaims | null {
   try {
     const parts = token.split(".")
     if (parts.length < 2) return null
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/")
-    const json = atob(base64)
+    const json = decodeBase64Url(parts[1])
     const payload = JSON.parse(json) as Record<string, unknown>
 
     return {
       sub:
         (payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] as string | undefined) ||
         (payload.sub as string | undefined),
-      email:
-        (payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"] as string | undefined) ||
-        (payload.email as string | undefined),
       companyId: payload.companyId as string | undefined,
       role:
         (payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] as string | undefined) ||

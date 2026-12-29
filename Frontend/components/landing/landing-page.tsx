@@ -99,7 +99,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <LocaleSync locale={locale} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
       <LandingHeader locale={locale} copy={copy} />

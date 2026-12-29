@@ -52,7 +52,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
       <LocaleSync locale={page.locale} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
       <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">

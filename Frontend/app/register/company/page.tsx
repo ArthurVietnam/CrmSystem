@@ -164,11 +164,21 @@ export default function CompanyRegisterPage() {
                   className="cursor-pointer text-xs font-normal leading-5 text-[var(--ink-secondary)]"
                 >
                   {legal.prefix}{" "}
-                  <Link href="/terms" target="_blank" className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]">
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]"
+                  >
                     {legal.termsLabel}
                   </Link>{" "}
                   {legal.middle}{" "}
-                  <Link href="/privacy" target="_blank" className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]">
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-hover)]"
+                  >
                     {legal.privacyLabel}
                   </Link>{" "}
                   {legal.suffix}

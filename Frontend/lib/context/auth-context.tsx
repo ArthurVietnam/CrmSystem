@@ -20,13 +20,20 @@ interface AuthContextType {
   isLoading: boolean
 }
 
+function decodeBase64Url(segment: string): string {
+  const base64 = segment.replace(/-/g, "+").replace(/_/g, "/")
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4)
+  const binary = atob(padded)
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+  return new TextDecoder().decode(bytes)
+}
+
 function readUserRoleFromToken(token: string | null): EmployeeRole {
   if (!token) return null
   try {
     const parts = token.split(".")
     if (parts.length < 2) return null
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/")
-    const payload = JSON.parse(atob(base64)) as Record<string, unknown>
+    const payload = JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>
     const raw = payload.userRole
     if (raw === "Admin" || raw === "Employee") return raw
     return null

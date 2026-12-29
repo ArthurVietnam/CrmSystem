@@ -22,7 +22,8 @@ function persistLocale(locale: Locale) {
   } catch {
     // ignore storage quota / privacy mode errors
   }
-  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; SameSite=Lax`
+  const secureFlag = window.location.protocol === "https:" ? "; Secure" : ""
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; SameSite=Lax${secureFlag}`
   document.documentElement.lang = LOCALE_META[locale].htmlLang
 }
 

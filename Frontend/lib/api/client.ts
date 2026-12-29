@@ -79,6 +79,11 @@ class ApiClient {
       localStorage.removeItem("refreshToken")
       localStorage.removeItem("authType")
       localStorage.removeItem("userType")
+      try {
+        sessionStorage.removeItem("dniestr_last_change")
+      } catch {
+        // Ignore storage errors
+      }
       window.location.href = "/"
     }
   }
@@ -154,6 +159,31 @@ class ApiClient {
 
   async delete<T>(endpoint: string, headers?: Record<string, string>): Promise<T> {
     return this.request<T>(endpoint, { method: "DELETE", headers })
+  }
+
+  async getBlob(endpoint: string): Promise<Blob> {
+    const url = `${API_BASE_URL}${endpoint}`
+    const headers: Record<string, string> = {}
+    if (this.accessToken) {
+      headers["Authorization"] = `Bearer ${this.accessToken}`
+    }
+
+    let response = await fetch(url, { method: "GET", headers })
+
+    if (response.status === 401 && this.refreshToken) {
+      const newToken = await this.refreshAccessToken()
+      response = await fetch(url, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${newToken}` },
+      })
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw { message: errorText, status: response.status } as ApiError
+    }
+
+    return response.blob()
   }
 
   isAuthenticated(): boolean {
