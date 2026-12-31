@@ -135,6 +135,17 @@ class PosController extends Notifier<PosState> {
     }
   }
 
+  Future<void> refreshServices() async {
+    try {
+      final raw = await _api.get('/api/Service/GetByCompany');
+      final services = ((raw as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(ServiceDto.fromJson)
+          .toList();
+      state = state.copyWith(services: services);
+    } catch (_) {}
+  }
+
   Future<void> refreshShift() async {
     try {
       final raw = await _api.get('/api/Shifts/current', withRegisterToken: true);
@@ -181,10 +192,17 @@ class PosController extends Notifier<PosState> {
     state = state.copyWith(cart: updated);
   }
 
-  /// Matches barcode/ID prefix or exact case-insensitive name from HID scanner input.
+  /// Matches exact barcode first, then ID exact/prefix or exact case-insensitive name.
   ServiceDto? addByScannerCode(String rawCode) {
     final code = rawCode.trim().toLowerCase();
     if (code.isEmpty) return null;
+    for (final svc in state.services) {
+      final bc = svc.barcode?.trim().toLowerCase();
+      if (bc != null && bc.isNotEmpty && bc == code) {
+        addService(svc);
+        return svc;
+      }
+    }
     for (final svc in state.services) {
       if (svc.id.toLowerCase() == code ||
           svc.id.toLowerCase().startsWith(code) ||
@@ -194,6 +212,17 @@ class PosController extends Notifier<PosState> {
       }
     }
     return null;
+  }
+
+  Future<void> printLabel(ServiceDto service, {int copies = 1}) async {
+    final auth = ref.read(authProvider);
+    final bytes = TsplLabelBuilder.buildProductLabel(
+      settings: auth.printer,
+      s: auth.strings,
+      service: service,
+      copies: copies,
+    );
+    await _printer.sendLabel(auth.printer, bytes);
   }
 
   void updateQty(String serviceId, int delta) {
@@ -326,7 +355,7 @@ class PosController extends Notifier<PosState> {
       );
       await _store.saveLastChange(rec);
       state = state.copyWith(cart: const [], lastChange: rec);
-      await refreshShift();
+      await Future.wait([refreshShift(), refreshServices()]);
 
       final auth = ref.read(authProvider);
       if (auth.printer.autoPrint && auth.printer.isConfigured) {
@@ -414,7 +443,7 @@ class PosController extends Notifier<PosState> {
       );
       await _store.saveLastChange(rec);
       state = state.copyWith(lastChange: rec);
-      await Future.wait([refreshShift(), refreshUnpaidAppointments()]);
+      await Future.wait([refreshShift(), refreshUnpaidAppointments(), refreshServices()]);
     } finally {
       state = state.copyWith(busy: false);
     }

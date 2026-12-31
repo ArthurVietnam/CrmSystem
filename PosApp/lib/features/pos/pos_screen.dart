@@ -391,7 +391,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                           ? Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Expanded(child: _buildCatalog(pos, s)),
+                                Expanded(
+                                  child: _buildCatalog(pos, s, auth.printer.isLabelConfigured),
+                                ),
                                 const SizedBox(width: 12),
                                 SizedBox(width: 390, child: _buildCart(pos, s)),
                               ],
@@ -412,7 +414,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                 const SizedBox(height: 8),
                                 Expanded(
                                   child: _mobileTab == 0
-                                      ? _buildCatalog(pos, s)
+                                      ? _buildCatalog(pos, s, auth.printer.isLabelConfigured)
                                       : _buildCart(pos, s),
                                 ),
                               ],
@@ -689,11 +691,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
   }
 
-  Widget _buildCatalog(PosState pos, PosStrings s) {
+  String _formatQty(double qty) =>
+      qty == qty.roundToDouble() ? qty.toInt().toString() : qty.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+
+  Widget _buildCatalog(PosState pos, PosStrings s, bool labelPrinterEnabled) {
     final query = _searchCtrl.text.trim().toLowerCase();
     final filtered = query.isEmpty
         ? pos.services
-        : pos.services.where((svc) => svc.serviceName.toLowerCase().contains(query)).toList();
+        : pos.services.where((svc) {
+            final nameMatch = svc.serviceName.toLowerCase().contains(query);
+            final barcodeMatch = (svc.barcode ?? '').toLowerCase().contains(query);
+            return nameMatch || barcodeMatch;
+          }).toList();
 
     final countById = <String, int>{for (final c in pos.cart) c.serviceId: c.count};
     final disabled = pos.mode == PosMode.order ? !pos.canSell : pos.busy;
@@ -734,7 +743,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               : GridView.builder(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 230,
-                    mainAxisExtent: 92,
+                    mainAxisExtent: 106,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8,
                   ),
@@ -742,6 +751,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   itemBuilder: (_, idx) {
                     final svc = filtered[idx];
                     final qty = countById[svc.id] ?? 0;
+                    final outOfStock = svc.trackStock && svc.stockQty <= 0;
+                    final unitLabel = (svc.unit != null && svc.unit!.trim().isNotEmpty)
+                        ? svc.unit!.trim()
+                        : s.unitPcs;
                     return InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: disabled
@@ -795,13 +808,66 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                   ),
                               ],
                             ),
-                            Text(
-                              '${svc.price.toStringAsFixed(2)} ${s.currency}',
-                              style: const TextStyle(
-                                color: AppColors.brand,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                              ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '${svc.price.toStringAsFixed(2)} ${s.currency}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.brand,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                if (svc.trackStock)
+                                  Container(
+                                    margin: const EdgeInsets.only(left: 4),
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: outOfStock
+                                          ? AppColors.destructive.withValues(alpha: 0.12)
+                                          : AppColors.emeraldSoft,
+                                      borderRadius: BorderRadius.circular(99),
+                                      border: Border.all(
+                                        color: outOfStock
+                                            ? AppColors.destructive.withValues(alpha: 0.35)
+                                            : AppColors.emeraldBorder,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${_formatQty(svc.stockQty)} $unitLabel',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: outOfStock
+                                            ? AppColors.destructive
+                                            : AppColors.emerald,
+                                      ),
+                                    ),
+                                  ),
+                                if (labelPrinterEnabled)
+                                  SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: IconButton(
+                                      padding: EdgeInsets.zero,
+                                      tooltip: s.printLabel,
+                                      icon: const Icon(Icons.qr_code_2, size: 18, color: AppColors.inkSecondary),
+                                      onPressed: () async {
+                                        try {
+                                          await ref.read(posProvider.notifier).printLabel(svc);
+                                          _toast(s.printOk);
+                                        } catch (e) {
+                                          _toast(e.toString(), error: true);
+                                        }
+                                      },
+                                    ),
+                                  ),
+                              ],
                             ),
                           ],
                         ),

@@ -179,6 +179,29 @@ public sealed class CashShiftService : ICashShiftService
         return (await GetShiftDetailAsync(companyId, shift.Id))!;
     }
 
+    private async Task<bool> DeductStockAsync(Guid companyId, IEnumerable<(Guid ServiceId, decimal Qty)> items)
+    {
+        var grouped = items
+            .GroupBy(x => x.ServiceId)
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Qty));
+        if (grouped.Count == 0) return false;
+
+        var ids = grouped.Keys.ToList();
+        var services = await _db.Services
+            .Where(s => s.CompanyId == companyId && ids.Contains(s.Id) && s.TrackStock)
+            .ToListAsync();
+        if (services.Count == 0) return false;
+
+        foreach (var service in services)
+        {
+            if (grouped.TryGetValue(service.Id, out var qty) && qty > 0)
+            {
+                service.AdjustStock(-qty);
+            }
+        }
+        return true;
+    }
+
     public async Task<CashShiftSummaryDto> PayOrderAsync(
         Guid companyId,
         Guid orderId,
@@ -222,12 +245,21 @@ public sealed class CashShiftService : ICashShiftService
 
         order.RecordPayment(shift.Id, dto.PaymentMethod, cashAmount, cardAmount, tendered, changeDue);
         shift.AddSale(cashAmount, cardAmount);
+        var stockTouched = await DeductStockAsync(
+            companyId,
+            order.OrderServices
+                .Where(x => x.ServiceId.HasValue)
+                .Select(x => (x.ServiceId!.Value, (decimal)x.Count)));
 
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
         await _cache.RemoveAsync($"orders:{companyId}:all");
         await _cache.RemoveAsync($"orders:{companyId}:{orderId}");
+        if (stockTouched)
+        {
+            await _cache.RemoveAsync($"services:{companyId}:all");
+        }
 
         await _audit.RecordAsync(new AuditEntryInput(
             companyId,
@@ -296,12 +328,21 @@ public sealed class CashShiftService : ICashShiftService
 
         appointment.RecordPayment(shift.Id, dto.PaymentMethod, cashAmount, cardAmount, tendered, changeDue);
         shift.AddSale(cashAmount, cardAmount);
+        var stockTouched = await DeductStockAsync(
+            companyId,
+            appointment.AppointmentServices
+                .Where(x => x.ServiceId.HasValue)
+                .Select(x => (x.ServiceId!.Value, (decimal)x.Count)));
 
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
         await _cache.RemoveAsync($"appointments:{companyId}:all");
         await _cache.RemoveAsync($"appointments:{companyId}:{appointmentId}");
+        if (stockTouched)
+        {
+            await _cache.RemoveAsync($"services:{companyId}:all");
+        }
 
         await _audit.RecordAsync(new AuditEntryInput(
             companyId,

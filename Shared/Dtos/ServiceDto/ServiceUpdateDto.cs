@@ -12,4 +12,16 @@ public class ServiceUpdateDto
 
     [Range(0.01, double.MaxValue)]
     public decimal? Price { get; set; }
+
+    [MaxLength(64)]
+    public string? Barcode { get; set; }
+
+    public bool ClearBarcode { get; set; }
+
+    public bool? TrackStock { get; set; }
+
+    public decimal? StockQty { get; set; }
+
+    [MaxLength(20)]
+    public string? Unit { get; set; }
 }

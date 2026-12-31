@@ -150,14 +150,70 @@ class EscPosReceiptBuilder {
   }
 }
 
+/// Builds TSPL commands for barcode label printers (Xprinter XP-365B / 420B / etc.).
+class TsplLabelBuilder {
+  static String _sanitize(String raw) =>
+      raw.replaceAll('"', "'").replaceAll('\r', ' ').replaceAll('\n', ' ').trim();
+
+  static Uint8List buildProductLabel({
+    required PrinterSettings settings,
+    required PosStrings s,
+    required ServiceDto service,
+    int copies = 1,
+  }) {
+    final code = (service.barcode != null && service.barcode!.trim().isNotEmpty)
+        ? service.barcode!.trim()
+        : service.id.substring(0, service.id.length >= 8 ? 8 : service.id.length).toUpperCase();
+    final isEan13 = RegExp(r'^\d{13}$').hasMatch(code);
+    final barcodeType = isEan13 ? 'EAN13' : '128';
+    final name = _sanitize(service.serviceName);
+    final shortName = name.length > 26 ? name.substring(0, 26) : name;
+    final priceText = '${service.price.toStringAsFixed(2)} ${s.currency}';
+
+    final cmd = StringBuffer()
+      ..writeln('SIZE ${settings.labelWidthMm} mm, ${settings.labelHeightMm} mm')
+      ..writeln('GAP 2 mm, 0 mm')
+      ..writeln('DIRECTION 1')
+      ..writeln('CLS')
+      ..writeln('TEXT 16,16,"TSS24.BF2",0,1,1,"$shortName"')
+      ..writeln('TEXT 16,52,"TSS24.BF2",0,1,1,"$priceText"')
+      ..writeln('BARCODE 16,92,"$barcodeType",64,1,0,2,2,"$code"')
+      ..writeln('PRINT ${copies.clamp(1, 50)},1');
+
+    return Uint8List.fromList(utf8.encode(cmd.toString()));
+  }
+
+  static Uint8List buildTestLabel(PrinterSettings settings, PosStrings s) {
+    final dummy = ServiceDto(
+      id: 'TEST-001',
+      serviceName: 'DniestrCRM',
+      price: 100.00,
+      barcode: '2000000000018',
+    );
+    return buildProductLabel(settings: settings, s: s, service: dummy);
+  }
+}
+
 class LanTcpPrinter {
   Future<void> send(PrinterSettings settings, Uint8List bytes) async {
-    if (!settings.isConfigured) {
+    await sendToHost(settings.host, settings.port, bytes);
+  }
+
+  Future<void> sendLabel(PrinterSettings settings, Uint8List bytes) async {
+    if (!settings.isLabelConfigured) {
+      throw StateError('Label printer not configured');
+    }
+    await sendToHost(settings.labelHost, settings.labelPort, bytes);
+  }
+
+  Future<void> sendToHost(String host, int port, Uint8List bytes) async {
+    final cleanHost = host.trim();
+    if (cleanHost.isEmpty || port <= 0 || port > 65535) {
       throw StateError('Printer not configured');
     }
     final socket = await Socket.connect(
-      settings.host.trim(),
-      settings.port,
+      cleanHost,
+      port,
       timeout: const Duration(seconds: 4),
     );
     try {

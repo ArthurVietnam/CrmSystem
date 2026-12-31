@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dniestr_pos/core/i18n/pos_strings.dart';
@@ -58,5 +59,82 @@ void main() {
     expect(bytes[0], 0x1B);
     expect(bytes[1], 0x40); // ESC @
     expect(bytes.sublist(bytes.length - 4), [0x1D, 0x56, 0x42, 0x00]); // GS V 66 0 cut
+  });
+
+  test('parses ServiceDto with barcode and stock fields', () {
+    final svc = ServiceDto.fromJson({
+      'Id': 'svc-1',
+      'ServiceName': 'Шампунь 250 мл',
+      'Price': 85.5,
+      'Barcode': '4601234567890',
+      'TrackStock': true,
+      'StockQty': 12.5,
+      'Unit': 'шт',
+    });
+
+    expect(svc.barcode, '4601234567890');
+    expect(svc.trackStock, isTrue);
+    expect(svc.stockQty, 12.5);
+    expect(svc.unit, 'шт');
+  });
+
+  test('round-trips label printer settings JSON', () {
+    const original = PrinterSettings(
+      host: '192.168.1.50',
+      port: 9100,
+      paperMm: 80,
+      autoPrint: true,
+      labelHost: '192.168.1.51',
+      labelPort: 9100,
+      labelWidthMm: 40,
+      labelHeightMm: 30,
+    );
+    final decoded = PrinterSettings.fromJson(original.toJson());
+    expect(decoded.isLabelConfigured, isTrue);
+    expect(decoded.labelHost, '192.168.1.51');
+    expect(decoded.labelPort, 9100);
+    expect(decoded.labelWidthMm, 40);
+    expect(decoded.labelHeightMm, 30);
+    expect(const PrinterSettings().isLabelConfigured, isFalse);
+  });
+
+  test('builds TSPL product label using EAN13 and Code128 appropriately', () {
+    const cfg = PrinterSettings(
+      labelHost: '192.168.1.51',
+      labelWidthMm: 58,
+      labelHeightMm: 40,
+    );
+
+    final eanBytes = TsplLabelBuilder.buildProductLabel(
+      settings: cfg,
+      s: PosStrings.ru,
+      service: const ServiceDto(
+        id: 'svc-1',
+        serviceName: 'Кофе зерновой',
+        price: 120,
+        barcode: '4601234567890',
+      ),
+      copies: 2,
+    );
+    final eanCmd = utf8.decode(eanBytes);
+    expect(eanCmd, contains('SIZE 58 mm, 40 mm'));
+    expect(eanCmd, contains('BARCODE 16,92,"EAN13"'));
+    expect(eanCmd, contains('"4601234567890"'));
+    expect(eanCmd, contains('PRINT 2,1'));
+
+    final code128Bytes = TsplLabelBuilder.buildProductLabel(
+      settings: cfg,
+      s: PosStrings.ru,
+      service: const ServiceDto(
+        id: 'abcd1234-5678',
+        serviceName: 'Масло "Люкс"',
+        price: 55,
+      ),
+    );
+    final code128Cmd = utf8.decode(code128Bytes);
+    expect(code128Cmd, contains('BARCODE 16,92,"128"'));
+    expect(code128Cmd, contains('"ABCD1234"'));
+    expect(code128Cmd, contains("Масло 'Люкс'"));
+    expect(code128Cmd, contains('PRINT 1,1'));
   });
 }

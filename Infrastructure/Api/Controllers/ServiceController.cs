@@ -35,6 +35,10 @@ public class ServiceController : ControllerBase
             await _cacheService.RemoveAsync($"services:{companyId}:all");
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
+        catch (ConflictException ex)
+        {
+            return Conflict(new { code = "BARCODE_EXISTS", message = ex.Message });
+        }
         catch (PlanLimitException ex)
         {
             return StatusCode(403, ex.ToPayload());
@@ -90,6 +94,10 @@ public class ServiceController : ControllerBase
             await _cacheService.RemoveAsync($"services:{companyId}:all");
             return Ok();
         }
+        catch (ConflictException ex)
+        {
+            return Conflict(new { code = "BARCODE_EXISTS", message = ex.Message });
+        }
         catch (NotFoundException)
         {
             return NotFound("Service not found");
@@ -98,6 +106,50 @@ public class ServiceController : ControllerBase
         {
             _logger.LogError(ex, "Error while updating service {ServiceId}", dto.Id);
             return StatusCode(500, "Failed to update service.");
+        }
+    }
+
+    [AuthorizeNoSub]
+    [HttpGet("ByBarcode")]
+    public async Task<IActionResult> GetByBarcode([FromQuery] string barcode)
+    {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
+        try
+        {
+            var result = await _serviceService.GetByBarcodeAsync(barcode, companyId);
+            if (result == null)
+                return NotFound(new { code = "BARCODE_NOT_FOUND", message = "Service not found" });
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while looking up barcode");
+            return StatusCode(500, "Failed to look up barcode.");
+        }
+    }
+
+    [AuthorizeCompanyOrAdmin]
+    [HttpPost("{id:guid}/stock")]
+    public async Task<IActionResult> AdjustStock([FromRoute] Guid id, [FromBody] ServiceStockAdjustDto dto)
+    {
+        if (!User.TryGetCompanyId(out var companyId))
+            return Unauthorized();
+        try
+        {
+            var result = await _serviceService.AdjustStockAsync(id, dto, companyId);
+            await _cacheService.RemoveAsync($"services:{companyId}:{id}");
+            await _cacheService.RemoveAsync($"services:{companyId}:all");
+            return Ok(result);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound("Service not found");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while adjusting stock for {ServiceId}", id);
+            return StatusCode(500, "Failed to adjust stock.");
         }
     }
 
