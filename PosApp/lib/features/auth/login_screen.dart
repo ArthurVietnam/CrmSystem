@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/i18n/pos_strings.dart';
+import '../../core/network/api_client.dart';
+import '../../core/theme.dart';
+import 'auth_provider.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  late final TextEditingController _serverCtrl;
+  String _type = 'user';
+  bool _showServer = false;
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverCtrl = TextEditingController(text: ref.read(authProvider).apiBaseUrl);
+  }
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    _serverCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final s = ref.read(authProvider).strings;
+    if (_emailCtrl.text.trim().isEmpty || _passwordCtrl.text.isEmpty) return;
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      await ref.read(authProvider.notifier).login(
+            email: _emailCtrl.text,
+            password: _passwordCtrl.text,
+            type: _type,
+            apiUrl: _serverCtrl.text,
+          );
+    } on ApiException catch (e) {
+      setState(() {
+        _error = e.statusCode == 401 ? s.loginError : e.message;
+      });
+    } catch (e) {
+      setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = ref.watch(authProvider);
+    final s = auth.strings;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: AppColors.brand,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.point_of_sale, color: Colors.white, size: 22),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                s.appTitle,
+                                style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                          DropdownButton<AppLocale>(
+                            value: auth.locale,
+                            underline: const SizedBox.shrink(),
+                            items: const [
+                              DropdownMenuItem(value: AppLocale.ru, child: Text('RU')),
+                              DropdownMenuItem(value: AppLocale.ro, child: Text('RO')),
+                              DropdownMenuItem(value: AppLocale.en, child: Text('EN')),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) {
+                                ref.read(authProvider.notifier).setLocale(val);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      SegmentedButton<String>(
+                        segments: [
+                          ButtonSegment(value: 'user', label: Text(s.employeeTab), icon: const Icon(Icons.person_outline, size: 18)),
+                          ButtonSegment(value: 'company', label: Text(s.companyTab), icon: const Icon(Icons.business_outlined, size: 18)),
+                        ],
+                        selected: {_type},
+                        onSelectionChanged: (next) => setState(() => _type = next.first),
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(labelText: s.email),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _passwordCtrl,
+                        obscureText: true,
+                        onSubmitted: (_) => _submit(),
+                        decoration: InputDecoration(labelText: s.password),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => setState(() => _showServer = !_showServer),
+                          icon: const Icon(Icons.dns_outlined, size: 16),
+                          label: Text(s.serverSettings, style: const TextStyle(fontSize: 12)),
+                        ),
+                      ),
+                      if (_showServer) ...[
+                        TextField(
+                          controller: _serverCtrl,
+                          keyboardType: TextInputType.url,
+                          decoration: InputDecoration(
+                            labelText: s.serverSettings,
+                            hintText: 'https://api.muntyandev.ru',
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      if (_error != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFFECACA)),
+                          ),
+                          child: Text(
+                            _error!,
+                            style: const TextStyle(color: AppColors.destructive, fontSize: 13),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      ElevatedButton(
+                        onPressed: _submitting ? null : _submit,
+                        child: Text(_submitting ? s.loggingIn : s.login),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
