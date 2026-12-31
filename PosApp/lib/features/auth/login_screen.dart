@@ -21,6 +21,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _submitting = false;
   String? _error;
+  String? _errorDetail;
 
   @override
   void initState() {
@@ -43,7 +44,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _submitting = true;
       _error = null;
+      _errorDetail = null;
     });
+
+    final endpoint = _type == 'company' ? '/api/Auth/LoginByCompany' : '/api/Auth/LoginByUser';
+    final targetUrl = _serverCtrl.text.trim().replaceAll(RegExp(r'/+$'), '');
 
     try {
       await ref.read(authProvider.notifier).login(
@@ -63,9 +68,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         } else {
           _error = e.statusCode > 0 ? '[${e.statusCode}] ${e.message}' : e.message;
         }
+        _errorDetail = 'HTTP ${e.statusCode} · $targetUrl$endpoint · ${e.message}';
       });
     } catch (e) {
-      setState(() => _error = e.toString());
+      setState(() {
+        _error = e.toString();
+        _errorDetail = '$targetUrl$endpoint';
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -93,28 +102,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: AppColors.brand,
-                                  borderRadius: BorderRadius.circular(10),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.brand,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(Icons.point_of_sale, color: Colors.white, size: 22),
                                 ),
-                                child: const Icon(Icons.point_of_sale, color: Colors.white, size: 22),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                s.appTitle,
-                                style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.ink,
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Text(
+                                    s.appTitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           DropdownButton<AppLocale>(
                             value: auth.locale,
                             underline: const SizedBox.shrink(),
@@ -141,6 +157,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onSelectionChanged: (next) => setState(() {
                           _type = next.first;
                           _error = null;
+                          _errorDetail = null;
                         }),
                       ),
                       const SizedBox(height: 16),
@@ -206,9 +223,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFFFECACA)),
                           ),
-                          child: Text(
-                            _error!,
-                            style: const TextStyle(color: AppColors.destructive, fontSize: 13),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _error!,
+                                style: const TextStyle(color: AppColors.destructive, fontSize: 13),
+                              ),
+                              if (_errorDetail != null) ...[
+                                const SizedBox(height: 4),
+                                SelectableText(
+                                  _errorDetail!,
+                                  style: const TextStyle(
+                                    color: AppColors.inkMuted,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                         const SizedBox(height: 12),

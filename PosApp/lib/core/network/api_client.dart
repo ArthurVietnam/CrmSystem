@@ -47,9 +47,15 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final token = await store.getAccessToken();
-          if (token != null && token.isNotEmpty) {
-            options.headers['Authorization'] = 'Bearer $token';
+          final isPublicAuth = options.path == '/api/Auth/LoginByCompany' ||
+              options.path == '/api/Auth/LoginByUser' ||
+              options.path == '/api/Auth/CompanyRefresh' ||
+              options.path == '/api/Auth/UserRefresh';
+          if (!isPublicAuth) {
+            final token = await store.getAccessToken();
+            if (token != null && token.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
           }
           handler.next(options);
         },
