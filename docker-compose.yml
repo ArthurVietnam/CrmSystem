@@ -18,9 +18,11 @@ services:
       - ConnectionStrings__DefaultConnection=Host=crm-db;Port=5432;Database=${POSTGRES_DB:-devdb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
       - AdminSettings__ApiKey=${ADMIN_API_KEY:-}
       - AdminSettings__AuditDir=/app/audit
+      - DownloadsSettings__Dir=/app/downloads
     volumes:
       - data_protection_keys:/app/keys
       - admin_audit:/app/audit
+      - ./downloads:/app/downloads:ro
     networks:
       - crm-network
 

@@ -10,6 +10,7 @@ public static class RateLimitingSetup
     public const string AuthRefreshPolicy = "auth-refresh";
     public const string EmailCodePolicy = "email-code";
     public const string AdminPolicy = "admin";
+    public const string DownloadsPolicy = "downloads";
 
     public static IServiceCollection AddCrmRateLimiting(this IServiceCollection services)
     {
@@ -103,6 +104,16 @@ public static class RateLimitingSetup
                     factory: _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = 30,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                    }));
+
+            options.AddPolicy(DownloadsPolicy, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: $"downloads:{ClientIpResolver.GetClientIp(httpContext)}",
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 15,
                         Window = TimeSpan.FromMinutes(1),
                         QueueLimit = 0,
                     }));

@@ -11,6 +11,7 @@ services:
       - EmailSettings__SenderPassword=${EMAIL_PASSWORD:?EMAIL_PASSWORD is not set}
       - AdminSettings__ApiKey=${ADMIN_API_KEY:-}
       - AdminSettings__AuditDir=/app/audit
+      - DownloadsSettings__Dir=/app/downloads
 
   postgres:
     environment:

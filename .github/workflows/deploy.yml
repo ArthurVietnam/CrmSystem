@@ -163,6 +163,8 @@ jobs:
             set -euo pipefail
             cd ~/CrmBackend
             git pull origin main
+            mkdir -p ~/CrmBackend/downloads
+            chmod 755 ~/CrmBackend/downloads
 
             read_env() {
               local key="$1"
@@ -320,3 +322,62 @@ jobs:
         with:
           name: DniestrCRM-POS-Windows
           path: DniestrCRM-POS-Windows.zip
+
+  publish-pos:
+    needs: [changes, build-pos-android, build-pos-windows]
+    if: needs.changes.outputs.pos == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: DniestrCRM-POS-Android
+          path: pos-artifacts/android
+
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: DniestrCRM-POS-Windows
+          path: pos-artifacts/windows
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Prepare staging directory
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -euo pipefail
+            rm -rf ~/CrmBackend/downloads/staging
+            mkdir -p ~/CrmBackend/downloads/staging
+
+      - name: Upload POS binaries to staging
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "pos-artifacts/android/app-release.apk,pos-artifacts/windows/DniestrCRM-POS-Windows.zip"
+          target: "CrmBackend/downloads/staging"
+          strip_components: 2
+
+      - name: Atomically publish POS binaries
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -euo pipefail
+            cd ~/CrmBackend/downloads
+            mv -f staging/app-release.apk DniestrCRM-POS-Android.apk
+            mv -f staging/DniestrCRM-POS-Windows.zip DniestrCRM-POS-Windows.zip
+            chmod 644 DniestrCRM-POS-Android.apk DniestrCRM-POS-Windows.zip
+            chmod 755 ~/CrmBackend/downloads
+            rm -rf staging
+            ls -lh DniestrCRM-POS-Android.apk DniestrCRM-POS-Windows.zip

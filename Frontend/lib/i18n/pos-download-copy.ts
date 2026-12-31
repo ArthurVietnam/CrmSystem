@@ -38,9 +38,9 @@ const en: PosDownloadCopy = {
 
 export const POS_DOWNLOAD_COPY: Record<Locale, PosDownloadCopy> = { ru, ro, en }
 
-const DEFAULT_RELEASES_URL = "https://github.com/ArthurVietnam/CrmSystem/releases/latest"
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "")
 
 export const POS_DOWNLOAD_URLS = {
-  windows: process.env.NEXT_PUBLIC_POS_WINDOWS_URL || DEFAULT_RELEASES_URL,
-  android: process.env.NEXT_PUBLIC_POS_ANDROID_URL || DEFAULT_RELEASES_URL,
+  windows: process.env.NEXT_PUBLIC_POS_WINDOWS_URL || `${API_BASE_URL}/api/Downloads/pos/windows`,
+  android: process.env.NEXT_PUBLIC_POS_ANDROID_URL || `${API_BASE_URL}/api/Downloads/pos/android`,
 }
