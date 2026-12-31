@@ -11,7 +11,7 @@ import type { LandingCopy } from "@/lib/i18n/landing-copy"
 export function LandingHeroActions({ copy }: { copy: LandingCopy }) {
   const { isAuthenticated, userType, isLoading } = useAuth()
   const { locale } = useLanguage()
-  const dashboardHref = userType === "company" ? "/company/dashboard" : "/user/pos"
+  const dashboardHref = userType === "company" ? "/company/dashboard" : "/user/orders"
 
   if (!isLoading && isAuthenticated) {
     return (

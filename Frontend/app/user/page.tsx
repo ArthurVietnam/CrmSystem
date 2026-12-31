@@ -7,7 +7,7 @@ export default function UserIndexRedirect() {
   const router = useRouter()
 
   useEffect(() => {
-    router.replace("/user/pos")
+    router.replace("/user/orders")
   }, [router])
 
   return null

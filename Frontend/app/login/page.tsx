@@ -29,7 +29,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      router.replace(userType === "company" ? "/company/dashboard" : "/user/pos")
+      router.replace(userType === "company" ? "/company/dashboard" : "/user/orders")
     }
   }, [authLoading, isAuthenticated, userType, router])
 
@@ -46,7 +46,7 @@ export default function LoginPage() {
       await login(formData.get("email") as string, formData.get("password") as string, type)
       trackEvent("login_succeeded", { user_type: type, locale })
       toast({ title: app.auth.loginSuccessTitle, description: app.auth.loginSuccessDesc })
-      router.push(type === "company" ? "/company/dashboard" : "/user/pos")
+      router.push(type === "company" ? "/company/dashboard" : "/user/orders")
     } catch (error) {
       trackEvent("login_failed", { user_type: type, locale })
       toast({

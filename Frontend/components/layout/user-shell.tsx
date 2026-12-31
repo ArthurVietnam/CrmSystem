@@ -4,7 +4,7 @@ import type React from "react"
 import { useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { Calculator, LogOut, ShoppingCart, User, Users, Wrench } from "lucide-react"
+import { LogOut, ShoppingCart, User, Users, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiCalendar } from "@/components/icons/jiggicons"
@@ -13,14 +13,13 @@ import { useAuth } from "@/lib/context/auth-context"
 import { SubscriptionProvider } from "@/lib/context/subscription-context"
 import { TrialBanner } from "@/components/layout/trial-banner"
 import { useLanguage } from "@/lib/i18n/language-context"
-import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { cn } from "@/lib/utils"
 
 export function UserShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const { isAuthenticated, userType, logout, isLoading } = useAuth()
-  const { app, locale } = useLanguage()
+  const { app } = useLanguage()
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || userType !== "user")) {
@@ -34,7 +33,6 @@ export function UserShell({ children }: { children: React.ReactNode }) {
   }
 
   const navItems = [
-    { href: "/user/pos", label: POS_COPY[locale].navLabel, icon: () => <Calculator className="h-4 w-4" aria-hidden="true" /> },
     { href: "/user/orders", label: app.navUser.orders, icon: () => <ShoppingCart className="h-4 w-4" aria-hidden="true" /> },
     { href: "/user/appointments", label: app.navUser.appointments, icon: () => <JiggiCalendar className="h-4 w-4" /> },
     { href: "/user/clients", label: app.navUser.clients, icon: () => <Users className="h-4 w-4" aria-hidden="true" /> },
