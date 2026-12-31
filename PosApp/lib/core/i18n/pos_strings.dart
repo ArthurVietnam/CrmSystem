@@ -169,11 +169,6 @@ class PosStrings {
   String get paperWidth => _pick('Ширина ленты', 'Lățime rolă', 'Paper width');
   String get autoPrint => _pick('Автопечать чека после оплаты', 'Tipărire automată după plată', 'Auto-print after payment');
   String get testPrint => _pick('Тестовый чек', 'Bon de test', 'Test receipt');
-  String get labelPrinterSection => _pick('Принтер этикеток (TSPL по LAN)', 'Imprimantă etichete (TSPL LAN)', 'Label printer (TSPL LAN)');
-  String get labelSize => _pick('Размер этикетки', 'Dimensiune etichetă', 'Label size');
-  String get testLabel => _pick('Тестовая этикетка', 'Etichetă de test', 'Test label');
-  String get printLabel => _pick('Печать этикетки', 'Tipărește eticheta', 'Print label');
-  String get labelPrinterDisabled => _pick('Принтер этикеток не настроен', 'Imprimanta de etichete nu este configurată', 'Label printer not configured');
   String get unitPcs => _pick('шт', 'buc', 'pcs');
   String get languageLabel => _pick('Язык', 'Limbă', 'Language');
   String get updatesSection => _pick('Обновления', 'Actualizări', 'Updates');

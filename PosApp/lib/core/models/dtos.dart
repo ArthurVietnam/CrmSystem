@@ -401,24 +401,15 @@ class PrinterSettings {
   final int port;
   final int paperMm; // 58 or 80
   final bool autoPrint;
-  final String labelHost;
-  final int labelPort;
-  final int labelWidthMm; // 58 or 40
-  final int labelHeightMm; // 40 or 30
 
   const PrinterSettings({
     this.host = '',
     this.port = 9100,
     this.paperMm = 58,
     this.autoPrint = false,
-    this.labelHost = '',
-    this.labelPort = 9100,
-    this.labelWidthMm = 58,
-    this.labelHeightMm = 40,
   });
 
   bool get isConfigured => host.trim().isNotEmpty && port > 0 && port <= 65535;
-  bool get isLabelConfigured => labelHost.trim().isNotEmpty && labelPort > 0 && labelPort <= 65535;
   int get charsPerLine => paperMm >= 80 ? 48 : 32;
 
   PrinterSettings copyWith({
@@ -426,20 +417,12 @@ class PrinterSettings {
     int? port,
     int? paperMm,
     bool? autoPrint,
-    String? labelHost,
-    int? labelPort,
-    int? labelWidthMm,
-    int? labelHeightMm,
   }) =>
       PrinterSettings(
         host: host ?? this.host,
         port: port ?? this.port,
         paperMm: paperMm ?? this.paperMm,
         autoPrint: autoPrint ?? this.autoPrint,
-        labelHost: labelHost ?? this.labelHost,
-        labelPort: labelPort ?? this.labelPort,
-        labelWidthMm: labelWidthMm ?? this.labelWidthMm,
-        labelHeightMm: labelHeightMm ?? this.labelHeightMm,
       );
 
   Map<String, dynamic> toJson() => {
@@ -447,10 +430,6 @@ class PrinterSettings {
         'port': port,
         'paperMm': paperMm,
         'autoPrint': autoPrint,
-        'labelHost': labelHost,
-        'labelPort': labelPort,
-        'labelWidthMm': labelWidthMm,
-        'labelHeightMm': labelHeightMm,
       };
 
   factory PrinterSettings.fromJson(Map<String, dynamic> j) => PrinterSettings(
@@ -458,9 +437,5 @@ class PrinterSettings {
         port: _toInt(j['port']) == 0 ? 9100 : _toInt(j['port']),
         paperMm: _toInt(j['paperMm']) == 80 ? 80 : 58,
         autoPrint: j['autoPrint'] == true,
-        labelHost: (j['labelHost'] ?? '').toString(),
-        labelPort: _toInt(j['labelPort']) == 0 ? 9100 : _toInt(j['labelPort']),
-        labelWidthMm: _toInt(j['labelWidthMm']) == 40 ? 40 : 58,
-        labelHeightMm: _toInt(j['labelHeightMm']) == 30 ? 30 : 40,
       );
 }

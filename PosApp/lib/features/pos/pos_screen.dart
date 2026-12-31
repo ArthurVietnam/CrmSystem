@@ -459,7 +459,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Expanded(
-                                  child: _buildCatalog(pos, s, auth.printer.isLabelConfigured),
+                                  child: _buildCatalog(pos, s),
                                 ),
                                 const SizedBox(width: 12),
                                 SizedBox(width: 390, child: _buildCart(pos, s)),
@@ -481,7 +481,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                 const SizedBox(height: 8),
                                 Expanded(
                                   child: _mobileTab == 0
-                                      ? _buildCatalog(pos, s, auth.printer.isLabelConfigured)
+                                      ? _buildCatalog(pos, s)
                                       : _buildCart(pos, s),
                                 ),
                               ],
@@ -807,7 +807,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   String _formatQty(double qty) =>
       qty == qty.roundToDouble() ? qty.toInt().toString() : qty.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
 
-  Widget _buildCatalog(PosState pos, PosStrings s, bool labelPrinterEnabled) {
+  Widget _buildCatalog(PosState pos, PosStrings s) {
     final query = _searchCtrl.text.trim().toLowerCase();
     final filtered = query.isEmpty
         ? pos.services
@@ -963,24 +963,6 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                             ? AppColors.destructive
                                             : AppColors.emerald,
                                       ),
-                                    ),
-                                  ),
-                                if (labelPrinterEnabled)
-                                  SizedBox(
-                                    width: 28,
-                                    height: 28,
-                                    child: IconButton(
-                                      padding: EdgeInsets.zero,
-                                      tooltip: s.printLabel,
-                                      icon: const Icon(Icons.qr_code_2, size: 18, color: AppColors.inkSecondary),
-                                      onPressed: () async {
-                                        try {
-                                          await ref.read(posProvider.notifier).printLabel(svc);
-                                          _toast(s.printOk);
-                                        } catch (e) {
-                                          _toast(e.toString(), error: true);
-                                        }
-                                      },
                                     ),
                                   ),
                               ],

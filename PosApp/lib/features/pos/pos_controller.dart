@@ -224,17 +224,6 @@ class PosController extends Notifier<PosState> {
     return addService(svc) ? svc : null;
   }
 
-  Future<void> printLabel(ServiceDto service, {int copies = 1}) async {
-    final auth = ref.read(authProvider);
-    final bytes = TsplLabelBuilder.buildProductLabel(
-      settings: auth.printer,
-      s: auth.strings,
-      service: service,
-      copies: copies,
-    );
-    await _printer.sendLabel(auth.printer, bytes);
-  }
-
   bool updateQty(String serviceId, int delta) {
     if (delta > 0) {
       final svcIdx = state.services.indexWhere((s) => s.id == serviceId);

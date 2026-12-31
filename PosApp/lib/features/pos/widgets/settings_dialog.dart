@@ -31,14 +31,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
   late TextEditingController _portCtrl;
   late int _paperMm;
   late bool _autoPrint;
-  late TextEditingController _labelHostCtrl;
-  late TextEditingController _labelPortCtrl;
-  late int _labelWidthMm;
-  late int _labelHeightMm;
   String? _status;
   bool _testing = false;
-  String? _labelStatus;
-  bool _testingLabel = false;
   String _appVersion = '';
   bool _checkingUpdate = false;
   String? _updateStatus;
@@ -51,10 +45,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
     _portCtrl = TextEditingController(text: widget.printer.port.toString());
     _paperMm = widget.printer.paperMm;
     _autoPrint = widget.printer.autoPrint;
-    _labelHostCtrl = TextEditingController(text: widget.printer.labelHost);
-    _labelPortCtrl = TextEditingController(text: widget.printer.labelPort.toString());
-    _labelWidthMm = widget.printer.labelWidthMm;
-    _labelHeightMm = widget.printer.labelHeightMm;
     PackageInfo.fromPlatform().then((info) {
       if (mounted) {
         setState(() => _appVersion = 'v${info.version} (${info.buildNumber})');
@@ -87,8 +77,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
   void dispose() {
     _hostCtrl.dispose();
     _portCtrl.dispose();
-    _labelHostCtrl.dispose();
-    _labelPortCtrl.dispose();
     super.dispose();
   }
 
@@ -97,10 +85,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
         port: int.tryParse(_portCtrl.text.trim()) ?? 9100,
         paperMm: _paperMm,
         autoPrint: _autoPrint,
-        labelHost: _labelHostCtrl.text.trim(),
-        labelPort: int.tryParse(_labelPortCtrl.text.trim()) ?? 9100,
-        labelWidthMm: _labelWidthMm,
-        labelHeightMm: _labelHeightMm,
       );
 
   Future<void> _testPrint() async {
@@ -122,28 +106,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
       if (mounted) setState(() => _status = e.toString());
     } finally {
       if (mounted) setState(() => _testing = false);
-    }
-  }
-
-  Future<void> _testLabelPrint() async {
-    final s = PosStrings.of(_locale);
-    final cfg = _current;
-    if (!cfg.isLabelConfigured) {
-      setState(() => _labelStatus = s.labelPrinterDisabled);
-      return;
-    }
-    setState(() {
-      _testingLabel = true;
-      _labelStatus = null;
-    });
-    try {
-      final bytes = TsplLabelBuilder.buildTestLabel(cfg, s);
-      await _tcpPrinter.sendLabel(cfg, bytes);
-      if (mounted) setState(() => _labelStatus = s.printOk);
-    } catch (e) {
-      if (mounted) setState(() => _labelStatus = e.toString());
-    } finally {
-      if (mounted) setState(() => _testingLabel = false);
     }
   }
 
@@ -227,67 +189,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
               if (_status != null) ...[
                 const SizedBox(height: 6),
                 Text(_status!, style: const TextStyle(fontSize: 12, color: AppColors.brand)),
-              ],
-              const SizedBox(height: 14),
-              const Divider(height: 1),
-              const SizedBox(height: 14),
-              Text(s.labelPrinterSection, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: _labelHostCtrl,
-                      decoration: InputDecoration(
-                        labelText: s.printerHost,
-                        hintText: '192.168.1.51',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _labelPortCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: s.printerPort),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Text('${s.labelSize}:', style: const TextStyle(fontSize: 13)),
-                  const SizedBox(width: 10),
-                  ChoiceChip(
-                    label: const Text('58×40 mm'),
-                    selected: _labelWidthMm == 58,
-                    onSelected: (_) => setState(() {
-                      _labelWidthMm = 58;
-                      _labelHeightMm = 40;
-                    }),
-                  ),
-                  const SizedBox(width: 6),
-                  ChoiceChip(
-                    label: const Text('40×30 mm'),
-                    selected: _labelWidthMm == 40,
-                    onSelected: (_) => setState(() {
-                      _labelWidthMm = 40;
-                      _labelHeightMm = 30;
-                    }),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: _testingLabel ? null : _testLabelPrint,
-                icon: const Icon(Icons.qr_code_2, size: 18),
-                label: Text(s.testLabel),
-              ),
-              if (_labelStatus != null) ...[
-                const SizedBox(height: 6),
-                Text(_labelStatus!, style: const TextStyle(fontSize: 12, color: AppColors.brand)),
               ],
               const SizedBox(height: 14),
               const Divider(height: 1),
