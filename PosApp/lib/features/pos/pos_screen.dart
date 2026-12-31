@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import '../../core/i18n/pos_strings.dart';
 import '../../core/models/dtos.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme.dart';
+import '../../core/updates/app_updater.dart';
 import '../auth/auth_provider.dart';
 import 'pos_controller.dart';
 import 'widgets/pay_dialog.dart';
@@ -34,6 +36,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   String? _selectedClientId;
   DateTime _appointmentTime = DateTime.now().add(const Duration(hours: 1));
   int _mobileTab = 0; // 0 = catalog, 1 = cart
+  ReleaseArtifactInfo? _availableUpdate;
+  bool _updateDismissed = false;
+  bool _updating = false;
+  double _updateProgress = 0;
 
   @override
   void initState() {
@@ -41,6 +47,50 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     _clockTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() => _now = DateTime.now().toUtc());
     });
+    Future.microtask(_silentUpdateCheck);
+  }
+
+  Future<void> _silentUpdateCheck() async {
+    try {
+      final apiUrl = ref.read(authProvider).apiBaseUrl;
+      final res = await AppUpdater.check(apiUrl);
+      if (mounted && res.hasUpdate && res.remote != null) {
+        setState(() => _availableUpdate = res.remote);
+      }
+    } catch (_) {
+      // Offline/unavailable update endpoint must never block POS work.
+    }
+  }
+
+  Future<void> _runUpdate(ReleaseArtifactInfo remote, PosStrings s) async {
+    final apiUrl = ref.read(authProvider).apiBaseUrl;
+    if (Platform.isAndroid) {
+      try {
+        await AppUpdater.openAndroidDownload(apiUrl);
+      } catch (e) {
+        _toast(e.toString(), error: true);
+      }
+      return;
+    }
+    setState(() {
+      _updating = true;
+      _updateProgress = 0;
+    });
+    try {
+      await AppUpdater.downloadAndInstallWindows(
+        apiUrl,
+        remote,
+        onProgress: (p) {
+          if (mounted) setState(() => _updateProgress = p);
+        },
+      );
+    } on StateError {
+      _toast(s.updateVerifyFailed, error: true);
+    } catch (e) {
+      _toast(e.toString(), error: true);
+    } finally {
+      if (mounted) setState(() => _updating = false);
+    }
   }
 
   @override
@@ -386,6 +436,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               children: [
                 _buildShiftBar(auth, pos, s, activeShift, expired),
                 const SizedBox(height: 10),
+                if (_availableUpdate != null && !_updateDismissed) ...[
+                  _buildUpdateBanner(_availableUpdate!, s),
+                  const SizedBox(height: 10),
+                ],
                 if (activeShift == null || expired)
                   if (pos.mode != PosMode.appointment) ...[
                     _buildClosedShiftBanner(auth, pos, s, activeShift == null, expired),
@@ -550,6 +604,52 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildUpdateBanner(ReleaseArtifactInfo remote, PosStrings s) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.brandSoft,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.brand.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.system_update_alt, size: 18, color: AppColors.brand),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _updating
+                      ? '${s.downloadingUpdate} ${(_updateProgress * 100).round()}%'
+                      : s.updateAvailable('${remote.version} (${remote.build})'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink),
+                ),
+              ),
+              if (!_updating) ...[
+                ElevatedButton(
+                  onPressed: () => _runUpdate(remote, s),
+                  child: Text(s.updateNow),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() => _updateDismissed = true),
+                  icon: const Icon(Icons.close, size: 18),
+                ),
+              ],
+            ],
+          ),
+          if (_updating) ...[
+            const SizedBox(height: 6),
+            LinearProgressIndicator(value: _updateProgress > 0 ? _updateProgress : null),
+          ],
+        ],
       ),
     );
   }

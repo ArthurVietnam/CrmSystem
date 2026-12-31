@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dniestr_pos/core/i18n/pos_strings.dart';
 import 'package:dniestr_pos/core/models/dtos.dart';
 import 'package:dniestr_pos/core/network/api_client.dart';
 import 'package:dniestr_pos/core/printing/printer_service.dart';
+import 'package:dniestr_pos/core/updates/app_updater.dart';
 
 void main() {
   test('parses crm_refresh_token from Set-Cookie header', () {
@@ -136,5 +138,49 @@ void main() {
     expect(code128Cmd, contains('"ABCD1234"'));
     expect(code128Cmd, contains("Масло 'Люкс'"));
     expect(code128Cmd, contains('PRINT 1,1'));
+  });
+
+  test('parses AppUpdateManifest and compares build numbers', () {
+    final manifest = AppUpdateManifest.fromJson({
+      'windows': {
+        'version': '1.0.12',
+        'build': 12,
+        'sha256': 'AABBCCDD' * 8,
+        'fileName': 'DniestrCRM-POS-Setup.exe',
+        'sizeBytes': 123456,
+      },
+      'android': {
+        'version': '1.0.12',
+        'build': 12,
+        'sha256': '11223344' * 8,
+        'fileName': 'DniestrCRM-POS-Android.apk',
+        'sizeBytes': 234567,
+      },
+    });
+
+    expect(manifest.windows?.version, '1.0.12');
+    expect(manifest.windows?.build, 12);
+    expect(manifest.windows?.sha256, 'aabbccdd' * 8);
+    expect(isNewerBuild(11, manifest.windows!.build), isTrue);
+    expect(isNewerBuild(12, manifest.windows!.build), isFalse);
+    expect(isNewerBuild(13, manifest.windows!.build), isFalse);
+    expect(isNewerBuild(1, 0), isFalse);
+  });
+
+  test('verifies SHA-256 and deletes file on mismatch', () async {
+    final dir = await Directory.systemTemp.createTemp('dniestr_pos_sha_test_');
+    addTearDown(() async {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+
+    final file = File('${dir.path}${Platform.pathSeparator}payload.bin');
+    await file.writeAsBytes(utf8.encode('hello'));
+    const expected = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
+
+    expect(await verifyFileSha256(file, expected), isTrue);
+    expect(await file.exists(), isTrue);
+
+    expect(await verifyFileSha256(file, '0' * 64), isFalse);
+    expect(await file.exists(), isFalse);
   });
 }

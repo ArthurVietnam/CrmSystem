@@ -285,13 +285,21 @@ jobs:
 
       - name: Build Android APK
         working-directory: PosApp
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release --build-name="1.0.${{ github.run_number }}" --build-number="${{ github.run_number }}"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          SIZE=$(stat -c%s "$APK")
+          printf '{"version":"1.0.%s","build":%s,"sha256":"%s","fileName":"DniestrCRM-POS-Android.apk","sizeBytes":%s}\n' "${{ github.run_number }}" "${{ github.run_number }}" "$SHA" "$SIZE" > build/app/outputs/flutter-apk/android-meta.json
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: DniestrCRM-POS-Android
-          path: PosApp/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+          path: |
+            PosApp/build/app/outputs/flutter-apk/app-release.apk
+            PosApp/build/app/outputs/flutter-apk/android-meta.json
 
   build-pos-windows:
     needs: changes
@@ -312,16 +320,37 @@ jobs:
 
       - name: Build Windows Release
         working-directory: PosApp
-        run: flutter build windows --release
+        run: flutter build windows --release --build-name="1.0.${{ github.run_number }}" --build-number="${{ github.run_number }}"
 
-      - name: Package Windows bundle
-        run: Compress-Archive -Path PosApp/build/windows/x64/runner/Release/* -DestinationPath DniestrCRM-POS-Windows.zip
+      - name: Build Inno Setup installer
+        working-directory: PosApp
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DMyAppVersion=1.0.${{ github.run_number }}" "installer.iss"
+          $exe = "build\installer\DniestrCRM-POS-Setup.exe"
+          $sha = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $size = (Get-Item $exe).Length
+          $meta = @{
+            version = "1.0.${{ github.run_number }}"
+            build = [int]"${{ github.run_number }}"
+            sha256 = $sha
+            fileName = "DniestrCRM-POS-Setup.exe"
+            sizeBytes = $size
+          } | ConvertTo-Json -Compress
+          [System.IO.File]::WriteAllText((Join-Path $PWD "build\installer\windows-meta.json"), $meta, (New-Object System.Text.UTF8Encoding $false))
 
-      - name: Upload Windows artifact
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: DniestrCRM-POS-Windows
-          path: DniestrCRM-POS-Windows.zip
+          retention-days: 7
+          path: |
+            PosApp/build/installer/DniestrCRM-POS-Setup.exe
+            PosApp/build/installer/windows-meta.json
 
   publish-pos:
     needs: [changes, build-pos-android, build-pos-windows]
@@ -339,6 +368,12 @@ jobs:
         with:
           name: DniestrCRM-POS-Windows
           path: pos-artifacts/windows
+
+      - name: Compose version.json
+        run: |
+          mkdir -p pos-artifacts/meta
+          printf '{"windows":%s,"android":%s}\n' "$(cat pos-artifacts/windows/windows-meta.json)" "$(cat pos-artifacts/android/android-meta.json)" > pos-artifacts/meta/version.json
+          cat pos-artifacts/meta/version.json
 
       - name: Connect to Tailscale
         uses: tailscale/github-action@v2
@@ -362,7 +397,7 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "pos-artifacts/android/app-release.apk,pos-artifacts/windows/DniestrCRM-POS-Windows.zip"
+          source: "pos-artifacts/android/app-release.apk,pos-artifacts/windows/DniestrCRM-POS-Setup.exe,pos-artifacts/meta/version.json"
           target: "CrmBackend/downloads/staging"
           strip_components: 2
 
@@ -376,8 +411,10 @@ jobs:
             set -euo pipefail
             cd ~/CrmBackend/downloads
             mv -f staging/app-release.apk DniestrCRM-POS-Android.apk
-            mv -f staging/DniestrCRM-POS-Windows.zip DniestrCRM-POS-Windows.zip
-            chmod 644 DniestrCRM-POS-Android.apk DniestrCRM-POS-Windows.zip
+            mv -f staging/DniestrCRM-POS-Setup.exe DniestrCRM-POS-Setup.exe
+            mv -f staging/version.json version.json
+            rm -f DniestrCRM-POS-Windows.zip
+            chmod 644 DniestrCRM-POS-Android.apk DniestrCRM-POS-Setup.exe version.json
             chmod 755 ~/CrmBackend/downloads
             rm -rf staging
-            ls -lh DniestrCRM-POS-Android.apk DniestrCRM-POS-Windows.zip
+            ls -lh DniestrCRM-POS-Android.apk DniestrCRM-POS-Setup.exe version.json

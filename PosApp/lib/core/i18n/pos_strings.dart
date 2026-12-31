@@ -176,6 +176,15 @@ class PosStrings {
   String get labelPrinterDisabled => _pick('Принтер этикеток не настроен', 'Imprimanta de etichete nu este configurată', 'Label printer not configured');
   String get unitPcs => _pick('шт', 'buc', 'pcs');
   String get languageLabel => _pick('Язык', 'Limbă', 'Language');
+  String get updatesSection => _pick('Обновления', 'Actualizări', 'Updates');
+  String get checkUpdates => _pick('Проверить обновления', 'Verifică actualizări', 'Check for updates');
+  String get upToDate => _pick('Установлена последняя версия', 'Este instalată ultima versiune', 'You are up to date');
+  String updateAvailable(String version) =>
+      _pick('Доступна версия $version', 'Versiune nouă $version', 'Update $version available');
+  String get updateNow => _pick('Обновить', 'Actualizează', 'Update');
+  String get downloadingUpdate => _pick('Загрузка обновления...', 'Se descarcă...', 'Downloading update...');
+  String get updateVerifyFailed =>
+      _pick('Ошибка проверки целостности файла (SHA-256)', 'Eroare verificare integritate (SHA-256)', 'Integrity check failed (SHA-256)');
 
   String get refundTitle => _pick('Оформить возврат', 'Înregistrează retur', 'Issue refund');
   String get refundAmount => _pick('Сумма возврата', 'Sumă retur', 'Refund amount');

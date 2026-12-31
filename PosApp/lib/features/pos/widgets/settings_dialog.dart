@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/i18n/pos_strings.dart';
 import '../../../core/models/dtos.dart';
 import '../../../core/printing/printer_service.dart';
 import '../../../core/theme.dart';
+import '../../../core/updates/app_updater.dart';
 
 class SettingsDialog extends StatefulWidget {
   final AppLocale locale;
@@ -37,6 +39,9 @@ class _SettingsDialogState extends State<SettingsDialog> {
   bool _testing = false;
   String? _labelStatus;
   bool _testingLabel = false;
+  String _appVersion = '';
+  bool _checkingUpdate = false;
+  String? _updateStatus;
 
   @override
   void initState() {
@@ -50,6 +55,32 @@ class _SettingsDialogState extends State<SettingsDialog> {
     _labelPortCtrl = TextEditingController(text: widget.printer.labelPort.toString());
     _labelWidthMm = widget.printer.labelWidthMm;
     _labelHeightMm = widget.printer.labelHeightMm;
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) {
+        setState(() => _appVersion = 'v${info.version} (${info.buildNumber})');
+      }
+    }).catchError((_) {});
+  }
+
+  Future<void> _checkUpdates() async {
+    final s = PosStrings.of(_locale);
+    setState(() {
+      _checkingUpdate = true;
+      _updateStatus = null;
+    });
+    try {
+      final res = await AppUpdater.check(widget.apiBaseUrl);
+      if (!mounted) return;
+      setState(() {
+        _updateStatus = res.hasUpdate && res.remote != null
+            ? s.updateAvailable('${res.remote!.version} (${res.remote!.build})')
+            : s.upToDate;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _updateStatus = e.toString());
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
   }
 
   @override
@@ -257,6 +288,27 @@ class _SettingsDialogState extends State<SettingsDialog> {
               if (_labelStatus != null) ...[
                 const SizedBox(height: 6),
                 Text(_labelStatus!, style: const TextStyle(fontSize: 12, color: AppColors.brand)),
+              ],
+              const SizedBox(height: 14),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(s.updatesSection, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  if (_appVersion.isNotEmpty)
+                    Text(_appVersion, style: const TextStyle(fontSize: 11, color: AppColors.inkMuted)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _checkingUpdate ? null : _checkUpdates,
+                icon: const Icon(Icons.system_update_alt, size: 18),
+                label: Text(s.checkUpdates),
+              ),
+              if (_updateStatus != null) ...[
+                const SizedBox(height: 6),
+                Text(_updateStatus!, style: const TextStyle(fontSize: 12, color: AppColors.brand)),
               ],
               const SizedBox(height: 12),
               Text(
