@@ -1,11 +1,14 @@
 "use client"
 
 import type React from "react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { LogOut, ShoppingCart, User, Users, Wrench } from "lucide-react"
+import { Download, LogOut, ShoppingCart, User, Users, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { PosDownloadActions } from "@/components/shifts/pos-download-card"
+import { POS_DOWNLOAD_COPY } from "@/lib/i18n/pos-download-copy"
 import { BrandMark } from "@/components/brand-mark"
 import { JiggiCalendar } from "@/components/icons/jiggicons"
 import { LanguageSwitcher } from "@/components/language-switcher"
@@ -19,7 +22,9 @@ export function UserShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const { isAuthenticated, userType, logout, isLoading } = useAuth()
-  const { app } = useLanguage()
+  const { app, locale } = useLanguage()
+  const downloadCopy = POS_DOWNLOAD_COPY[locale]
+  const [downloadOpen, setDownloadOpen] = useState(false)
 
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || userType !== "user")) {
@@ -98,6 +103,14 @@ export function UserShell({ children }: { children: React.ReactNode }) {
                     </Link>
                   )
                 })}
+                <button
+                  type="button"
+                  onClick={() => setDownloadOpen(true)}
+                  className="pressable flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] hover:bg-white/70 hover:text-[var(--ink)] md:mt-3 md:border-t md:border-[var(--rule)] md:rounded-t-none md:pt-3"
+                >
+                  <Download className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" />
+                  {downloadCopy.navLabel}
+                </button>
               </nav>
             </aside>
 
@@ -108,6 +121,19 @@ export function UserShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </div>
+
+      <Dialog open={downloadOpen} onOpenChange={setDownloadOpen}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>{downloadCopy.title}</DialogTitle>
+            <DialogDescription>{downloadCopy.subtitle}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 pt-1">
+            <PosDownloadActions />
+            <p className="text-xs text-muted-foreground">{downloadCopy.hint}</p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </SubscriptionProvider>
   )
 }

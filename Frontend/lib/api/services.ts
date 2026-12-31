@@ -1,5 +1,10 @@
 import { apiClient } from "./client"
-import type { ServiceReadDto, ServiceCreateDto, ServiceUpdateDto } from "../types/dtos"
+import type {
+  ServiceReadDto,
+  ServiceCreateDto,
+  ServiceUpdateDto,
+  ServiceStockAdjustDto,
+} from "../types/dtos"
 
 export const servicesApi = {
   async getAll(): Promise<ServiceReadDto[]> {
@@ -36,5 +41,13 @@ export const servicesApi = {
 
   async getByDateRange(startDate: string, endDate: string): Promise<ServiceReadDto[]> {
     return apiClient.get<ServiceReadDto[]>(`/api/Service/GetByDateRange?startDate=${startDate}&endDate=${endDate}`)
+  },
+
+  async getByBarcode(barcode: string): Promise<ServiceReadDto> {
+    return apiClient.get<ServiceReadDto>(`/api/Service/ByBarcode?barcode=${encodeURIComponent(barcode)}`)
+  },
+
+  async adjustStock(id: string, data: ServiceStockAdjustDto): Promise<ServiceReadDto> {
+    return apiClient.post<ServiceReadDto>(`/api/Service/${id}/stock`, data)
   },
 }

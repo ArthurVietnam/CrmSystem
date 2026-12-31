@@ -32,4 +32,10 @@ public class ServiceRepository : BaseRepository<Service>, IServiceRepository
             .Take(count)
             .ToListAsync();
     }
+
+    public async Task<Service?> GetByBarcodeAsync(string barcode, Guid companyId)
+    {
+        return await _dbSet
+            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.Barcode == barcode);
+    }
 }

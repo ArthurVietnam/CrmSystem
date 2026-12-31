@@ -30,14 +30,31 @@ public class ServiceService
     {
         s.Id,
         s.ServiceName,
-        s.Price
+        s.Price,
+        s.Barcode,
+        s.TrackStock,
+        s.StockQty,
+        s.Unit
     };
+
+    private async Task EnsureBarcodeUniqueAsync(Guid companyId, string? barcode, Guid? excludeId = null)
+    {
+        var normalized = Service.NormalizeBarcode(barcode);
+        if (normalized == null) return;
+        var existing = await _repository.GetByBarcodeAsync(normalized, companyId);
+        if (existing != null && existing.Id != excludeId)
+        {
+            throw new ConflictException($"Штрихкод «{normalized}» уже используется позицией «{existing.ServiceName}».");
+        }
+    }
 
     public async Task<ServiceReadDto> CreateAsync(ServiceCreateDto dto,Guid companyId)
     {
         await _planLimitService.EnsureCanCreateServiceAsync(companyId);
+        await EnsureBarcodeUniqueAsync(companyId, dto.Barcode);
         var entity = _mapper.Map<Service>(dto);
         entity.UpdateCId(companyId);
+        entity.SetBarcodeAndStock(dto.Barcode, dto.TrackStock, dto.StockQty, dto.Unit);
         await _repository.AddAsync(entity);
         await _audit.RecordAsync(new AuditEntryInput(
             companyId,
@@ -64,7 +81,18 @@ public class ServiceService
             throw new NotFoundException("Service not found");
 
         var before = Snapshot(entity);
+        if (!dto.ClearBarcode && dto.Barcode != null)
+        {
+            await EnsureBarcodeUniqueAsync(companyId, dto.Barcode, entity.Id);
+        }
+
         _mapper.Map(dto, entity);
+        var nextBarcode = dto.ClearBarcode ? null : (dto.Barcode ?? entity.Barcode);
+        entity.SetBarcodeAndStock(
+            nextBarcode,
+            dto.TrackStock ?? entity.TrackStock,
+            dto.StockQty ?? entity.StockQty,
+            dto.Unit ?? entity.Unit);
         await _repository.UpdateAsync(entity);
         await _audit.RecordAsync(new AuditEntryInput(
             companyId,
@@ -74,6 +102,41 @@ public class ServiceService
             $"Обновлена позиция: {entity.ServiceName}",
             Before: before,
             After: Snapshot(entity)));
+    }
+
+    public async Task<ServiceReadDto?> GetByBarcodeAsync(string barcode, Guid companyId)
+    {
+        var normalized = Service.NormalizeBarcode(barcode);
+        if (normalized == null) return null;
+        var entity = await _repository.GetByBarcodeAsync(normalized, companyId);
+        return entity == null ? null : _mapper.Map<ServiceReadDto>(entity);
+    }
+
+    public async Task<ServiceReadDto> AdjustStockAsync(Guid id, ServiceStockAdjustDto dto, Guid companyId)
+    {
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null || entity.CompanyId != companyId)
+            throw new NotFoundException("Service not found");
+
+        var before = Snapshot(entity);
+        if (!entity.TrackStock)
+        {
+            entity.SetBarcodeAndStock(entity.Barcode, true, dto.Delta, entity.Unit);
+        }
+        else
+        {
+            entity.AdjustStock(dto.Delta);
+        }
+        await _repository.UpdateAsync(entity);
+        await _audit.RecordAsync(new AuditEntryInput(
+            companyId,
+            "Service",
+            entity.Id,
+            "StockAdjusted",
+            $"Остаток {entity.ServiceName}: {dto.Delta:+0.###;-0.###;0} ({dto.Reason ?? "ручная правка"})",
+            Before: before,
+            After: Snapshot(entity)));
+        return _mapper.Map<ServiceReadDto>(entity);
     }
 
     public async Task DeleteAsync(Guid id, Guid companyId)

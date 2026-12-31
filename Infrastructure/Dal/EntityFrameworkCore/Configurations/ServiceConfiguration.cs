@@ -13,6 +13,23 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(x => x.ServiceName)
             .HasMaxLength(100)
             .IsRequired();
+
+        builder.Property(x => x.Barcode)
+            .HasMaxLength(64);
+
+        builder.Property(x => x.Unit)
+            .HasMaxLength(20);
+
+        builder.Property(x => x.StockQty)
+            .HasPrecision(14, 3)
+            .HasDefaultValue(0m);
+
+        builder.Property(x => x.TrackStock)
+            .HasDefaultValue(false);
+
+        builder.HasIndex(x => new { x.CompanyId, x.Barcode })
+            .IsUnique()
+            .HasFilter("\"Barcode\" IS NOT NULL");
             
         builder.HasOne(x => x.Company)
             .WithMany(c => c.Services)

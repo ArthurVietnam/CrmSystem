@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { ShiftReportDialog } from "@/components/shifts/shift-report-dialog"
+import { PosDownloadCard } from "@/components/shifts/pos-download-card"
 import {
   clearRegisterToken,
   formatShiftError,
@@ -196,6 +197,8 @@ export default function CompanyShiftsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <PosDownloadCard />
 
       {activeShift && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
