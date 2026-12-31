@@ -166,8 +166,10 @@ jobs:
               local repo="$2"
               local prev_id
               prev_id="$(docker inspect --format='{{.Image}}' "$service" 2>/dev/null || true)"
-              if [ -n "$prev_id" ]; then
-                docker tag "$prev_id" "${repo}:rollback"
+              if [ -n "$prev_id" ] && docker image inspect "$prev_id" >/dev/null 2>&1; then
+                docker tag "$prev_id" "${repo}:rollback" || echo "Warning: could not tag rollback image for ${service}"
+              else
+                echo "No local rollback image found for ${service}, skipping rollback tag"
               fi
             }
 
