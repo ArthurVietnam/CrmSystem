@@ -46,6 +46,7 @@ const SECURITY_HEADERS = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
   poweredByHeader: false,
   typescript: {
     ignoreBuildErrors: false,

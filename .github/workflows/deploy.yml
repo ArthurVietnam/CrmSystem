@@ -8,8 +8,104 @@ concurrency:
   group: deploy-main
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image_prefix: ${{ steps.meta.outputs.image_prefix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute image prefix
+        id: meta
+        run: |
+          echo "image_prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve frontend build args
+        id: fe_args
+        env:
+          VAR_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          SEC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          VAR_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          SEC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          VAR_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
+          SEC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
+          VAR_POSTHOG_HOST: ${{ vars.NEXT_PUBLIC_POSTHOG_HOST }}
+          SEC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
+        run: |
+          API_URL="${VAR_API_URL:-$SEC_API_URL}"
+          if [ -z "$API_URL" ]; then
+            echo "::error::Set NEXT_PUBLIC_API_URL in GitHub Actions Variables or Secrets (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+          SITE_URL="${VAR_SITE_URL:-${SEC_SITE_URL:-https://muntyandev.ru}}"
+          POSTHOG_KEY="${VAR_POSTHOG_KEY:-$SEC_POSTHOG_KEY}"
+          POSTHOG_HOST="${VAR_POSTHOG_HOST:-${SEC_POSTHOG_HOST:-https://eu.i.posthog.com}}"
+          {
+            echo "api_url=$API_URL"
+            echo "site_url=$SITE_URL"
+            echo "posthog_key=$POSTHOG_KEY"
+            echo "posthog_host=$POSTHOG_HOST"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}/crm-backend:${{ github.sha }}
+            ${{ steps.meta.outputs.image_prefix }}/crm-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Frontend
+          file: Frontend/Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ steps.fe_args.outputs.api_url }}
+            NEXT_PUBLIC_SITE_URL=${{ steps.fe_args.outputs.site_url }}
+            NEXT_PUBLIC_POSTHOG_KEY=${{ steps.fe_args.outputs.posthog_key }}
+            NEXT_PUBLIC_POSTHOG_HOST=${{ steps.fe_args.outputs.posthog_host }}
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}/crm-frontend:${{ github.sha }}
+            ${{ steps.meta.outputs.image_prefix }}/crm-frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Build and push admin image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./AdminPanel
+          file: AdminPanel/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}/crm-admin:${{ github.sha }}
+            ${{ steps.meta.outputs.image_prefix }}/crm-admin:latest
+          cache-from: type=gha,scope=admin
+          cache-to: type=gha,mode=max,scope=admin
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Connect to Tailscale
@@ -17,14 +113,112 @@ jobs:
         with:
           authkey: ${{ secrets.TS_AUTHKEY }}
 
-      - name: Deploy over SSH
+      - name: Pull and roll out images over SSH
         uses: appleboy/ssh-action@v1
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_PREFIX: ${{ needs.build.outputs.image_prefix }}
+          IMAGE_TAG: ${{ github.sha }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN,IMAGE_PREFIX,IMAGE_TAG
           script: |
-            set -e
+            set -euo pipefail
             cd ~/CrmBackend
             git pull origin main
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+            read_env() {
+              local key="$1"
+              local fallback="$2"
+              local val=""
+              if [ -f .env ]; then
+                val="$(grep -E "^${key}=" .env | tail -n1 | cut -d= -f2- | tr -d '\r' || true)"
+              fi
+              echo "${val:-$fallback}"
+            }
+
+            to_probe_host() {
+              local ip="$1"
+              if [ "$ip" = "0.0.0.0" ] || [ -z "$ip" ]; then
+                echo "127.0.0.1"
+              else
+                echo "$ip"
+              fi
+            }
+
+            BACKEND_IP="$(to_probe_host "$(read_env BACKEND_BIND_IP 127.0.0.1)")"
+            FRONTEND_IP="$(to_probe_host "$(read_env FRONTEND_BIND_IP 127.0.0.1)")"
+            ADMIN_IP="$(to_probe_host "$(read_env ADMIN_BIND_IP 127.0.0.1)")"
+            ADMIN_PORT="$(read_env ADMIN_PORT 3001)"
+
+            export BACKEND_IMAGE="${IMAGE_PREFIX}/crm-backend:${IMAGE_TAG}"
+            export FRONTEND_IMAGE="${IMAGE_PREFIX}/crm-frontend:${IMAGE_TAG}"
+            export ADMIN_IMAGE="${IMAGE_PREFIX}/crm-admin:${IMAGE_TAG}"
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+
+            save_rollback_tag() {
+              local service="$1"
+              local repo="$2"
+              local prev_id
+              prev_id="$(docker inspect --format='{{.Image}}' "$service" 2>/dev/null || true)"
+              if [ -n "$prev_id" ]; then
+                docker tag "$prev_id" "${repo}:rollback"
+              fi
+            }
+
+            save_rollback_tag "crm-backend" "${IMAGE_PREFIX}/crm-backend"
+            save_rollback_tag "crm-frontend" "${IMAGE_PREFIX}/crm-frontend"
+            save_rollback_tag "crm-admin" "${IMAGE_PREFIX}/crm-admin"
+
+            # Pull all new images before touching any running container
+            docker pull "$BACKEND_IMAGE"
+            docker pull "$FRONTEND_IMAGE"
+            docker pull "$ADMIN_IMAGE"
+
+            wait_http() {
+              local url="$1"
+              local label="$2"
+              for i in $(seq 1 30); do
+                if curl -fsS --max-time 3 "$url" >/dev/null 2>&1; then
+                  echo "${label} is healthy (${url})"
+                  return 0
+                fi
+                sleep 2
+              done
+              return 1
+            }
+
+            deploy_service() {
+              local service="$1"
+              local env_var="$2"
+              local rollback_ref="$3"
+              local health_url="$4"
+
+              echo "Deploying ${service}..."
+              docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-deps "$service"
+
+              if ! wait_http "$health_url" "$service"; then
+                echo "::error::${service} failed healthcheck at ${health_url}"
+                docker logs --tail 80 "$service" || true
+                if docker image inspect "$rollback_ref" >/dev/null 2>&1; then
+                  echo "Rolling back ${service} to ${rollback_ref}..."
+                  env "${env_var}=${rollback_ref}" docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-deps "$service"
+                  wait_http "$health_url" "${service} (rollback)" || true
+                fi
+                exit 1
+              fi
+            }
+
+            # Ensure infra services exist without restarting them if already healthy
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d postgres redis
+
+            deploy_service "crm-backend" "BACKEND_IMAGE" "${IMAGE_PREFIX}/crm-backend:rollback" "http://${BACKEND_IP}:5000/health"
+            deploy_service "crm-frontend" "FRONTEND_IMAGE" "${IMAGE_PREFIX}/crm-frontend:rollback" "http://${FRONTEND_IP}:3000/"
+            deploy_service "crm-admin" "ADMIN_IMAGE" "${IMAGE_PREFIX}/crm-admin:rollback" "http://${ADMIN_IP}:${ADMIN_PORT}/health"
+
+            docker image prune -f
