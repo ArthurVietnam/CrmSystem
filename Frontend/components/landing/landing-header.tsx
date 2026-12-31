@@ -31,7 +31,7 @@ export function LandingHeader({ locale, copy }: LandingHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href={locale === "ru" ? "/" : `/${locale}`}
           className="group flex shrink-0 items-center gap-2.5"

@@ -44,7 +44,7 @@ export function LegalDocument({ type }: { type: "privacy" | "terms" }) {
         : legal.cookieBanner.statusUnset
 
   return (
-    <div className="min-h-screen bg-white text-[var(--ink)]">
+    <div className="min-h-dvh bg-white text-[var(--ink)]">
       <header className="sticky top-0 z-30 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={homeHref} className="group flex items-center gap-2.5" aria-label={app.common.brandName}>

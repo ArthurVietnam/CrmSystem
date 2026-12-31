@@ -95,7 +95,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
   }))
 
   return (
-    <div className="landing-world min-h-screen overflow-x-clip" data-accent="teal">
+    <div className="landing-world min-h-dvh overflow-x-clip" data-accent="teal">
       <LocaleSync locale={locale} />
       <script
         type="application/ld+json"
@@ -107,7 +107,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <main>
         {/* Hero — Daylight Editorial Split + Interactive Day Ledger */}
         <section className="border-b border-[var(--rule)] bg-white">
-          <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
+          <div className="mx-auto grid max-w-[1520px] gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
             <div>
               <p className="enter-rise inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
                 <span className="h-2 w-2 rounded-full bg-[var(--brand)]" aria-hidden="true" />
@@ -152,7 +152,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* Before / After — Mist-Slate Band with Mobile Switch & Desktop Spread */}
         <section className="border-b border-[var(--rule)] bg-[var(--surface-band)]">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="max-w-[62ch]">
               <h2 className="font-display text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
                 {copy.painCompare.title}
@@ -175,7 +175,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* Capabilities — Sticky Editorial Left Column + Hairline Index Rows */}
         <section id="features" className="scroll-mt-20 border-b border-[var(--rule)] bg-white">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16 lg:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-[1520px] gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16 lg:px-8 lg:py-24">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <h2 className="font-display text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
                 {copy.features.title}
@@ -218,7 +218,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* Niches Directory */}
         <section id="who-for" className="scroll-mt-20 border-b border-[var(--rule)] bg-[var(--surface-band)]">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="max-w-[62ch]">
               <h2 className="font-display text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
                 {copy.niches.title}
@@ -283,7 +283,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* How it works — Crisp horizontal timeline */}
         <section id="how-it-works" className="scroll-mt-20 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <h2 className="font-display max-w-[60ch] text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
               {copy.howItWorks.title}
             </h2>
@@ -308,7 +308,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* Full-Bleed Deep Teal Pridnestrovie Region Band */}
         <section className="bg-[var(--brand-deep)] text-white">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:px-8 lg:py-20">
+          <div className="mx-auto grid max-w-[1520px] gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:px-8 lg:py-20">
             <div>
               <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/12 text-white">
                 <JiggiMap className="h-5 w-5" />
@@ -340,7 +340,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* 14-day Free Trial & Plans */}
         <section id="trial" className="scroll-mt-20 border-b border-[var(--rule)] bg-[var(--surface-band)]">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
               <div>
                 <h2 className="font-display text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
@@ -433,7 +433,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
         {/* FAQ */}
         <section id="faq" className="scroll-mt-20 bg-white">
-          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <h2 className="font-display mb-8 text-balance text-center text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
               {copy.faq.title}
             </h2>
@@ -444,7 +444,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
       {/* Footer */}
       <footer className="border-t border-[var(--rule)] bg-[var(--surface-band)]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div className="mx-auto grid max-w-[1520px] gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div>
             <div className="group flex items-center gap-2.5">
               <BrandMark size="md" tone="landing" />
@@ -505,7 +505,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </div>
 
         <div className="border-t border-[var(--rule)]">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 text-xs text-[var(--ink-secondary)] sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1520px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 text-xs text-[var(--ink-secondary)] sm:px-6 lg:px-8">
             <span className="font-semibold text-[var(--ink)]">
               {locale === "ro" ? "Soluții:" : locale === "en" ? "Solutions:" : "Решения:"}
             </span>
@@ -522,7 +522,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </div>
 
         <div className="border-t border-[var(--rule)]">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-[var(--ink-muted)] sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1520px] flex-col gap-3 px-4 py-6 text-sm text-[var(--ink-muted)] sm:px-6 lg:px-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <p>{copy.footer.rights}</p>

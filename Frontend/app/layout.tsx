@@ -79,9 +79,7 @@ export default async function RootLayout({
           <Suspense fallback={null}>
             <PostHogProvider />
           </Suspense>
-          <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>}>
-            <AuthProvider>{children}</AuthProvider>
-          </Suspense>
+          <AuthProvider>{children}</AuthProvider>
           <CookieBanner />
           <Toaster />
         </LanguageProvider>

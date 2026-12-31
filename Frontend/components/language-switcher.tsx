@@ -11,6 +11,7 @@ import { trackEvent } from "@/lib/analytics/posthog"
 interface LanguageSwitcherProps {
   mode?: "state" | "route"
   activeLocale?: Locale
+  routeOverrides?: Partial<Record<Locale, string>>
   compact?: boolean
   className?: string
 }
@@ -18,6 +19,7 @@ interface LanguageSwitcherProps {
 export function LanguageSwitcher({
   mode = "state",
   activeLocale,
+  routeOverrides,
   compact = false,
   className,
 }: LanguageSwitcherProps) {
@@ -31,7 +33,7 @@ export function LanguageSwitcher({
     }
     setLocale(next)
     if (mode === "route") {
-      router.push(LOCALE_META[next].landingPath)
+      router.push(routeOverrides?.[next] ?? LOCALE_META[next].landingPath)
     }
   }
 

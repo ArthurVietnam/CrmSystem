@@ -76,7 +76,7 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
     meta: {
       title: "CRM для бизнеса в ПМР — Тирасполь, Бендеры, Рыбница | DniestrCRM",
       description:
-        "Простая CRM-система для малого и среднего бизнеса в ПМР (Тирасполь, Бендеры, Рыбница, Дубоссары, Слободзея, Григориополь, Каменка, Днестровск). Клиенты, записи, заказы, сотрудники и отчёты в Excel. 14 дней бесплатно.",
+        "Простая CRM-система и касса для малого и среднего бизнеса в ПМР (Тирасполь, Бендеры, Рыбница, Дубоссары, Слободзея, Григориополь, Каменка, Днестровск). Клиенты, записи, заказы, смены, возвраты и отчёты в Excel. 14 дней бесплатно.",
       keywords: [
         "crm пмр",
         "пмр crm",
@@ -87,6 +87,7 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
         "crm рыбница",
         "программа для бизнеса пмр",
         "учет клиентов пмр",
+        "касса и учет смен пмр",
       ],
       alternates: {
         "ru-MD": `${SITE_URL}/crm-pmr`,
@@ -133,7 +134,7 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
       ],
       rightTitle: "Как работает DniestrCRM для ПМР",
       rightItems: [
-        "Только нужные разделы: клиенты, услуги, записи, заказы, сотрудники, отчёты Excel",
+        "Только нужные разделы: клиенты, услуги/товары, записи, заказы, кассовые смены, возвраты, X/Z-отчёты и выгрузка Excel",
         "Регистрация за 1 минуту и сразу 14 дней бесплатно без банковской карты",
         "Понятный интерфейс на русском, румынском и английском языках",
         "Условия продления и тарифы решаются напрямую по почте gera.gde.dom@list.ru",
@@ -212,6 +213,10 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
         "программа для барбершопа бендеры",
         "запись клиентов для мастера пмр",
       ],
+      alternates: {
+        "ru-MD": `${SITE_URL}/dlya-salona-krasoty`,
+        "x-default": `${SITE_URL}/dlya-salona-krasoty`,
+      },
     },
     breadcrumbHome: "Главная",
     breadcrumbCurrent: "Для салона красоты и мастеров",
@@ -326,6 +331,10 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
         "программа для шиномонтажа бендеры",
         "заказ наряд онлайн пмр",
       ],
+      alternates: {
+        "ru-MD": `${SITE_URL}/dlya-avtoservisa`,
+        "x-default": `${SITE_URL}/dlya-avtoservisa`,
+      },
     },
     breadcrumbHome: "Главная",
     breadcrumbCurrent: "Для автосервиса и СТО",
@@ -434,13 +443,14 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
     meta: {
       title: "CRM simplu pentru afaceri din Pridnestrovie — Tiraspol, Bender, Rîbnița | DniestrCRM",
       description:
-        "Program și CRM simplu pentru afaceri mici din Pridnestrovie (Tiraspol, Bender, Rîbnița, Dubăsari, Slobozia, Camenca): evidență clienți, programări, comenzi, angajați și rapoarte Excel. 14 zile gratuit.",
+        "Program și CRM simplu cu casă pentru afaceri mici din Pridnestrovie (Tiraspol, Bender, Rîbnița, Dubăsari, Slobozia, Camenca): evidență clienți, programări, comenzi, ture de casă, retururi și rapoarte Excel. 14 zile gratuit.",
       keywords: [
         "crm pridnestrovie",
         "evidenta clienti pridnestrovie",
         "program programari tiraspol",
         "program comenzi bender ribnita",
         "crm simplu afaceri mici",
+        "casa si ture de casa pridnestrovie",
       ],
       alternates: {
         "ru-MD": `${SITE_URL}/crm-pmr`,
@@ -487,7 +497,7 @@ export const SEO_PAGES: Record<SeoPageSlug, SeoPageData> = {
       ],
       rightTitle: "Cum lucrezi cu DniestrCRM",
       rightItems: [
-        "Doar secțiunile utile: clienți, servicii, programări, comenzi, angajați, rapoarte Excel",
+        "Doar secțiunile utile: clienți, servicii/produse, programări, comenzi, ture de casă, retururi, rapoarte X/Z și Excel",
         "Start în 1 minut și 14 zile gratuit fără card bancar",
         "Interfață clară în RO, RU și EN pe telefon și calculator",
         "Planuri clare Free / Basic / Pro — prețul se discută pe email la gera.gde.dom@list.ru",

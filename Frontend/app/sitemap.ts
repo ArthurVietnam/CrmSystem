@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next"
 import { SITE_URL } from "@/lib/i18n/config"
 
+const LAST_MODIFIED = new Date("2026-12-31T00:00:00Z")
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date()
+  const lastModified = LAST_MODIFIED
   const languageAlternates = {
     languages: {
       "ru-MD": `${SITE_URL}/`,
@@ -76,13 +78,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/register/company`,
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.5,
     },
     {
       url: `${SITE_URL}/login`,
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.5,
+      priority: 0.3,
     },
     {
       url: `${SITE_URL}/privacy`,

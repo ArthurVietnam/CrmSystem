@@ -47,7 +47,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
   })
 
   return (
-    <div className="landing-world min-h-screen overflow-x-clip" data-accent={accent}>
+    <div className="landing-world min-h-dvh overflow-x-clip" data-accent={accent}>
       <LocaleSync locale={page.locale} />
       <script
         type="application/ld+json"
@@ -55,7 +55,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
       />
 
       <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href={homeHref} className="group flex shrink-0 items-center gap-2.5" aria-label="DniestrCRM">
             <BrandMark size="md" tone="landing" />
             <span className="font-display text-base font-semibold tracking-tight text-[var(--ink)] sm:text-lg">
@@ -64,7 +64,16 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
           </Link>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <LanguageSwitcher mode="route" activeLocale={page.locale} compact />
+            <LanguageSwitcher
+              mode="route"
+              activeLocale={page.locale}
+              routeOverrides={
+                slug === "crm-pmr" || slug === "ro-crm-pridnestrovie"
+                  ? { ru: "/crm-pmr", ro: "/ro/crm-pridnestrovie", en: "/en" }
+                  : undefined
+              }
+              compact
+            />
             <Button variant="ghost" size="sm" asChild className="hidden text-[var(--ink-secondary)] sm:inline-flex">
               <Link href="/login">{page.hero.secondaryCta}</Link>
             </Button>
@@ -88,7 +97,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
       <main>
         {/* Hero — Domain-accented Daylight Split + Interactive Ledger */}
         <section className="border-b border-[var(--rule)] bg-white">
-          <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pb-24 lg:pt-12">
+          <div className="mx-auto max-w-[1520px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pb-24 lg:pt-12">
             <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] sm:text-sm">
               <Link href={homeHref} className="hover:text-[var(--brand)]">
                 {page.breadcrumbHome}
@@ -151,7 +160,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
 
         {/* Compare */}
         <section className="border-b border-[var(--rule)] bg-[var(--surface-band)]">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
             <div className="max-w-[62ch]">
               <h2 className="font-display text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
                 {page.compare.title}
@@ -172,7 +181,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
 
         {/* Workflows — Crisp open-rule 2-column layout */}
         <section className="border-b border-[var(--rule)] bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
             <h2 className="font-display max-w-[60ch] text-balance text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
               {page.workflows.title}
             </h2>
@@ -197,7 +206,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
 
         {/* Plans */}
         <section className="border-b border-[var(--rule)] bg-[var(--surface-band)]">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-[1520px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
             <div className="mb-8 max-w-2xl">
               <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)]">
                 {plansCopy.sectionTitle}
@@ -212,7 +221,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
 
         {/* FAQ */}
         <section className="border-b border-[var(--rule)] bg-white">
-          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
             <h2 className="font-display mb-8 text-center text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)] sm:text-4xl">
               {page.faq.title}
             </h2>
@@ -222,7 +231,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
 
         {/* Related */}
         <section className="bg-[var(--surface-band)]">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1520px] px-4 py-14 sm:px-6 lg:px-8">
             <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--ink)]">
               {page.relatedTitle}
             </h2>
@@ -256,7 +265,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
       </main>
 
       <footer className="border-t border-[var(--rule)] bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-[var(--ink-secondary)] sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1520px] flex-col gap-4 px-4 py-8 text-sm text-[var(--ink-secondary)] sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p>{page.footerNote}</p>
