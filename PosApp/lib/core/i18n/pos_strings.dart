@@ -139,6 +139,8 @@ class PosStrings {
       _pick('В кассе недостаточно сдачи: доступно $avail, нужно $needed $currency', 'Rest insuficient în casă: disponibil $avail, necesar $needed $currency', 'Insufficient change: $avail available, $needed needed');
   String insufficientCash(String avail, String needed) =>
       _pick('В кассе недостаточно наличных: доступно $avail, нужно $needed $currency', 'Numerar insuficient în casă: disponibil $avail, necesar $needed $currency', 'Insufficient drawer cash: $avail available, $needed needed');
+  String insufficientStock(String name, String avail) =>
+      _pick('Недостаточно «$name»: доступно $avail', 'Stoc insuficient «$name»: disponibil $avail', 'Not enough "$name": $avail available');
   String orderDone(String id, String total) => _pick('Чек #$id оплачен · $total $currency', 'Bon #$id achitat · $total $currency', 'Receipt #$id paid · $total $currency');
   String appointmentDone(String id, String total) => _pick('Запись #$id создана · $total $currency', 'Programarea #$id creată · $total $currency', 'Booking #$id created · $total $currency');
   String barcodeNotFound(String code) => _pick('По коду «$code» ничего не найдено', 'Nimic găsit pentru «$code»', 'Nothing found for "$code"');

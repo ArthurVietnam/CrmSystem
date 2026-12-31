@@ -90,5 +90,13 @@ export function formatActionError(error: unknown, fallback: string, locale: Loca
     return SERVICE_STOCK_COPY[locale].barcodeExistsError
   }
 
+  if (parsed?.code === "INVALID_STOCK") {
+    return SERVICE_STOCK_COPY[locale].invalidStockError
+  }
+
+  if (parsed?.code === "INSUFFICIENT_STOCK") {
+    return SERVICE_STOCK_COPY[locale].insufficientStockError
+  }
+
   return fallback
 }

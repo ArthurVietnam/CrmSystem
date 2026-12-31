@@ -137,8 +137,9 @@ export function ServiceDialog({ open, onOpenChange, service, onSubmit }: Service
                     id="stockQty"
                     name="stockQty"
                     type="number"
+                    min="0"
                     step="0.001"
-                    defaultValue={service?.StockQty ?? 0}
+                    defaultValue={Math.max(0, service?.StockQty ?? 0)}
                     disabled={isLoading}
                   />
                 </div>

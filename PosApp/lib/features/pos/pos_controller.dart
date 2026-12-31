@@ -176,11 +176,15 @@ class PosController extends Notifier<PosState> {
     }
   }
 
-  void addService(ServiceDto service) {
+  bool addService(ServiceDto service) {
     final idx = state.cart.indexWhere((c) => c.serviceId == service.id);
+    final currentCount = idx >= 0 ? state.cart[idx].count : 0;
+    if (service.trackStock && currentCount + 1 > service.stockQty + 0.0001) {
+      return false;
+    }
     final updated = List<CartItem>.from(state.cart);
     if (idx >= 0) {
-      updated[idx] = updated[idx].copyWith(count: updated[idx].count + 1);
+      updated[idx] = updated[idx].copyWith(count: currentCount + 1);
     } else {
       updated.add(CartItem(
         serviceId: service.id,
@@ -190,16 +194,16 @@ class PosController extends Notifier<PosState> {
       ));
     }
     state = state.copyWith(cart: updated);
+    return true;
   }
 
-  /// Matches exact barcode first, then ID exact/prefix or exact case-insensitive name.
-  ServiceDto? addByScannerCode(String rawCode) {
+  /// Finds matching service: exact barcode first, then ID exact/prefix or exact case-insensitive name.
+  ServiceDto? findByScannerCode(String rawCode) {
     final code = rawCode.trim().toLowerCase();
     if (code.isEmpty) return null;
     for (final svc in state.services) {
       final bc = svc.barcode?.trim().toLowerCase();
       if (bc != null && bc.isNotEmpty && bc == code) {
-        addService(svc);
         return svc;
       }
     }
@@ -207,11 +211,17 @@ class PosController extends Notifier<PosState> {
       if (svc.id.toLowerCase() == code ||
           svc.id.toLowerCase().startsWith(code) ||
           svc.serviceName.toLowerCase() == code) {
-        addService(svc);
         return svc;
       }
     }
     return null;
+  }
+
+  /// Matches exact barcode first, then ID exact/prefix or exact case-insensitive name.
+  ServiceDto? addByScannerCode(String rawCode) {
+    final svc = findByScannerCode(rawCode);
+    if (svc == null) return null;
+    return addService(svc) ? svc : null;
   }
 
   Future<void> printLabel(ServiceDto service, {int copies = 1}) async {
@@ -225,7 +235,20 @@ class PosController extends Notifier<PosState> {
     await _printer.sendLabel(auth.printer, bytes);
   }
 
-  void updateQty(String serviceId, int delta) {
+  bool updateQty(String serviceId, int delta) {
+    if (delta > 0) {
+      final svcIdx = state.services.indexWhere((s) => s.id == serviceId);
+      if (svcIdx >= 0) {
+        final svc = state.services[svcIdx];
+        if (svc.trackStock) {
+          final itemIdx = state.cart.indexWhere((c) => c.serviceId == serviceId);
+          final current = itemIdx >= 0 ? state.cart[itemIdx].count : 0;
+          if (current + delta > svc.stockQty + 0.0001) {
+            return false;
+          }
+        }
+      }
+    }
     final updated = <CartItem>[];
     for (final item in state.cart) {
       if (item.serviceId != serviceId) {
@@ -236,6 +259,7 @@ class PosController extends Notifier<PosState> {
       }
     }
     state = state.copyWith(cart: updated);
+    return true;
   }
 
   void removeItem(String serviceId) {

@@ -37,7 +37,7 @@ public class ServiceController : ControllerBase
         }
         catch (ConflictException ex)
         {
-            return Conflict(new { code = "BARCODE_EXISTS", message = ex.Message });
+            return Conflict(new { code = ex.Code, message = ex.Message });
         }
         catch (PlanLimitException ex)
         {
@@ -96,7 +96,7 @@ public class ServiceController : ControllerBase
         }
         catch (ConflictException ex)
         {
-            return Conflict(new { code = "BARCODE_EXISTS", message = ex.Message });
+            return Conflict(new { code = ex.Code, message = ex.Message });
         }
         catch (NotFoundException)
         {
@@ -141,6 +141,10 @@ public class ServiceController : ControllerBase
             await _cacheService.RemoveAsync($"services:{companyId}:{id}");
             await _cacheService.RemoveAsync($"services:{companyId}:all");
             return Ok(result);
+        }
+        catch (ConflictException ex)
+        {
+            return Conflict(new { code = ex.Code, message = ex.Message });
         }
         catch (NotFoundException)
         {

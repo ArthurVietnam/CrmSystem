@@ -196,6 +196,15 @@ public sealed class CashShiftService : ICashShiftService
         {
             if (grouped.TryGetValue(service.Id, out var qty) && qty > 0)
             {
+                if (service.StockQty < qty)
+                {
+                    throw new CashShiftException(
+                        StatusCodes.Status409Conflict,
+                        "INSUFFICIENT_STOCK",
+                        $"Недостаточно остатка «{service.ServiceName}»: доступно {service.StockQty:0.###}, нужно {qty:0.###}.",
+                        availableCash: service.StockQty,
+                        requestedAmount: qty);
+                }
                 service.AdjustStock(-qty);
             }
         }

@@ -33,9 +33,15 @@ public class Service : BaseEntity
 
     public void SetBarcodeAndStock(string? barcode, bool trackStock, decimal stockQty, string? unit)
     {
+        var rounded = Math.Round(stockQty, 3);
+        if (trackStock && rounded < 0m)
+        {
+            throw new InvalidOperationException("Stock quantity cannot be negative.");
+        }
+
         Barcode = NormalizeBarcode(barcode);
         TrackStock = trackStock;
-        StockQty = Math.Round(stockQty, 3);
+        StockQty = trackStock ? rounded : Math.Max(0m, rounded);
         var trimmedUnit = unit?.Trim();
         Unit = string.IsNullOrEmpty(trimmedUnit) ? null : trimmedUnit;
     }
@@ -43,7 +49,12 @@ public class Service : BaseEntity
     public void AdjustStock(decimal delta)
     {
         if (!TrackStock) return;
-        StockQty = Math.Round(StockQty + delta, 3);
+        var next = Math.Round(StockQty + delta, 3);
+        if (next < 0m)
+        {
+            throw new InvalidOperationException($"Insufficient stock for '{ServiceName}'.");
+        }
+        StockQty = next;
     }
     
     private void Validate()

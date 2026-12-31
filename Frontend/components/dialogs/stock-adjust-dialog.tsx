@@ -41,6 +41,11 @@ export function StockAdjustDialog({ open, onOpenChange, service, onSubmit }: Sto
       setValidationError(sc.stockMustBeNonZero)
       return
     }
+    const nextQty = (service?.StockQty ?? 0) + parsed
+    if (nextQty < -0.0001) {
+      setValidationError(sc.insufficientStockError)
+      return
+    }
     setValidationError(null)
     setIsLoading(true)
     try {

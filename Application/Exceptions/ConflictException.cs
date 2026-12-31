@@ -2,7 +2,10 @@ namespace Aplication.Exceptions;
 
 public class ConflictException : Exception
 {
-    public ConflictException(string message) : base(message)
+    public string Code { get; }
+
+    public ConflictException(string message, string code = "CONFLICT") : base(message)
     {
+        Code = code;
     }
 }

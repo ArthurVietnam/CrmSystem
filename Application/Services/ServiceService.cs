@@ -44,12 +44,17 @@ public class ServiceService
         var existing = await _repository.GetByBarcodeAsync(normalized, companyId);
         if (existing != null && existing.Id != excludeId)
         {
-            throw new ConflictException($"Штрихкод «{normalized}» уже используется позицией «{existing.ServiceName}».");
+            throw new ConflictException($"Штрихкод «{normalized}» уже используется позицией «{existing.ServiceName}».", "BARCODE_EXISTS");
         }
     }
 
     public async Task<ServiceReadDto> CreateAsync(ServiceCreateDto dto,Guid companyId)
     {
+        if (dto.TrackStock && dto.StockQty < 0m)
+        {
+            throw new ConflictException("Остаток не может быть отрицательным.", "INVALID_STOCK");
+        }
+
         await _planLimitService.EnsureCanCreateServiceAsync(companyId);
         await EnsureBarcodeUniqueAsync(companyId, dto.Barcode);
         var entity = _mapper.Map<Service>(dto);
@@ -88,10 +93,16 @@ public class ServiceService
 
         _mapper.Map(dto, entity);
         var nextBarcode = dto.ClearBarcode ? null : (dto.Barcode ?? entity.Barcode);
+        var nextTrackStock = dto.TrackStock ?? entity.TrackStock;
+        var nextStockQty = dto.StockQty ?? entity.StockQty;
+        if (nextTrackStock && nextStockQty < 0m)
+        {
+            throw new ConflictException("Остаток не может быть отрицательным.", "INVALID_STOCK");
+        }
         entity.SetBarcodeAndStock(
             nextBarcode,
-            dto.TrackStock ?? entity.TrackStock,
-            dto.StockQty ?? entity.StockQty,
+            nextTrackStock,
+            nextStockQty,
             dto.Unit ?? entity.Unit);
         await _repository.UpdateAsync(entity);
         await _audit.RecordAsync(new AuditEntryInput(
@@ -121,10 +132,20 @@ public class ServiceService
         var before = Snapshot(entity);
         if (!entity.TrackStock)
         {
+            if (dto.Delta < 0m)
+            {
+                throw new ConflictException("Остаток не может быть отрицательным.", "INSUFFICIENT_STOCK");
+            }
             entity.SetBarcodeAndStock(entity.Barcode, true, dto.Delta, entity.Unit);
         }
         else
         {
+            if (Math.Round(entity.StockQty + dto.Delta, 3) < 0m)
+            {
+                throw new ConflictException(
+                    $"Недостаточно остатка «{entity.ServiceName}»: доступно {entity.StockQty:0.###}, списание {Math.Abs(dto.Delta):0.###}.",
+                    "INSUFFICIENT_STOCK");
+            }
             entity.AdjustStock(dto.Delta);
         }
         await _repository.UpdateAsync(entity);

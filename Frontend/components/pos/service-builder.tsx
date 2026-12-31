@@ -119,8 +119,25 @@ export function ServiceBuilder({
   const validReceived = parsedReceived !== null && Number.isFinite(parsedReceived) && parsedReceived >= 0
   const change = validReceived ? parsedReceived - total : null
 
+  const servicesById = useMemo(() => {
+    const map = new Map<string, ServiceReadDto>()
+    for (const s of services) map.set(s.Id, s)
+    return map
+  }, [services])
+
   const addService = (service: ServiceReadDto) => {
     if (isSubmitting || disabled) return
+    if (service.TrackStock) {
+      const current = countByServiceId.get(service.Id) ?? 0
+      const available = service.StockQty ?? 0
+      if (current + 1 > available + 0.0001) {
+        toast({
+          title: sc.insufficientStockToast(service.ServiceName, `${formatStockQty(available)} ${service.Unit?.trim() || sc.defaultUnit}`),
+          variant: "destructive",
+        })
+        return
+      }
+    }
     setItems((prev) => {
       const existing = prev.find((x) => x.serviceId === service.Id)
       if (existing) {
@@ -140,6 +157,20 @@ export function ServiceBuilder({
 
   const updateCount = (serviceId: string, delta: number) => {
     if (isSubmitting || disabled) return
+    if (delta > 0) {
+      const svc = servicesById.get(serviceId)
+      if (svc?.TrackStock) {
+        const current = countByServiceId.get(serviceId) ?? 0
+        const available = svc.StockQty ?? 0
+        if (current + delta > available + 0.0001) {
+          toast({
+            title: sc.insufficientStockToast(svc.ServiceName, `${formatStockQty(available)} ${svc.Unit?.trim() || sc.defaultUnit}`),
+            variant: "destructive",
+          })
+          return
+        }
+      }
+    }
     setItems((prev) =>
       prev
         .map((x) => (x.serviceId === serviceId ? { ...x, count: x.count + delta } : x))
@@ -239,11 +270,12 @@ export function ServiceBuilder({
             >
               {filteredServices.map((service) => {
                 const qty = countByServiceId.get(service.Id) ?? 0
+                const outOfStock = Boolean(service.TrackStock) && (service.StockQty ?? 0) <= 0
                 return (
                   <button
                     key={service.Id}
                     type="button"
-                    disabled={isSubmitting || disabled}
+                    disabled={isSubmitting || disabled || outOfStock}
                     onClick={() => addService(service)}
                     className={cn(
                       "pressable group flex min-h-[76px] flex-col justify-between rounded-xl border p-3.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",

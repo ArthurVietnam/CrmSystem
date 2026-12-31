@@ -85,12 +85,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       final code = _scanBuffer.toString().trim();
       _scanBuffer.clear();
       if (code.length >= 3) {
-        final found = ref.read(posProvider.notifier).addByScannerCode(code);
-        if (found != null) {
-          _toast('+1 ${found.serviceName}');
-        } else {
-          _toast(s.barcodeNotFound(code), error: true);
-        }
+        _tryScanCode(code, s);
       }
       return;
     }
@@ -99,6 +94,24 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (char != null && char.length == 1 && char.codeUnitAt(0) >= 32) {
       _scanBuffer.write(char);
     }
+  }
+
+  bool _tryScanCode(String code, PosStrings s) {
+    final ctrl = ref.read(posProvider.notifier);
+    final found = ctrl.findByScannerCode(code);
+    if (found == null) {
+      _toast(s.barcodeNotFound(code), error: true);
+      return false;
+    }
+    if (!ctrl.addService(found)) {
+      final unit = (found.unit != null && found.unit!.trim().isNotEmpty)
+          ? found.unit!.trim()
+          : s.unitPcs;
+      _toast(s.insufficientStock(found.serviceName, '${_formatQty(found.stockQty)} $unit'), error: true);
+      return false;
+    }
+    _toast('+1 ${found.serviceName}');
+    return true;
   }
 
   Future<void> _switchMode(PosMode next, PosStrings s) async {
@@ -726,11 +739,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           ),
           onChanged: (_) => setState(() {}),
           onSubmitted: (val) {
-            final matched = ref.read(posProvider.notifier).addByScannerCode(val);
-            if (matched != null) {
+            if (_tryScanCode(val, s)) {
               _searchCtrl.clear();
               setState(() {});
-              _toast('+1 ${matched.serviceName}');
             }
           },
         ),
@@ -757,10 +768,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                         : s.unitPcs;
                     return InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: disabled
+                      onTap: (disabled || outOfStock)
                           ? null
                           : () {
-                              ref.read(posProvider.notifier).addService(svc);
+                              if (!ref.read(posProvider.notifier).addService(svc)) {
+                                _toast(
+                                  s.insufficientStock(svc.serviceName, '${_formatQty(svc.stockQty)} $unitLabel'),
+                                  error: true,
+                                );
+                              }
                             },
                       child: Container(
                         padding: const EdgeInsets.all(12),
@@ -1025,7 +1041,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                             Text('${item.count}', style: const TextStyle(fontWeight: FontWeight.w700)),
                             IconButton(
                               visualDensity: VisualDensity.compact,
-                              onPressed: () => ref.read(posProvider.notifier).updateQty(item.serviceId, 1),
+                              onPressed: () {
+                                if (!ref.read(posProvider.notifier).updateQty(item.serviceId, 1)) {
+                                  final svc = pos.services.where((x) => x.id == item.serviceId).firstOrNull;
+                                  final unit = (svc?.unit != null && svc!.unit!.trim().isNotEmpty)
+                                      ? svc.unit!.trim()
+                                      : s.unitPcs;
+                                  _toast(
+                                    s.insufficientStock(item.name, '${_formatQty(svc?.stockQty ?? 0)} $unit'),
+                                    error: true,
+                                  );
+                                }
+                              },
                               icon: const Icon(Icons.add_circle_outline, size: 20),
                             ),
                             SizedBox(

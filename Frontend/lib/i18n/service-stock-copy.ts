@@ -20,6 +20,9 @@ export interface ServiceStockCopy {
   apply: string
   notTracked: string
   stockMustBeNonZero: string
+  invalidStockError: string
+  insufficientStockError: string
+  insufficientStockToast: (name: string, available: string) => string
 }
 
 const ru: ServiceStockCopy = {
@@ -42,6 +45,9 @@ const ru: ServiceStockCopy = {
   apply: "Применить",
   notTracked: "—",
   stockMustBeNonZero: "Укажите число отличное от 0",
+  invalidStockError: "Остаток не может быть отрицательным.",
+  insufficientStockError: "Недостаточно остатка на складе — уйти в минус нельзя.",
+  insufficientStockToast: (name, available) => `Недостаточно «${name}»: доступно ${available}`,
 }
 
 const ro: ServiceStockCopy = {
@@ -64,6 +70,9 @@ const ro: ServiceStockCopy = {
   apply: "Aplică",
   notTracked: "—",
   stockMustBeNonZero: "Introdu o valoare diferită de 0",
+  invalidStockError: "Stocul nu poate fi negativ.",
+  insufficientStockError: "Stoc insuficient — nu poate deveni negativ.",
+  insufficientStockToast: (name, available) => `Stoc insuficient «${name}»: disponibil ${available}`,
 }
 
 const en: ServiceStockCopy = {
@@ -86,6 +95,9 @@ const en: ServiceStockCopy = {
   apply: "Apply",
   notTracked: "—",
   stockMustBeNonZero: "Enter a non-zero number",
+  invalidStockError: "Stock cannot be negative.",
+  insufficientStockError: "Insufficient stock — quantity cannot go below zero.",
+  insufficientStockToast: (name, available) => `Not enough "${name}": ${available} available`,
 }
 
 export const SERVICE_STOCK_COPY: Record<Locale, ServiceStockCopy> = { ru, ro, en }
