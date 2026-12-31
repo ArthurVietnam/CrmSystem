@@ -11,6 +11,9 @@ class ReleaseArtifactInfo {
   final String sha256;
   final String fileName;
   final int sizeBytes;
+  final int minBuild;
+  final bool urgent;
+  final String? message;
 
   const ReleaseArtifactInfo({
     required this.version,
@@ -18,6 +21,9 @@ class ReleaseArtifactInfo {
     required this.sha256,
     required this.fileName,
     required this.sizeBytes,
+    this.minBuild = 0,
+    this.urgent = false,
+    this.message,
   });
 
   factory ReleaseArtifactInfo.fromJson(Map<String, dynamic> j) => ReleaseArtifactInfo(
@@ -30,6 +36,13 @@ class ReleaseArtifactInfo {
         sizeBytes: j['sizeBytes'] is num
             ? (j['sizeBytes'] as num).toInt()
             : int.tryParse((j['sizeBytes'] ?? '0').toString()) ?? 0,
+        minBuild: j['minBuild'] is num
+            ? (j['minBuild'] as num).toInt()
+            : int.tryParse((j['minBuild'] ?? '0').toString()) ?? 0,
+        urgent: j['urgent'] == true,
+        message: j['message']?.toString().trim().isEmpty == true
+            ? null
+            : j['message']?.toString().trim(),
       );
 }
 
@@ -54,17 +67,25 @@ class UpdateCheckResult {
   final int currentBuild;
   final ReleaseArtifactInfo? remote;
   final bool hasUpdate;
+  final bool isUrgent;
 
   const UpdateCheckResult({
     required this.currentVersion,
     required this.currentBuild,
     this.remote,
     required this.hasUpdate,
+    this.isUrgent = false,
   });
 }
 
 bool isNewerBuild(int currentBuild, int remoteBuild) =>
     remoteBuild > 0 && remoteBuild > currentBuild;
+
+bool isUpdateUrgent(int currentBuild, ReleaseArtifactInfo? remote) {
+  if (remote == null) return false;
+  if (!isNewerBuild(currentBuild, remote.build)) return false;
+  return remote.urgent || (remote.minBuild > 0 && currentBuild < remote.minBuild);
+}
 
 Future<String> computeFileSha256(File file) async {
   final digest = await sha256.bind(file.openRead()).first;
@@ -114,6 +135,7 @@ class AppUpdater {
       currentBuild: currentBuild,
       remote: remote,
       hasUpdate: remote != null && isNewerBuild(currentBuild, remote.build),
+      isUrgent: isUpdateUrgent(currentBuild, remote),
     );
   }
 

@@ -177,6 +177,13 @@ class PosStrings {
   String updateAvailable(String version) =>
       _pick('Доступна версия $version', 'Versiune nouă $version', 'Update $version available');
   String get updateNow => _pick('Обновить', 'Actualizează', 'Update');
+  String get urgentUpdateTitle => _pick('Срочное обновление', 'Actualizare urgentă', 'Critical update required');
+  String get urgentUpdateDesc => _pick(
+        'Вышла важная версия с исправлениями. Чтобы продолжить работу, обновите приложение.',
+        'Este disponibilă o versiune critică. Actualizează aplicația pentru a continua.',
+        'A critical update is available. Please update the app to continue working.',
+      );
+  String get checkAgain => _pick('Проверить снова', 'Verifică din nou', 'Check again');
   String get downloadingUpdate => _pick('Загрузка обновления...', 'Se descarcă...', 'Downloading update...');
   String get updateVerifyFailed =>
       _pick('Ошибка проверки целостности файла (SHA-256)', 'Eroare verificare integritate (SHA-256)', 'Integrity check failed (SHA-256)');

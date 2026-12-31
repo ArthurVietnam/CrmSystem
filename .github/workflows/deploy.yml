@@ -4,9 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       build_pos:
-        description: Build POS app artifacts (Android APK & Windows ZIP)
+        description: Build POS app artifacts (Android APK & Windows ZIP/EXE)
         type: boolean
         default: true
+      urgent_update:
+        description: Mark POS update as urgent (blocking prompt)
+        type: boolean
+        default: false
+      min_pos_build:
+        description: Minimum required POS build number (optional, forces older builds to update)
+        type: string
+        default: ''
+      update_message:
+        description: Optional message shown in urgent update dialog
+        type: string
+        default: ''
   push:
     branches: [main]
 
@@ -285,12 +297,33 @@ jobs:
 
       - name: Build Android APK
         working-directory: PosApp
+        env:
+          URGENT: ${{ inputs.urgent_update || 'false' }}
+          MIN_BUILD: ${{ inputs.min_pos_build || '0' }}
+          UPDATE_MSG: ${{ inputs.update_message || '' }}
+          BUILD_NUM: ${{ github.run_number }}
         run: |
-          flutter build apk --release --build-name="1.0.${{ github.run_number }}" --build-number="${{ github.run_number }}"
+          flutter build apk --release --build-name="1.0.${BUILD_NUM}" --build-number="${BUILD_NUM}"
           APK="build/app/outputs/flutter-apk/app-release.apk"
-          SHA=$(sha256sum "$APK" | awk '{print $1}')
-          SIZE=$(stat -c%s "$APK")
-          printf '{"version":"1.0.%s","build":%s,"sha256":"%s","fileName":"DniestrCRM-POS-Android.apk","sizeBytes":%s}\n' "${{ github.run_number }}" "${{ github.run_number }}" "$SHA" "$SIZE" > build/app/outputs/flutter-apk/android-meta.json
+          export SHA=$(sha256sum "$APK" | awk '{print $1}')
+          export SIZE=$(stat -c%s "$APK")
+          python3 -c '
+          import json, os
+          build = int(os.environ["BUILD_NUM"])
+          min_raw = os.environ.get("MIN_BUILD", "0").strip()
+          meta = {
+            "version": f"1.0.{build}",
+            "build": build,
+            "sha256": os.environ["SHA"],
+            "fileName": "DniestrCRM-POS-Android.apk",
+            "sizeBytes": int(os.environ["SIZE"]),
+            "minBuild": int(min_raw) if min_raw.isdigit() else 0,
+            "urgent": os.environ.get("URGENT", "false").lower() == "true",
+            "message": os.environ.get("UPDATE_MSG", ""),
+          }
+          with open("build/app/outputs/flutter-apk/android-meta.json", "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False)
+          '
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
@@ -325,21 +358,31 @@ jobs:
       - name: Build Inno Setup installer
         working-directory: PosApp
         shell: pwsh
+        env:
+          URGENT: ${{ inputs.urgent_update || 'false' }}
+          MIN_BUILD: ${{ inputs.min_pos_build || '0' }}
+          UPDATE_MSG: ${{ inputs.update_message || '' }}
+          BUILD_NUM: ${{ github.run_number }}
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             choco install innosetup -y --no-progress
           }
-          & $iscc "/DMyAppVersion=1.0.${{ github.run_number }}" "installer.iss"
+          & $iscc "/DMyAppVersion=1.0.$env:BUILD_NUM" "installer.iss"
           $exe = "build\installer\DniestrCRM-POS-Setup.exe"
           $sha = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           $size = (Get-Item $exe).Length
+          $minBuild = 0
+          [void][int]::TryParse($env:MIN_BUILD, [ref]$minBuild)
           $meta = @{
-            version = "1.0.${{ github.run_number }}"
-            build = [int]"${{ github.run_number }}"
+            version = "1.0.$env:BUILD_NUM"
+            build = [int]$env:BUILD_NUM
             sha256 = $sha
             fileName = "DniestrCRM-POS-Setup.exe"
             sizeBytes = $size
+            minBuild = $minBuild
+            urgent = ($env:URGENT.ToLowerInvariant() -eq 'true')
+            message = $env:UPDATE_MSG
           } | ConvertTo-Json -Compress
           [System.IO.File]::WriteAllText((Join-Path $PWD "build\installer\windows-meta.json"), $meta, (New-Object System.Text.UTF8Encoding $false))
 

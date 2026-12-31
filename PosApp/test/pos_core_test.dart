@@ -107,6 +107,39 @@ void main() {
     expect(isNewerBuild(1, 0), isFalse);
   });
 
+  test('detects urgent updates via urgent flag or minBuild', () {
+    const normal = ReleaseArtifactInfo(
+      version: '1.0.10',
+      build: 10,
+      sha256: '',
+      fileName: 'DniestrCRM-POS-Setup.exe',
+      sizeBytes: 100,
+    );
+    const flagged = ReleaseArtifactInfo(
+      version: '1.0.10',
+      build: 10,
+      sha256: '',
+      fileName: 'DniestrCRM-POS-Setup.exe',
+      sizeBytes: 100,
+      urgent: true,
+      message: 'Security fix',
+    );
+    const minBuildRequired = ReleaseArtifactInfo(
+      version: '1.0.10',
+      build: 10,
+      sha256: '',
+      fileName: 'DniestrCRM-POS-Setup.exe',
+      sizeBytes: 100,
+      minBuild: 9,
+    );
+
+    expect(isUpdateUrgent(9, normal), isFalse);
+    expect(isUpdateUrgent(9, flagged), isTrue);
+    expect(isUpdateUrgent(10, flagged), isFalse);
+    expect(isUpdateUrgent(8, minBuildRequired), isTrue);
+    expect(isUpdateUrgent(9, minBuildRequired), isFalse);
+  });
+
   test('verifies SHA-256 and deletes file on mismatch', () async {
     final dir = await Directory.systemTemp.createTemp('dniestr_pos_sha_test_');
     addTearDown(() async {

@@ -54,7 +54,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     try {
       final apiUrl = ref.read(authProvider).apiBaseUrl;
       final res = await AppUpdater.check(apiUrl);
-      if (mounted && res.hasUpdate && res.remote != null) {
+      if (mounted && res.hasUpdate && !res.isUrgent && res.remote != null) {
         setState(() => _availableUpdate = res.remote);
       }
     } catch (_) {
