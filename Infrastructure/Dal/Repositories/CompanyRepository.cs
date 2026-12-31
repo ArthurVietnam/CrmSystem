@@ -11,8 +11,9 @@ public class CompanyRepository : BaseRepository<Company>, ICompanyRepository
 
     public async Task<Company?> GetByEmailAsync(string email)
     {
+        var normalized = email.Trim().ToLowerInvariant();
         return await _dbSet
-            .FirstOrDefaultAsync(c => c.Email == email);
+            .FirstOrDefaultAsync(c => c.Email.ToLower() == normalized);
     }
 
     public async Task<IReadOnlyList<Company>> GetActiveCompaniesAsync()

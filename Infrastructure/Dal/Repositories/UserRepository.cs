@@ -12,8 +12,9 @@ public class UserRepository : BaseRepository<User>, IUserRepository
 
     public async Task<User?> GetByEmailAsync(string email)
     {
+        var normalized = email.Trim().ToLowerInvariant();
         return await _dbSet
-            .FirstOrDefaultAsync(u => u.Email == email);
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == normalized);
     }
 
     public async Task<IReadOnlyList<User>> GetByRoleAsync(UserRole role,Guid companyId)
@@ -37,7 +38,8 @@ public class UserRepository : BaseRepository<User>, IUserRepository
 
     public async Task<Guid> GetIdByEmail(string email)
     {
-        var user = await _dbSet.FirstOrDefaultAsync(u => u.Email == email);
+        var normalized = email.Trim().ToLowerInvariant();
+        var user = await _dbSet.FirstOrDefaultAsync(u => u.Email.ToLower() == normalized);
         return user.CompanyId;
     }
 }

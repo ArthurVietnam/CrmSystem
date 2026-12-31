@@ -7,6 +7,7 @@ import '../storage/secure_store.dart';
 class ApiException implements Exception {
   final int statusCode;
   final String? code;
+  final int? retryAfterSeconds;
   final double? availableCash;
   final double? requestedAmount;
   final String message;
@@ -14,6 +15,7 @@ class ApiException implements Exception {
   const ApiException({
     required this.statusCode,
     this.code,
+    this.retryAfterSeconds,
     this.availableCash,
     this.requestedAmount,
     required this.message,
@@ -36,7 +38,10 @@ class ApiClient {
             baseUrl: baseUrl,
             connectTimeout: const Duration(seconds: 10),
             receiveTimeout: const Duration(seconds: 15),
-            headers: const {'Content-Type': 'application/json'},
+            headers: const {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'DniestrCRM',
+            },
           ),
         ) {
     _dio.interceptors.add(
@@ -173,9 +178,12 @@ class ApiClient {
 
     final availRaw = map?['availableCash'];
     final reqRaw = map?['requestedAmount'];
+    final retryRaw = map?['retryAfterSeconds'];
+    final retryFromHeader = int.tryParse(e.response?.headers.value('retry-after') ?? '');
     return ApiException(
       statusCode: status,
       code: map?['code']?.toString(),
+      retryAfterSeconds: retryRaw is num ? retryRaw.toInt() : retryFromHeader,
       availableCash: availRaw is num ? availRaw.toDouble() : null,
       requestedAmount: reqRaw is num ? reqRaw.toDouble() : null,
       message: map?['message']?.toString() ??

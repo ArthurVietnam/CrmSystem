@@ -45,6 +45,21 @@ class PosStrings {
   String get loggingIn => _pick('Вход...', 'Se conectează...', 'Signing in...');
   String get serverSettings => _pick('Адрес сервера', 'Adresa serverului', 'Server URL');
   String get loginError => _pick('Неверный email или пароль', 'Email sau parolă incorectă', 'Invalid email or password');
+  String get showPassword => _pick('Показать пароль', 'Arată parola', 'Show password');
+  String get hidePassword => _pick('Скрыть пароль', 'Ascunde parola', 'Hide password');
+  String rateLimitedError(int seconds) => _pick(
+        'Слишком много попыток входа. Подождите ${_formatWait(seconds)}.',
+        'Prea multe încercări. Așteaptă ${_formatWait(seconds)}.',
+        'Too many attempts. Please wait ${_formatWait(seconds)}.',
+      );
+  String _formatWait(int seconds) {
+    final safe = seconds < 1 ? 1 : seconds;
+    if (safe >= 60) {
+      final mins = (safe / 60).ceil();
+      return _pick('$mins мин.', '$mins min.', '$mins min');
+    }
+    return _pick('$safe сек.', '$safe sec.', '$safe sec');
+  }
   String get logout => _pick('Сменить сотрудника', 'Schimbă angajatul', 'Switch staff');
   String get settings => _pick('Настройки', 'Setări', 'Settings');
   String get save => _pick('Сохранить', 'Salvează', 'Save');

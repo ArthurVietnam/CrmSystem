@@ -18,6 +18,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   late final TextEditingController _serverCtrl;
   String _type = 'user';
   bool _showServer = false;
+  bool _obscurePassword = true;
   bool _submitting = false;
   String? _error;
 
@@ -53,7 +54,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           );
     } on ApiException catch (e) {
       setState(() {
-        _error = e.statusCode == 401 ? s.loginError : e.message;
+        if (e.statusCode == 401) {
+          _error = s.loginError;
+        } else if (e.statusCode == 429 ||
+            e.code == 'ACCOUNT_LOCKED' ||
+            e.code == 'RATE_LIMITED') {
+          _error = s.rateLimitedError(e.retryAfterSeconds ?? 60);
+        } else {
+          _error = e.statusCode > 0 ? '[${e.statusCode}] ${e.message}' : e.message;
+        }
       });
     } catch (e) {
       setState(() => _error = e.toString());
@@ -129,21 +138,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ButtonSegment(value: 'company', label: Text(s.companyTab), icon: const Icon(Icons.business_outlined, size: 18)),
                         ],
                         selected: {_type},
-                        onSelectionChanged: (next) => setState(() => _type = next.first),
+                        onSelectionChanged: (next) => setState(() {
+                          _type = next.first;
+                          _error = null;
+                        }),
                       ),
                       const SizedBox(height: 16),
                       TextField(
                         controller: _emailCtrl,
                         keyboardType: TextInputType.emailAddress,
+                        textCapitalization: TextCapitalization.none,
+                        autocorrect: false,
+                        enableSuggestions: false,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(labelText: s.email),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _passwordCtrl,
-                        obscureText: true,
+                        obscureText: _obscurePassword,
+                        autocorrect: false,
+                        enableSuggestions: false,
                         onSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(labelText: s.password),
+                        decoration: InputDecoration(
+                          labelText: s.password,
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword ? s.showPassword : s.hidePassword,
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 20,
+                            ),
+                            onPressed: () =>
+                                setState(() => _obscurePassword = !_obscurePassword),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Align(
@@ -158,6 +188,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         TextField(
                           controller: _serverCtrl,
                           keyboardType: TextInputType.url,
+                          textCapitalization: TextCapitalization.none,
+                          autocorrect: false,
+                          enableSuggestions: false,
                           decoration: InputDecoration(
                             labelText: s.serverSettings,
                             hintText: 'https://api.muntyandev.ru',
