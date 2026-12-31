@@ -33,4 +33,8 @@ export const usersApi = {
   async updateRole(id: string, role: number): Promise<void> {
     return apiClient.put(`/api/User/UpdateRole/${id}?role=${role}`)
   },
+
+  async updatePassword(id: string, newPassword: string): Promise<void> {
+    return apiClient.put(`/api/User/UpdatePassword/${id}`, { NewPassword: newPassword })
+  },
 }

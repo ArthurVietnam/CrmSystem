@@ -89,7 +89,11 @@ export default function UsersPage() {
   const handleUpdate = async (data: UserUpdateDto) => {
     if (!editingUser) return
     try {
-      await usersApi.update(editingUser.Id, data)
+      const { Password, ...profileData } = data
+      await usersApi.update(editingUser.Id, profileData)
+      if (Password && Password.length > 0) {
+        await usersApi.updatePassword(editingUser.Id, Password)
+      }
       toast({ title: app.common.success, description: app.users.updateSuccess })
       loadUsers()
       setDialogOpen(false)
