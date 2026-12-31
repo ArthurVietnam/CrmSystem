@@ -23,7 +23,7 @@ interface CompanySidebarProps {
 
 export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySidebarProps) {
   const pathname = usePathname()
-  const { logout } = useAuth()
+  const { logout, isLoggingOut } = useAuth()
   const { app, locale } = useLanguage()
   const plansCopy = PLANS_COPY[locale]
   const { company } = useSubscription()
@@ -112,6 +112,7 @@ export function CompanySidebar({ mobileOpen = false, onCloseMobile }: CompanySid
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-[var(--destructive)] hover:bg-[#fbf1ee] hover:text-[var(--destructive)]"
+          disabled={isLoggingOut}
           onClick={logout}
         >
           <LogOut size={18} />

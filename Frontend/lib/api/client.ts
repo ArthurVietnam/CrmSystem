@@ -91,7 +91,7 @@ class ApiClient {
       this.clearLocalSession()
       this.loggingOut = false
       if (redirect && typeof window !== "undefined") {
-        window.location.href = "/"
+        window.location.replace("/")
       }
     }
   }

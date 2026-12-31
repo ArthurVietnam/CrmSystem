@@ -36,7 +36,7 @@ export default function CompanyRegisterPage() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      router.replace(userType === "company" ? "/company/dashboard" : "/user")
+      router.replace(userType === "company" ? "/company/dashboard" : "/user/orders")
     }
   }, [authLoading, isAuthenticated, userType, router])
 

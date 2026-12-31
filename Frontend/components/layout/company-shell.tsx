@@ -15,16 +15,16 @@ import { TrialBanner } from "@/components/layout/trial-banner"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
 export function CompanyShell({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, userType, isLoading } = useAuth()
+  const { isAuthenticated, userType, isLoading, isLoggingOut } = useAuth()
   const { app } = useLanguage()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    if (!isLoading && (!isAuthenticated || userType !== "company")) {
-      router.push("/")
+    if (!isLoading && !isLoggingOut && (!isAuthenticated || userType !== "company")) {
+      router.replace("/")
     }
-  }, [isAuthenticated, userType, isLoading, router])
+  }, [isAuthenticated, userType, isLoading, isLoggingOut, router])
 
   if (isLoading || !isAuthenticated || userType !== "company") {
     return (

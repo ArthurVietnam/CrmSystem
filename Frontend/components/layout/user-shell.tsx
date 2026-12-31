@@ -21,20 +21,19 @@ import { cn } from "@/lib/utils"
 export function UserShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { isAuthenticated, userType, logout, isLoading } = useAuth()
+  const { isAuthenticated, userType, logout, isLoading, isLoggingOut } = useAuth()
   const { app, locale } = useLanguage()
   const downloadCopy = POS_DOWNLOAD_COPY[locale]
   const [downloadOpen, setDownloadOpen] = useState(false)
 
   useEffect(() => {
-    if (!isLoading && (!isAuthenticated || userType !== "user")) {
-      router.push("/")
+    if (!isLoading && !isLoggingOut && (!isAuthenticated || userType !== "user")) {
+      router.replace("/")
     }
-  }, [isAuthenticated, userType, isLoading, router])
+  }, [isAuthenticated, userType, isLoading, isLoggingOut, router])
 
   const handleLogout = () => {
     logout()
-    router.push("/")
   }
 
   const navItems = [
@@ -70,7 +69,7 @@ export function UserShell({ children }: { children: React.ReactNode }) {
               </Link>
               <div className="flex items-center gap-2.5">
                 <LanguageSwitcher compact />
-                <Button variant="outline" size="sm" onClick={handleLogout}>
+                <Button variant="outline" size="sm" disabled={isLoggingOut} onClick={handleLogout}>
                   <LogOut size={16} />
                   <span className="hidden sm:inline">{app.common.logout}</span>
                 </Button>

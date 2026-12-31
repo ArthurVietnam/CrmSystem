@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react"
 import { authApi } from "../api/auth"
 import { apiClient } from "../api/client"
 import { identifySession, resetIdentity } from "../analytics/posthog"
@@ -18,6 +18,7 @@ interface AuthContextType {
   login: (email: string, password: string, type: "company" | "user") => Promise<void>
   logout: () => void
   isLoading: boolean
+  isLoggingOut: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -27,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userRole, setUserRole] = useState<EmployeeRole>(null)
   const [session, setSession] = useState<AuthSessionDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const loggingOutRef = useRef(false)
 
   useEffect(() => {
     const pathname = typeof window !== "undefined" ? window.location.pathname : ""
@@ -90,10 +93,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const logout = () => {
+    if (loggingOutRef.current) return
+    loggingOutRef.current = true
+    setIsLoggingOut(true)
     resetIdentity()
-    setSession(null)
-    setUserType(null)
-    setUserRole(null)
     void authApi.logout()
   }
 
@@ -110,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         isLoading,
+        isLoggingOut,
       }}
     >
       {children}
