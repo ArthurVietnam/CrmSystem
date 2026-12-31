@@ -108,21 +108,21 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
 
             <div className="grid gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-14">
               <div>
-                <p className="enter-rise inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
+                <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--brand)]" aria-hidden="true" />
                   <span>{page.hero.badge}</span>
                 </p>
 
-                <h1 className="font-display enter-rise enter-delay-1 mt-5 text-balance text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
+                <h1 className="font-display mt-5 text-balance text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl">
                   {page.hero.title}{" "}
                   <span className="text-[var(--brand)]">{page.hero.titleHighlight}</span>
                 </h1>
 
-                <p className="enter-rise enter-delay-2 mt-6 max-w-[56ch] text-pretty text-base leading-7 text-[var(--ink-secondary)] sm:text-[1.06rem] sm:leading-8">
+                <p className="mt-6 max-w-[56ch] text-pretty text-base leading-7 text-[var(--ink-secondary)] sm:text-[1.06rem] sm:leading-8">
                   {page.hero.subtitle}
                 </p>
 
-                <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
                     <TrackedLink
                       href="/register/company"
@@ -142,7 +142,7 @@ export function NicheLandingPage({ slug }: { slug: SeoPageSlug }) {
                 </div>
               </div>
 
-              <div className="enter-scale enter-delay-2">
+              <div>
                 <InteractiveLedger
                   title={page.preview.title}
                   dateLabel={page.preview.badge}

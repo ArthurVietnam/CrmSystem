@@ -109,23 +109,23 @@ export function LandingPage({ locale }: { locale: Locale }) {
         <section className="border-b border-[var(--rule)] bg-white">
           <div className="mx-auto grid max-w-[1520px] gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-24 lg:pt-16">
             <div>
-              <p className="enter-rise inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
                 <span className="h-2 w-2 rounded-full bg-[var(--brand)]" aria-hidden="true" />
                 <span>{copy.hero.badge}</span>
               </p>
 
-              <h1 className="font-display enter-rise enter-delay-1 mt-5 text-balance text-[2.35rem] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl lg:text-[3.45rem]">
+              <h1 className="font-display mt-5 text-balance text-[2.35rem] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--ink)] sm:text-5xl lg:text-[3.45rem]">
                 {copy.hero.title}{" "}
                 <span className="text-[var(--brand)]">{copy.hero.titleHighlight}</span>
               </h1>
 
-              <p className="enter-rise enter-delay-2 mt-6 max-w-[54ch] text-pretty text-base leading-7 text-[var(--ink-secondary)] sm:text-[1.08rem] sm:leading-8">
+              <p className="mt-6 max-w-[54ch] text-pretty text-base leading-7 text-[var(--ink-secondary)] sm:text-[1.08rem] sm:leading-8">
                 {copy.hero.subtitle}
               </p>
 
               <LandingHeroActions copy={copy} />
 
-              <ul className="enter-rise enter-delay-3 mt-9 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-[var(--rule)] pt-6 text-sm text-[var(--ink-secondary)]">
+              <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-[var(--rule)] pt-6 text-sm text-[var(--ink-secondary)]">
                 {copy.hero.trustItems.map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <CheckCircle2 size={16} className="shrink-0 text-[var(--brand)]" aria-hidden="true" />
@@ -135,7 +135,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
               </ul>
             </div>
 
-            <div className="enter-scale enter-delay-2">
+            <div>
               <InteractiveLedger
                 title={copy.preview.windowTitle}
                 dateLabel={TODAY_LABEL[locale]}

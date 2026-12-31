@@ -13,9 +13,9 @@ export function LandingHeroActions({ copy }: { copy: LandingCopy }) {
   const { locale } = useLanguage()
   const dashboardHref = userType === "company" ? "/company/dashboard" : "/user/orders"
 
-  if (!isLoading && isAuthenticated) {
-    return (
-      <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+  return (
+    <div className="mt-8 flex min-h-12 flex-col gap-3 sm:flex-row sm:items-center">
+      {!isLoading && isAuthenticated ? (
         <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
           <Link
             href={dashboardHref}
@@ -25,28 +25,26 @@ export function LandingHeroActions({ copy }: { copy: LandingCopy }) {
             <ArrowRight size={17} />
           </Link>
         </Button>
-      </div>
-    )
-  }
-
-  return (
-    <div className="enter-rise enter-delay-2 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-      <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
-        <Link
-          href="/register/company"
-          onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "register", locale })}
-        >
-          {copy.hero.ctaPrimary}
-          <ArrowRight size={17} />
-        </Link>
-      </Button>
-      <Link
-        href="/login"
-        onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "login", locale })}
-        className="pressable inline-flex h-12 items-center justify-center rounded-md px-3 text-[15px] font-medium text-[var(--ink-secondary)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--brand)] hover:decoration-[var(--brand)]"
-      >
-        {copy.hero.ctaSecondary}
-      </Link>
+      ) : (
+        <>
+          <Button size="lg" asChild className="h-12 px-7 text-[15px] font-semibold">
+            <Link
+              href="/register/company"
+              onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "register", locale })}
+            >
+              {copy.hero.ctaPrimary}
+              <ArrowRight size={17} />
+            </Link>
+          </Button>
+          <Link
+            href="/login"
+            onClick={() => trackEvent("landing_cta_clicked", { location: "hero", target: "login", locale })}
+            className="pressable inline-flex h-12 items-center justify-center rounded-md px-3 text-[15px] font-medium text-[var(--ink-secondary)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:text-[var(--brand)] hover:decoration-[var(--brand)]"
+          >
+            {copy.hero.ctaSecondary}
+          </Link>
+        </>
+      )}
     </div>
   )
 }
