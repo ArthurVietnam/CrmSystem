@@ -1,4 +1,5 @@
 import { PLANS_COPY, type PlansCopy } from "@/lib/i18n/plans-copy"
+import { SERVICE_STOCK_COPY } from "@/lib/i18n/service-stock-copy"
 import type { Locale } from "@/lib/i18n/config"
 
 interface ApiErrorLike {
@@ -83,6 +84,10 @@ export function formatActionError(error: unknown, fallback: string, locale: Loca
     if (locale === "ro") return "Doar proprietarul companiei sau administratorul poate modifica această secțiune."
     if (locale === "en") return "Only the company owner or an admin can modify this section."
     return "Изменять этот раздел может только владелец компании или администратор."
+  }
+
+  if (parsed?.code === "BARCODE_EXISTS") {
+    return SERVICE_STOCK_COPY[locale].barcodeExistsError
   }
 
   return fallback

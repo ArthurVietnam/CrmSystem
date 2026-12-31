@@ -7,9 +7,10 @@ import { Input } from "@/components/ui/input"
 import { servicesApi } from "@/lib/api/services"
 import type { ServiceReadDto, ServiceCreateDto, ServiceUpdateDto } from "@/lib/types/dtos"
 import { useToast } from "@/hooks/use-toast"
-import { Plus, Search, Pencil, Trash2 } from "lucide-react"
+import { Plus, Search, Pencil, Trash2, PackagePlus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ServiceDialog } from "@/components/dialogs/service-dialog"
+import { StockAdjustDialog } from "@/components/dialogs/stock-adjust-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   AlertDialog,
@@ -26,6 +27,7 @@ import { useSubscription } from "@/lib/context/subscription-context"
 import { PLANS_COPY } from "@/lib/i18n/plans-copy"
 import { trackEvent } from "@/lib/analytics/posthog"
 import { formatActionError } from "@/lib/api/error-message"
+import { SERVICE_STOCK_COPY, formatStockQty } from "@/lib/i18n/service-stock-copy"
 
 export default function ServicesPage() {
   const [services, setServices] = useState<ServiceReadDto[]>([])
@@ -36,8 +38,10 @@ export default function ServicesPage() {
   const [editingService, setEditingService] = useState<ServiceReadDto | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [serviceToDelete, setServiceToDelete] = useState<ServiceReadDto | null>(null)
+  const [stockService, setStockService] = useState<ServiceReadDto | null>(null)
   const { toast } = useToast()
   const { app, locale } = useLanguage()
+  const sc = SERVICE_STOCK_COPY[locale]
   const { isExpired, isFree } = useSubscription()
   const lockTitle = isExpired ? PLANS_COPY[locale].lockedActionReason(isFree) : undefined
 
@@ -46,9 +50,14 @@ export default function ServicesPage() {
   }, [])
 
   useEffect(() => {
-    const filtered = services.filter((service) =>
-      service.ServiceName.toLowerCase().includes(searchQuery.toLowerCase()),
-    )
+    const q = searchQuery.trim().toLowerCase()
+    const filtered = !q
+      ? services
+      : services.filter(
+          (service) =>
+            service.ServiceName.toLowerCase().includes(q) ||
+            (service.Barcode ?? "").toLowerCase().includes(q),
+        )
     setFilteredServices(filtered)
   }, [searchQuery, services])
 
@@ -88,8 +97,28 @@ export default function ServicesPage() {
       loadServices()
       setDialogOpen(false)
       setEditingService(null)
-    } catch {
-      toast({ title: app.common.error, description: app.services.updateError, variant: "destructive" })
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, app.services.updateError, locale),
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleAdjustStock = async (delta: number, reason?: string) => {
+    if (!stockService) return
+    try {
+      await servicesApi.adjustStock(stockService.Id, { Delta: delta, Reason: reason })
+      toast({ title: app.common.success, description: sc.adjustSuccess })
+      loadServices()
+      setStockService(null)
+    } catch (error) {
+      toast({
+        title: app.common.error,
+        description: formatActionError(error, sc.adjustError, locale),
+        variant: "destructive",
+      })
     }
   }
 
@@ -129,7 +158,7 @@ export default function ServicesPage() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder={app.services.searchPlaceholder}
+                placeholder={sc.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -153,17 +182,52 @@ export default function ServicesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{app.common.fields.service}</TableHead>
+                    <TableHead>{sc.barcode}</TableHead>
+                    <TableHead>{sc.stock}</TableHead>
                     <TableHead>{app.common.fields.price}</TableHead>
                     <TableHead className="text-right">{app.common.actions}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredServices.map((service) => (
+                  {filteredServices.map((service) => {
+                    const outOfStock = Boolean(service.TrackStock) && (service.StockQty ?? 0) <= 0
+                    const unitLabel = service.Unit?.trim() || sc.defaultUnit
+                    return (
                     <TableRow key={service.Id}>
                       <TableCell className="font-medium">{service.ServiceName}</TableCell>
-                      <TableCell>{service.Price.toFixed(2)}</TableCell>
+                      <TableCell className="font-mono text-xs text-muted-foreground">
+                        {service.Barcode || sc.notTracked}
+                      </TableCell>
+                      <TableCell>
+                        {service.TrackStock ? (
+                          <span
+                            className={
+                              outOfStock
+                                ? "inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs font-medium tabular-nums text-destructive"
+                                : "inline-flex items-center rounded-full border border-[var(--brand-soft-border)] bg-[var(--brand-soft)] px-2 py-0.5 text-xs font-medium tabular-nums text-[var(--brand)]"
+                            }
+                          >
+                            {formatStockQty(service.StockQty)} {unitLabel}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">{sc.notTracked}</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="tabular-nums">{service.Price.toFixed(2)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
+                          {service.TrackStock && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={isExpired}
+                              aria-label={sc.adjustStock}
+                              title={lockTitle || sc.adjustStock}
+                              onClick={() => { if (isExpired) return; setStockService(service) }}
+                            >
+                              <PackagePlus className="h-4 w-4" />
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="icon"
@@ -187,7 +251,8 @@ export default function ServicesPage() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    )
+                  })}
                 </TableBody>
               </Table>
             </div>
@@ -202,6 +267,13 @@ export default function ServicesPage() {
         onSubmit={(data) =>
           editingService ? handleUpdate(data as ServiceUpdateDto) : handleCreate(data as ServiceCreateDto)
         }
+      />
+
+      <StockAdjustDialog
+        open={Boolean(stockService)}
+        onOpenChange={(open) => { if (!open) setStockService(null) }}
+        service={stockService}
+        onSubmit={handleAdjustStock}
       />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

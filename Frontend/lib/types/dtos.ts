@@ -121,17 +121,35 @@ export interface ServiceReadDto {
   Id: string
   ServiceName: string
   Price: number
+  Barcode?: string | null
+  TrackStock?: boolean
+  StockQty?: number
+  Unit?: string | null
 }
 
 export interface ServiceCreateDto {
   ServiceName: string
   Price: number
+  Barcode?: string | null
+  TrackStock?: boolean
+  StockQty?: number
+  Unit?: string | null
 }
 
 export interface ServiceUpdateDto {
   Id: string
   ServiceName?: string
   Price?: number
+  Barcode?: string | null
+  ClearBarcode?: boolean
+  TrackStock?: boolean
+  StockQty?: number
+  Unit?: string | null
+}
+
+export interface ServiceStockAdjustDto {
+  Delta: number
+  Reason?: string | null
 }
 
 export enum PaymentMethod {

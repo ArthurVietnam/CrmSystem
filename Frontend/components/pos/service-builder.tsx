@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { POS_COPY } from "@/lib/i18n/pos-copy"
 import { SHIFTS_COPY } from "@/lib/i18n/shifts-copy"
+import { SERVICE_STOCK_COPY, formatStockQty } from "@/lib/i18n/service-stock-copy"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { PaymentMethod, type ClientReadDto, type ServiceReadDto } from "@/lib/types/dtos"
@@ -81,6 +82,7 @@ export function ServiceBuilder({
   const { locale } = useLanguage()
   const copy = POS_COPY[locale]
   const shiftCopy = SHIFTS_COPY[locale]
+  const sc = SERVICE_STOCK_COPY[locale]
   const { toast } = useToast()
 
   const [query, setQuery] = useState("")
@@ -97,7 +99,11 @@ export function ServiceBuilder({
   const filteredServices = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return services
-    return services.filter((s) => s.ServiceName.toLowerCase().includes(q))
+    return services.filter(
+      (s) =>
+        s.ServiceName.toLowerCase().includes(q) ||
+        (s.Barcode ?? "").toLowerCase().includes(q),
+    )
   }, [services, query])
 
   const countByServiceId = useMemo(() => {
@@ -195,7 +201,7 @@ export function ServiceBuilder({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={copy.catalogSearch}
+            placeholder={sc.searchPlaceholder}
             className="h-10 bg-white pl-9 pr-9"
             disabled={isSubmitting}
           />
@@ -256,11 +262,25 @@ export function ServiceBuilder({
                         </span>
                       )}
                     </div>
-                    <div className="mt-2 flex items-center justify-between">
+                    <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold tabular-nums text-[var(--brand)]">
                         {service.Price.toFixed(2)} {copy.currency}
                       </span>
-                      <Plus className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-hover:scale-110 group-hover:text-[var(--brand)]" />
+                      <div className="flex items-center gap-1.5">
+                        {service.TrackStock && (
+                          <span
+                            className={cn(
+                              "rounded-full border px-1.5 py-0.5 text-[10px] font-medium tabular-nums",
+                              (service.StockQty ?? 0) <= 0
+                                ? "border-destructive/30 bg-destructive/10 text-destructive"
+                                : "border-[var(--brand-soft-border)] bg-[var(--brand-soft)] text-[var(--brand)]",
+                            )}
+                          >
+                            {formatStockQty(service.StockQty)} {service.Unit?.trim() || sc.defaultUnit}
+                          </span>
+                        )}
+                        <Plus className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-hover:scale-110 group-hover:text-[var(--brand)]" />
+                      </div>
                     </div>
                   </button>
                 )
